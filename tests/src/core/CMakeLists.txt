@@ -1,5 +1,7 @@
-set(TESTS testkadasfileserver.cpp testkadasguidegridutils.cpp
-          testkadasjsonutils.cpp
+set(TESTS
+    testkadasfileserver.cpp
+    testkadasguidegridutils.cpp
+    testkadasjsonutils.cpp
 )
 
 foreach(TESTSRC ${TESTS})
