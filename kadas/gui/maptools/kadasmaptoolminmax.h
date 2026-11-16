@@ -60,7 +60,7 @@ class KADAS_GUI_EXPORT KadasMapToolMinMax : public KadasShapeCaptureMapTool
   private:
     FilterType mFilterType = FilterType::FilterRect;
     QComboBox *mFilterTypeCombo = nullptr;
-    KadasSidePanel *mBottomBar = nullptr;
+    KadasSidePanel *mSidePanel = nullptr;
     QgsRubberBand *mPinMinBand = nullptr;
     QgsRubberBand *mPinMaxBand = nullptr;
     QgsPointXY mPinMinPos;

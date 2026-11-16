@@ -312,25 +312,25 @@ void KadasMapToolEditAnnotationItem::activate()
   mStateHistory->push( new ToolState( mItem->clone(), mDrawState ) );
   connect( mStateHistory, &KadasStateHistory::stateChanged, this, &KadasMapToolEditAnnotationItem::stateChanged );
 
-  mBottomBar = new KadasSidePanel( canvas() );
+  mSidePanel = new KadasSidePanel( canvas() );
   // The panel is a child of the canvas, so once the pointer reaches it the
   // canvas sees no more moves. Watch it directly instead, and preview the item
   // being edited for as long as the pointer is in there.
-  mBottomBar->installEventFilter( this );
-  mBottomBar->setTitle( ( mAllowCreate ? tr( "Draw %1" ) : tr( "Edit %1" ) ).arg( mController->itemName() ) );
-  connect( mBottomBar, &KadasSidePanel::closeRequested, this, [this] { canvas()->unsetMapTool( this ); } );
+  mSidePanel->installEventFilter( this );
+  mSidePanel->setTitle( ( mAllowCreate ? tr( "Draw %1" ) : tr( "Edit %1" ) ).arg( mController->itemName() ) );
+  connect( mSidePanel, &KadasSidePanel::closeRequested, this, [this] { canvas()->unsetMapTool( this ); } );
 
-  mBottomBar->addUndoRedoRow();
-  connect( mBottomBar, &KadasSidePanel::undoRequested, this, [this] { mStateHistory->undo(); } );
-  connect( mBottomBar, &KadasSidePanel::redoRequested, this, [this] { mStateHistory->redo(); } );
-  connect( mStateHistory, &KadasStateHistory::canUndoChanged, mBottomBar, &KadasSidePanel::setCanUndo );
-  connect( mStateHistory, &KadasStateHistory::canRedoChanged, mBottomBar, &KadasSidePanel::setCanRedo );
+  mSidePanel->addUndoRedoRow();
+  connect( mSidePanel, &KadasSidePanel::undoRequested, this, [this] { mStateHistory->undo(); } );
+  connect( mSidePanel, &KadasSidePanel::redoRequested, this, [this] { mStateHistory->redo(); } );
+  connect( mStateHistory, &KadasStateHistory::canUndoChanged, mSidePanel, &KadasSidePanel::setCanUndo );
+  connect( mStateHistory, &KadasStateHistory::canRedoChanged, mSidePanel, &KadasSidePanel::setCanRedo );
 
   setupLayerSelection();
 
   if ( mExtraTopWidget )
   {
-    mBottomBar->addRow( mExtraTopWidget );
+    mSidePanel->addRow( mExtraTopWidget );
   }
 
   setupStyleEditor();
@@ -375,13 +375,13 @@ void KadasMapToolEditAnnotationItem::activate()
 
   if ( mStyleEditor || mExtraTopWidget || mLayerSelection )
   {
-    mBottomBar->adjustSize();
-    mBottomBar->show();
+    mSidePanel->adjustSize();
+    mSidePanel->show();
   }
   else
   {
-    delete mBottomBar;
-    mBottomBar = nullptr;
+    delete mSidePanel;
+    mSidePanel = nullptr;
   }
 }
 
@@ -530,8 +530,8 @@ void KadasMapToolEditAnnotationItem::deactivate()
   clearTempRubberBand();
   if ( mLayer )
     mLayer->triggerRepaint();
-  delete mBottomBar;
-  mBottomBar = nullptr;
+  delete mSidePanel;
+  mSidePanel = nullptr;
   mStyleEditor = nullptr;
   mLayerSelection = nullptr;
   if ( mHandles )
@@ -961,7 +961,7 @@ bool KadasMapToolEditAnnotationItem::eventFilter( QObject *watched, QEvent *even
     mCursorPosValid = false;
     repaintHandles();
   }
-  if ( watched == mBottomBar )
+  if ( watched == mSidePanel )
   {
     if ( event->type() == QEvent::Enter )
     {
@@ -1038,7 +1038,7 @@ void KadasMapToolEditAnnotationItem::closeIfTargetLayerHidden()
 
 void KadasMapToolEditAnnotationItem::setupLayerSelection()
 {
-  if ( !mBottomBar || !mController )
+  if ( !mSidePanel || !mController )
     return;
 
   KadasAnnotationItemController *controller = mController;
@@ -1072,7 +1072,7 @@ void KadasMapToolEditAnnotationItem::setupLayerSelection()
     updateLayerSelectionLock();
   }
 
-  mBottomBar->addRow( tr( "Layer" ), mLayerSelection );
+  mSidePanel->addRow( tr( "Layer" ), mLayerSelection );
 }
 
 void KadasMapToolEditAnnotationItem::setTargetLayer( QgsAnnotationLayer *layer )
@@ -1128,11 +1128,11 @@ void KadasMapToolEditAnnotationItem::setupStyleEditor()
 {
   if ( !mController )
     return;
-  mStyleEditor = mController->createStyleEditor( mBottomBar );
+  mStyleEditor = mController->createStyleEditor( mSidePanel );
   if ( !mStyleEditor )
     return;
   mStyleEditor->loadFromItem( mItem );
-  mBottomBar->addRow( mStyleEditor );
+  mSidePanel->addRow( mStyleEditor );
 
   connect( mStyleEditor, &KadasAnnotationStyleEditor::previewChanged, this, [this] {
     QgsAnnotationItem *item = mLayer ? mLayer->item( mItemId ) : nullptr;

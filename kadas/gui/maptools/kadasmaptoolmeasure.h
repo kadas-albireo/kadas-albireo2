@@ -89,7 +89,7 @@ class KADAS_GUI_EXPORT KadasMapToolMeasure : public KadasShapeCaptureMapTool
 
     KadasMeasureLabelsOverlay *mLabelsOverlay = nullptr;
 
-    KadasSidePanel *mBottomBar = nullptr;
+    KadasSidePanel *mSidePanel = nullptr;
     QLabel *mReadoutLabel = nullptr;
     QComboBox *mUnitComboBox = nullptr;
     QComboBox *mAngleUnitComboBox = nullptr;
