@@ -60,6 +60,41 @@ KadasArcGisPortalCatalogProvider::KadasArcGisPortalCatalogProvider( const QStrin
   }
 }
 
+//! Returns the url as string for logging, without the token parameter and password
+static QString redactedUrl( const QUrl &url )
+{
+  QUrl redacted( url );
+  QUrlQuery query( redacted );
+  if ( query.hasQueryItem( "token" ) )
+  {
+    query.removeAllQueryItems( "token" );
+    query.addQueryItem( "token", "xxx" );
+    redacted.setQuery( query );
+  }
+  return redacted.toString( QUrl::RemovePassword );
+}
+
+//! Returns the text for logging, with the token parameter and password of the urls replaced, i.e. in a Qt error string which embeds the request url
+static QString redactedText( QString text, const QList<QUrl> &urls )
+{
+  QSet<QString> secrets;
+  for ( const QUrl &url : urls )
+  {
+    const QUrlQuery query( url );
+    for ( QUrl::ComponentFormattingOptions format : { QUrl::FullyEncoded, QUrl::PrettyDecoded, QUrl::FullyDecoded } )
+    {
+      secrets.insert( query.queryItemValue( "token", format ) );
+      secrets.insert( url.password( format ) );
+    }
+  }
+  secrets.remove( QString() );
+  for ( const QString &secret : std::as_const( secrets ) )
+  {
+    text.replace( secret, QStringLiteral( "xxx" ) );
+  }
+  return text;
+}
+
 void KadasArcGisPortalCatalogProvider::load()
 {
   mLayers.clear();
@@ -79,20 +114,6 @@ void KadasArcGisPortalCatalogProvider::load()
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::replyFinished );
 }
 
-//! Returns the url as string for logging, without the token parameter and password
-static QString redactedUrl( const QUrl &url )
-{
-  QUrl redacted( url );
-  QUrlQuery query( redacted );
-  if ( query.hasQueryItem( "token" ) )
-  {
-    query.removeAllQueryItems( "token" );
-    query.addQueryItem( "token", "xxx" );
-    redacted.setQuery( query );
-  }
-  return redacted.toString( QUrl::RemovePassword );
-}
-
 void KadasArcGisPortalCatalogProvider::updateNetworkRequest( QNetworkRequest &req ) const
 {
   if ( !mAuthId.isEmpty() && !QgsApplication::authManager()->updateNetworkRequest( req, mAuthId ) )
@@ -109,17 +130,22 @@ bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, con
   }
 
   // Details needed to tell apart why a server refuses a request, never the credentials themselves
+  // Only the scheme of the Authorization header is logged, a header without scheme is the credential itself
   const QByteArray authHeader = reply->request().rawHeader( "Authorization" );
-  const QString sentAuth = authHeader.isEmpty() ? QStringLiteral( "none" ) : QString::fromLatin1( authHeader.split( ' ' ).first() );
+  const int authSchemeEnd = authHeader.indexOf( ' ' );
+  const QString sentAuth = authHeader.isEmpty() ? QStringLiteral( "none" ) : authSchemeEnd > 0 ? QString::fromLatin1( authHeader.left( authSchemeEnd ) ) : QStringLiteral( "present (no scheme)" );
   const QString sentToken = QUrlQuery( reply->request().url() ).hasQueryItem( "token" ) ? QStringLiteral( "yes" ) : QStringLiteral( "no" );
   const QString challenge = QString::fromLatin1( reply->rawHeader( "WWW-Authenticate" ) );
   const QString protocol = reply->attribute( QNetworkRequest::Http2WasUsedAttribute ).toBool() ? QStringLiteral( "HTTP/2" ) : QStringLiteral( "HTTP/1.1" );
-  const QString body = QString::fromUtf8( reply->readAll().left( 300 ) ).simplified();
+  // Qt error strings embed the full request url (i.e. "Error transferring <url> - server replied: ..."), servers may echo it in the body
+  const QList<QUrl> urls { reply->request().url(), reply->url() };
+  const QString errorString = redactedText( reply->errorString(), urls );
+  const QString body = redactedText( QString::fromUtf8( reply->readAll().left( 300 ) ).simplified(), urls );
   KadasDebugError(
     QString( "Error retrieving %1 from %2: %3 (HTTP status %4, %5, sent Authorization: %6, sent token parameter: %7, WWW-Authenticate: '%8', reply: '%9')" )
-      .arg( what, redactedUrl( reply->request().url() ), reply->errorString(), reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toString(), protocol, sentAuth, sentToken, challenge, body )
+      .arg( what, redactedUrl( reply->request().url() ), errorString, reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toString(), protocol, sentAuth, sentToken, challenge, body )
   );
-  mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+  mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( errorString, reply->request().url().host() ) );
   return false;
 }
 
