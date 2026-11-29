@@ -122,7 +122,7 @@ void KadasArcGisPortalCatalogProvider::updateNetworkRequest( QNetworkRequest &re
   }
 }
 
-bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, const QString &what )
+bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, const QString &what, bool reportError )
 {
   if ( reply->error() == QNetworkReply::NoError )
   {
@@ -145,11 +145,14 @@ bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, con
     QString( "Error retrieving %1 from %2: %3 (HTTP status %4, %5, sent Authorization: %6, sent token parameter: %7, WWW-Authenticate: '%8', reply: '%9')" )
       .arg( what, redactedUrl( reply->request().url() ), errorString, reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toString(), protocol, sentAuth, sentToken, challenge, body )
   );
-  mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( errorString, reply->request().url().host() ) );
+  if ( reportError )
+  {
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( errorString, reply->request().url().host() ) );
+  }
   return false;
 }
 
-bool KadasArcGisPortalCatalogProvider::jsonReplySucceeded( const QVariantMap &json, QNetworkReply *reply, const QString &what )
+bool KadasArcGisPortalCatalogProvider::jsonReplySucceeded( const QVariantMap &json, QNetworkReply *reply, const QString &what, bool reportError )
 {
   // ArcGIS reports errors (i.e. invalid token) with HTTP status 200 and an error object in the body
   if ( !json.value( "error" ).isNull() )
@@ -157,7 +160,10 @@ bool KadasArcGisPortalCatalogProvider::jsonReplySucceeded( const QVariantMap &js
     const QVariantMap error = json["error"].toMap();
     KadasDebugError( QString( "Error retrieving %1 from %2: server replied with error %3: %4 %5" )
                        .arg( what, redactedUrl( reply->request().url() ), error["code"].toString(), error["message"].toString(), error["details"].toStringList().join( ", " ) ) );
-    mBrowser->reportLoadError( QString( "%1 %2 (%3)" ).arg( error["code"].toString(), error["message"].toString(), reply->request().url().host() ) );
+    if ( reportError )
+    {
+      mBrowser->reportLoadError( QString( "%1 %2 (%3)" ).arg( error["code"].toString(), error["message"].toString(), reply->request().url().host() ) );
+    }
     return false;
   }
   return true;
@@ -395,24 +401,23 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilities()
   reply->deleteLater();
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
   const QString what = QString( "WMS details of catalog entry '%1'" ).arg( entry->title );
-  if ( !replySucceeded( reply, what ) )
-  {
-    delete entry;
-    endTask();
-    return;
-  }
-  const QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-  if ( !jsonReplySucceeded( rootMap, reply, what ) )
-  {
-    delete entry;
-    endTask();
-    return;
-  }
-  QVariantList layers = rootMap["layers"].toList();
+  // Without details the root layer of the service is listed, so a failure here is only logged and does not make the catalog incomplete
   QString layerName;
-  if ( !layers.isEmpty() )
+  if ( replySucceeded( reply, what, false ) )
   {
-    layerName = layers[0].toMap()["name"].toString();
+    const QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    if ( jsonReplySucceeded( rootMap, reply, what, false ) )
+    {
+      const QVariantList layers = rootMap["layers"].toList();
+      if ( !layers.isEmpty() )
+      {
+        layerName = layers[0].toMap()["name"].toString();
+      }
+    }
+  }
+  if ( layerName.isEmpty() )
+  {
+    KadasDebugMsgLevel( QString( "No layer name in the WMS details of catalog entry '%1', using the root layer of the service" ).arg( entry->title ), 1 );
   }
 
   QNetworkRequest req( QUrl( entry->url + "?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0" ) );

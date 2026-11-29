@@ -154,7 +154,11 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
       continue;
     }
 
-    parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData );
+    if ( !parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData ) )
+    {
+      KadasDebugMsgLevel( QString( "Layer '%1' of %2 skipped, it has no CRS" ).arg( layerBodId, url ), 1 );
+      continue;
+    }
 
     QStandardItem *parent;
     ResultEntry entry = mLayersEntriesMap.value( layerBodId );
