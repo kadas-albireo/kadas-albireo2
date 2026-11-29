@@ -444,6 +444,9 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo()
     {
       KadasDebugError( QString( "Error parsing WMS capabilities from %1 for catalog entry '%2'" ).arg( redactedUrl( reply->request().url() ), entry->title ) );
       mBrowser->reportLoadError( QString( "Invalid WMS capabilities (%1)" ).arg( reply->request().url().host() ) );
+      delete entry;
+      endTask();
+      return;
     }
     QStringList imgFormats = parseWMSFormats( doc );
     QStringList parentCrs;
@@ -478,7 +481,7 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo()
     }
     else
     {
-      KadasDebugMsgLevel( QString( "Layer '%1' of catalog entry '%2' not found or invalid in WMS capabilities %3" ).arg( layerName, entry->title, redactedUrl( reply->request().url() ) ), 1 );
+      KadasDebugMsgLevel( QString( "Layer '%1' of catalog entry '%2' not found in WMS capabilities %3, or it has no CRS" ).arg( layerName, entry->title, redactedUrl( reply->request().url() ) ), 1 );
     }
   }
 
