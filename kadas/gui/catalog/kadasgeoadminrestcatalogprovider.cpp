@@ -128,8 +128,12 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
   if ( !parseResult )
   {
+    // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
     KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" ).arg( url, parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn ) );
-    mBrowser->reportLoadError( QString( "Invalid catalog capabilities (%1)" ).arg( QUrl( url ).host() ) );
+  }
+
+  if ( doc.isNull() )
+  {
     emit finished();
     return;
   }

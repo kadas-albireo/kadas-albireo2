@@ -152,13 +152,13 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
     const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
     if ( !parseResult )
     {
+      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
       KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
                          .arg( reply->request().url().toString(), parseResult.errorMessage )
                          .arg( parseResult.errorLine )
                          .arg( parseResult.errorColumn ) );
-      mBrowser->reportLoadError( QString( "Invalid WMTS capabilities (%1)" ).arg( reply->request().url().host() ) );
     }
-    else
+    if ( !doc.isNull() )
     {
       QMap<QString, QString> tileMatrixSetMap = parseWMTSTileMatrixSets( doc );
       for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ), "Layer" ) )
@@ -209,20 +209,17 @@ void KadasVBSCatalogProvider::readWMSCapabilitiesDo()
     const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
     if ( !parseResult )
     {
+      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
       KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
                          .arg( reply->request().url().toString(), parseResult.errorMessage )
                          .arg( parseResult.errorLine )
                          .arg( parseResult.errorColumn ) );
-      mBrowser->reportLoadError( QString( "Invalid WMS capabilities (%1)" ).arg( reply->request().url().host() ) );
     }
-    else
+    QStringList imgFormats = parseWMSFormats( doc );
+    QStringList parentCrs;
+    for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
     {
-      QStringList imgFormats = parseWMSFormats( doc );
-      QStringList parentCrs;
-      for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
-      {
-        searchMatchingWMSLayer( layerItem, *entries, url, imgFormats, parentCrs );
-      }
+      searchMatchingWMSLayer( layerItem, *entries, url, imgFormats, parentCrs );
     }
   }
 

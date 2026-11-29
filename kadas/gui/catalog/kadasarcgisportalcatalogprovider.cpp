@@ -350,10 +350,14 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
   if ( replySucceeded( reply, QString( "WMTS capabilities of catalog entry '%1'" ).arg( entry->title ) ) )
   {
     QDomDocument doc;
-    if ( !doc.setContent( reply->readAll() ) )
+    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
+    if ( !parseResult )
     {
-      KadasDebugError( QString( "Error parsing WMTS capabilities from %1 for catalog entry '%2'" ).arg( redactedUrl( reply->request().url() ), entry->title ) );
-      mBrowser->reportLoadError( QString( "Invalid WMTS capabilities (%1)" ).arg( reply->request().url().host() ) );
+      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
+      KadasDebugError( QString( "Error parsing WMTS capabilities from %1 for catalog entry '%2': %3 (line %4, column %5)" )
+                         .arg( redactedUrl( reply->request().url() ), entry->title, parseResult.errorMessage )
+                         .arg( parseResult.errorLine )
+                         .arg( parseResult.errorColumn ) );
     }
     if ( !doc.isNull() )
     {
@@ -440,13 +444,14 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo()
   if ( replySucceeded( reply, QString( "WMS capabilities of catalog entry '%1'" ).arg( entry->title ) ) )
   {
     QDomDocument doc;
-    if ( !doc.setContent( reply->readAll() ) )
+    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
+    if ( !parseResult )
     {
-      KadasDebugError( QString( "Error parsing WMS capabilities from %1 for catalog entry '%2'" ).arg( redactedUrl( reply->request().url() ), entry->title ) );
-      mBrowser->reportLoadError( QString( "Invalid WMS capabilities (%1)" ).arg( reply->request().url().host() ) );
-      delete entry;
-      endTask();
-      return;
+      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
+      KadasDebugError( QString( "Error parsing WMS capabilities from %1 for catalog entry '%2': %3 (line %4, column %5)" )
+                         .arg( redactedUrl( reply->request().url() ), entry->title, parseResult.errorMessage )
+                         .arg( parseResult.errorLine )
+                         .arg( parseResult.errorColumn ) );
     }
     QStringList imgFormats = parseWMSFormats( doc );
     QStringList parentCrs;
