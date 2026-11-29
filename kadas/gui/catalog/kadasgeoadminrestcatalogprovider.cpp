@@ -125,11 +125,10 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   }
 
   QDomDocument doc;
-  doc.setContent( reply->readAll() );
-
-  if ( doc.isNull() )
+  const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
+  if ( !parseResult )
   {
-    KadasDebugError( QString( "Error parsing catalog capabilities from %1" ).arg( url ) );
+    KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" ).arg( url, parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn ) );
     mBrowser->reportLoadError( QString( "Invalid catalog capabilities (%1)" ).arg( QUrl( url ).host() ) );
     emit finished();
     return;
