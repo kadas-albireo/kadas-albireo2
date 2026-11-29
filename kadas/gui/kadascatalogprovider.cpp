@@ -154,6 +154,18 @@ bool KadasCatalogProvider::parseWMSLayerCapabilities(
   }
   if ( supportedCrs.isEmpty() )
   {
+    // WMS 1.3.0 layers inherit the CRS of their ancestors, i.e. the coordinate grid layers of wms.geo.admin.ch only have the CRS of the root layer
+    for ( QDomElement ancestor = layerItem.parentNode().toElement(); ancestor.tagName() == QLatin1String( "Layer" ); ancestor = ancestor.parentNode().toElement() )
+    {
+      for ( const QDomNode &crsItem : childrenByTagName( ancestor, "CRS" ) )
+      {
+        supportedCrs.append( crsItem.toElement().text() );
+      }
+    }
+    supportedCrs.removeDuplicates();
+  }
+  if ( supportedCrs.isEmpty() )
+  {
     // Don't list layer if not crs is found
     return false;
   }
