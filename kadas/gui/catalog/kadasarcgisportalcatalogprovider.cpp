@@ -185,7 +185,8 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
     QVariantMap rootMap = QJsonDocument::fromJson( data, &parseError ).object().toVariantMap();
     if ( parseError.error != QJsonParseError::NoError )
     {
-      KadasDebugError( QString( "Error parsing catalog from %1: %2. Reply starts with: %3" ).arg( redactedUrl( reqUrl ), parseError.errorString(), QString::fromUtf8( data.left( 500 ) ) ) );
+      KadasDebugError( QString( "Error parsing catalog from %1: %2. Reply starts with: %3" )
+                         .arg( redactedUrl( reqUrl ), parseError.errorString(), redactedText( QString::fromUtf8( data.left( 500 ) ), { reqUrl, reply->url() } ) ) );
       mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( parseError.errorString(), reqUrl.host() ) );
     }
     else if ( jsonReplySucceeded( rootMap, reply, QStringLiteral( "catalog" ) ) )
