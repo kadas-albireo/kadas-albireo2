@@ -1,0 +1,9 @@
+{
+  "total": 3,
+  "start": 3,
+  "num": 2,
+  "nextStart": -1,
+  "results": [
+    { "id": "wmts1", "type": "WMTS", "title": "Tiles", "url": "{{BASE}}/arcgis/rest/services/Tiles/MapServer/WMTS", "tags": [] }
+  ]
+}

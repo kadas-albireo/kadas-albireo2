@@ -1,0 +1,809 @@
+/***************************************************************************
+    testkadascatalogproviders.cpp
+    -----------------------------
+    copyright            : (C) 2026 by OPENGIS.ch
+    email                : info@opengis.ch
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#include <functional>
+#include <memory>
+
+#include <QDomDocument>
+#include <QFile>
+#include <QMimeData>
+#include <QSignalSpy>
+#include <QSortFilterProxyModel>
+#include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTimer>
+#include <QTreeView>
+#include <QUrlQuery>
+#include <QtTest/QTest>
+
+#include <qgis/qgsapplication.h>
+#include <qgis/qgsmimedatautils.h>
+#include <qgis/qgsnetworkaccessmanager.h>
+
+#include <kadas/gui/kadascatalogbrowser.h>
+#include <kadas/gui/kadascatalogprovider.h>
+#include <kadas/gui/catalog/kadasarcgisportalcatalogprovider.h>
+#include <kadas/gui/catalog/kadasarcgisrestcatalogprovider.h>
+#include <kadas/gui/catalog/kadasgeoadminrestcatalogprovider.h>
+#include <kadas/gui/catalog/kadasvbscatalogprovider.h>
+
+namespace
+{
+  const QString sFixtureDir = QStringLiteral( CMAKE_SOURCE_DIR "/tests/testdata/catalog" );
+
+  //! Appended to capabilities to make them invalid XML while every layer is still parsed, like a server appending a warning
+  const QByteArray sTrailingContent = QByteArrayLiteral( "\n<br/><b>Warning</b>: something went wrong" );
+
+  //! Serves canned replies over HTTP, so the providers go through their real network code
+  class CannedHttpServer : public QTcpServer
+  {
+    public:
+      struct Response
+      {
+          int status = 200;
+          QByteArray contentType = QByteArrayLiteral( "application/json" );
+          QByteArray body;
+      };
+
+      /**
+       * Replies to requests of \a path with \a response, only if the query contains \a queryItem with \a queryValue if given.
+       * Routes with a query condition match first, a route added later overrides an earlier one.
+       */
+      void addRoute( const QString &path, const Response &response, const QString &queryItem = QString(), const QString &queryValue = QString() )
+      {
+        Route route;
+        route.path = normalizedPath( path );
+        route.queryItem = queryItem;
+        route.queryValue = queryValue;
+        route.response = response;
+        mRoutes.append( route );
+      }
+
+      //! Replies to requests of \a path with the fixture \a fixture, in which {{BASE}} is replaced by baseUrl()
+      void addFixtureRoute( const QString &path, const QString &fixture, const QByteArray &appended = QByteArray(), const QString &queryItem = QString(), const QString &queryValue = QString() )
+      {
+        Response response;
+        response.contentType = fixture.endsWith( QLatin1String( ".xml" ) ) ? QByteArrayLiteral( "text/xml" ) : QByteArrayLiteral( "application/json" );
+        response.body = fixtureContent( fixture ) + appended;
+        addRoute( path, response, queryItem, queryValue );
+      }
+
+      QByteArray fixtureContent( const QString &fixture ) const
+      {
+        QFile file( sFixtureDir + "/" + fixture );
+        if ( !file.open( QIODevice::ReadOnly ) )
+        {
+          qWarning() << "Missing fixture" << file.fileName();
+          return QByteArray();
+        }
+        return file.readAll().replace( "{{BASE}}", baseUrl().toUtf8() );
+      }
+
+      QString baseUrl() const { return QStringLiteral( "http://127.0.0.1:%1" ).arg( serverPort() ); }
+
+      //! Number of requests received for \a path
+      int requestCount( const QString &path ) const { return mRequests.count( normalizedPath( path ) ); }
+
+      //! Paths of all received requests, for diagnostics
+      QStringList requests() const { return mRequests; }
+
+    protected:
+      void incomingConnection( qintptr socketDescriptor ) override
+      {
+        QTcpSocket *socket = new QTcpSocket( this );
+        socket->setSocketDescriptor( socketDescriptor );
+        connect( socket, &QTcpSocket::readyRead, socket, [this, socket]() {
+          QByteArray &buffer = mBuffers[socket];
+          buffer += socket->readAll();
+          if ( !buffer.contains( "\r\n\r\n" ) )
+            return;
+          // i.e. "GET /path?query HTTP/1.1"
+          const QList<QByteArray> requestLine = buffer.left( buffer.indexOf( "\r\n" ) ).split( ' ' );
+          mBuffers.remove( socket );
+          const QUrl url( baseUrl() + QString::fromUtf8( requestLine.value( 1 ) ) );
+          respond( socket, url );
+        } );
+        connect( socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater );
+      }
+
+    private:
+      struct Route
+      {
+          QString path;
+          QString queryItem;
+          QString queryValue;
+          Response response;
+      };
+
+      static QString normalizedPath( QString path )
+      {
+        // The providers build some urls with double slashes and trailing slashes
+        while ( path.contains( QLatin1String( "//" ) ) )
+          path.replace( QLatin1String( "//" ), QLatin1String( "/" ) );
+        if ( path.size() > 1 && path.endsWith( '/' ) )
+          path.chop( 1 );
+        return path;
+      }
+
+      void respond( QTcpSocket *socket, const QUrl &url )
+      {
+        const QString path = normalizedPath( url.path() );
+        mRequests.append( path );
+        const QUrlQuery query( url );
+        Response response;
+        response.status = 404;
+        response.contentType = QByteArrayLiteral( "text/plain" );
+        response.body = QByteArrayLiteral( "Not found" );
+        const Route *match = nullptr;
+        for ( const Route &route : std::as_const( mRoutes ) )
+        {
+          if ( route.path != path )
+            continue;
+          if ( !route.queryItem.isEmpty() && query.queryItemValue( route.queryItem ) == route.queryValue )
+            match = &route;
+          else if ( route.queryItem.isEmpty() && ( !match || match->queryItem.isEmpty() ) )
+            match = &route;
+        }
+        if ( match )
+        {
+          response = match->response;
+        }
+        QByteArray data = QStringLiteral( "HTTP/1.1 %1 %2\r\n" ).arg( response.status ).arg( response.status == 200 ? QStringLiteral( "OK" ) : QStringLiteral( "Error" ) ).toUtf8();
+        data += "Content-Type: " + response.contentType + "\r\n";
+        data += "Content-Length: " + QByteArray::number( response.body.size() ) + "\r\n";
+        // Every test uses a new port, but nothing should be served from the network cache anyway
+        data += "Cache-Control: no-store\r\n";
+        data += "Connection: close\r\n\r\n";
+        data += response.body;
+        socket->write( data );
+        socket->disconnectFromHost();
+      }
+
+      QList<Route> mRoutes;
+      QStringList mRequests;
+      QHash<QTcpSocket *, QByteArray> mBuffers;
+  };
+
+  //! Gives access to the shared parsing helpers of the providers
+  class ParsingProvider : public KadasCatalogProvider
+  {
+    public:
+      ParsingProvider( KadasCatalogBrowser *browser )
+        : KadasCatalogProvider( browser )
+      {}
+      void load() override {}
+      using KadasCatalogProvider::parseWMSFormats;
+      using KadasCatalogProvider::parseWMSLayerCapabilities;
+  };
+
+  //! Provider without network, which adds the given leaves and reports the given errors once loaded
+  class FakeProvider : public KadasCatalogProvider
+  {
+    public:
+      FakeProvider( KadasCatalogBrowser *browser, const QStringList &leaves, const QStringList &errors = QStringList(), const QStringList &categories = QStringList() )
+        : KadasCatalogProvider( browser )
+        , mLeaves( leaves )
+        , mErrors( errors )
+        , mCategories( categories )
+      {}
+
+      void load() override
+      {
+        mLoadCount += 1;
+        if ( !mFinishManually )
+        {
+          QTimer::singleShot( 0, this, &FakeProvider::finish );
+        }
+      }
+
+      void finish()
+      {
+        for ( const QString &error : std::as_const( mErrors ) )
+        {
+          mBrowser->reportLoadError( error );
+        }
+        for ( const QString &category : std::as_const( mCategories ) )
+        {
+          mBrowser->addItem( nullptr, category, 0 );
+        }
+        for ( const QString &leaf : std::as_const( mLeaves ) )
+        {
+          QgsMimeDataUtils::Uri uri;
+          uri.layerType = QStringLiteral( "raster" );
+          uri.providerKey = QStringLiteral( "wms" );
+          uri.name = leaf;
+          uri.uri = QStringLiteral( "url=http://example.com/%1" ).arg( leaf );
+          mBrowser->addItem( nullptr, leaf, 0, true, QgsMimeDataUtils::encodeUriList( QgsMimeDataUtils::UriList() << uri ) );
+        }
+        emit finished();
+      }
+
+      int mLoadCount = 0;
+      bool mFinishManually = false;
+
+    private:
+      QStringList mLeaves;
+      QStringList mErrors;
+      QStringList mCategories;
+  };
+
+  struct Leaf
+  {
+      QString title;
+      QString uri;
+  };
+
+  struct LoadResult
+  {
+      bool empty = true;
+      int errorCount = -1;
+      QString firstError;
+      QList<Leaf> leaves;
+
+      QStringList titles() const
+      {
+        QStringList result;
+        for ( const Leaf &leaf : leaves )
+          result.append( leaf.title );
+        result.sort();
+        return result;
+      }
+
+      QString uri( const QString &title ) const
+      {
+        for ( const Leaf &leaf : leaves )
+        {
+          if ( leaf.title == title )
+            return leaf.uri;
+        }
+        return QString();
+      }
+  };
+
+  void collectLeaves( const QAbstractItemModel *model, const QModelIndex &parent, QList<Leaf> &leaves )
+  {
+    for ( int row = 0, n = model->rowCount( parent ); row < n; ++row )
+    {
+      const QModelIndex index = model->index( row, 0, parent );
+      // Catalog entries carry the layer uri, categories and placeholder items don't
+      const QString uri = model->data( index, Qt::UserRole + 1 ).toString();
+      if ( !uri.isEmpty() )
+      {
+        leaves.append( { model->data( index, Qt::DisplayRole ).toString(), uri } );
+      }
+      collectLeaves( model, index, leaves );
+    }
+  }
+
+  QList<Leaf> catalogLeaves( KadasCatalogBrowser &browser )
+  {
+    QList<Leaf> leaves;
+    const QAbstractItemModel *model = browser.findChild<QTreeView *>()->model();
+    if ( const QSortFilterProxyModel *proxy = qobject_cast<const QSortFilterProxyModel *>( model ) )
+    {
+      model = proxy->sourceModel();
+    }
+    collectLeaves( model, QModelIndex(), leaves );
+    return leaves;
+  }
+
+  //! Reloads the catalog and waits until all providers finished. Returns FALSE on timeout.
+  bool loadCatalog( KadasCatalogBrowser &browser, LoadResult &result )
+  {
+    QSignalSpy spy( &browser, &KadasCatalogBrowser::loadFinished );
+    browser.reload();
+    if ( spy.isEmpty() && !spy.wait( 10000 ) )
+    {
+      return false;
+    }
+    // A late second signal would mean a provider was counted twice
+    QTest::qWait( 50 );
+    if ( spy.size() != 1 )
+    {
+      qWarning() << "loadFinished emitted" << spy.size() << "times";
+      return false;
+    }
+    result.empty = spy.at( 0 ).at( 0 ).toBool();
+    result.errorCount = spy.at( 0 ).at( 1 ).toInt();
+    result.firstError = spy.at( 0 ).at( 2 ).toString();
+    result.leaves = catalogLeaves( browser );
+    return true;
+  }
+
+  QDomElement layerNamed( const QDomDocument &doc, const QString &name )
+  {
+    const QDomNodeList layers = doc.elementsByTagName( QStringLiteral( "Layer" ) );
+    for ( int i = 0; i < layers.size(); ++i )
+    {
+      const QDomElement layer = layers.at( i ).toElement();
+      if ( layer.firstChildElement( QStringLiteral( "Name" ) ).text() == name && layer.firstChildElement( QStringLiteral( "Layer" ) ).isNull() )
+        return layer;
+    }
+    return QDomElement();
+  }
+
+  QgsMimeDataUtils::Uri decodedUri( QMimeData *mimeData )
+  {
+    std::unique_ptr<QMimeData> owner( mimeData );
+    return QgsMimeDataUtils::decodeUriList( mimeData ).value( 0 );
+  }
+} // namespace
+
+/**
+ * Tests the catalog providers end to end against canned server replies.
+ *
+ * The main concern is that the catalog lists the same layers as before the
+ * error handling and logging were added: parse errors and failing requests are
+ * only reported, they must not drop layers which used to be listed.
+ */
+class TestKadasCatalogProviders : public QObject
+{
+    Q_OBJECT
+  private slots:
+    void initTestCase();
+    void cleanupTestCase();
+    void init();
+    void cleanup();
+
+    // Shared WMS parsing
+    void wmsLayerUsesOwnCrs();
+    void wmsLayerUsesCrsPassedByCaller();
+    void wmsLayerInheritsCrsOfNearestAncestor();
+    void wmsLayerWithoutAnyCrsIsSkipped();
+
+    // Browser
+    void reloadCountsEachProviderOnce();
+    void reloadWhileLoadingIsIgnored();
+    void emptyCatalogWithErrorsIsReported();
+    void catalogWithOnlyCategoriesIsEmpty();
+    void incompleteCatalogIsReported();
+
+    // geo.admin
+    void geoAdminListsAllLeafLayers();
+    void geoAdminKeepsLayersOfCapabilitiesWithTrailingContent();
+    void geoAdminHtmlCapabilitiesListNoLayer();
+    void geoAdminCapabilitiesHttpErrorIsReported();
+
+    // ArcGIS portal
+    void portalLoadsAllPages();
+    void portalStopsPagingOnErrorObject();
+    void portalUsesRootLayerWhenWmsDetailsFail();
+    void portalKeepsLayersOfCapabilitiesWithTrailingContent();
+    void portalCatalogHttpErrorIsReported();
+
+    // VBS
+    void vbsListsWmsAndWmtsLayers();
+    void vbsKeepsLayersOfCapabilitiesWithTrailingContent();
+
+    // ArcGIS REST
+    void arcGisRestListsWmsAndWmtsServices();
+    void arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent();
+
+  private:
+    void addPortalRoutes( const QByteArray &wmsCapabilitiesAppended = QByteArray() );
+    void addVbsRoutes( const QByteArray &capabilitiesAppended = QByteArray() );
+    void addArcGisRestRoutes( const QByteArray &capabilitiesAppended = QByteArray() );
+    void addGeoAdminRoutes( const CannedHttpServer::Response &wmsResponse );
+
+    std::unique_ptr<CannedHttpServer> mServer;
+    std::unique_ptr<KadasCatalogBrowser> mBrowser;
+    QString mGeoAdminPreprocessorId;
+};
+
+void TestKadasCatalogProviders::initTestCase()
+{
+  QStandardPaths::setTestModeEnabled( true );
+  QgsApplication::init();
+
+  // The geo.admin provider requests the capabilities from a fixed host, send them to the test server
+  mGeoAdminPreprocessorId = QgsNetworkAccessManager::setRequestPreprocessor( [this]( QNetworkRequest *request ) {
+    if ( mServer && request->url().host() == QLatin1String( "wms.geo.admin.ch" ) )
+    {
+      QUrl url( mServer->baseUrl() + QStringLiteral( "/geoadmin/wms" ) );
+      url.setQuery( request->url().query() );
+      request->setUrl( url );
+    }
+  } );
+}
+
+void TestKadasCatalogProviders::cleanupTestCase()
+{
+  QgsNetworkAccessManager::removeRequestPreprocessor( mGeoAdminPreprocessorId );
+}
+
+void TestKadasCatalogProviders::init()
+{
+  mServer = std::make_unique<CannedHttpServer>();
+  QVERIFY( mServer->listen( QHostAddress::LocalHost ) );
+  mBrowser = std::make_unique<KadasCatalogBrowser>();
+}
+
+void TestKadasCatalogProviders::cleanup()
+{
+  if ( QTest::currentTestFailed() )
+  {
+    qWarning() << "Requests received:" << mServer->requests();
+  }
+  mBrowser.reset();
+  mServer.reset();
+}
+
+void TestKadasCatalogProviders::wmsLayerUsesOwnCrs()
+{
+  QDomDocument doc;
+  QVERIFY( doc.setContent( mServer->fixtureContent( QStringLiteral( "common/wms_nested.xml" ) ) ) );
+  ParsingProvider provider( mBrowser.get() );
+
+  QMimeData *mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "plain" ), "Plain", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  const QgsMimeDataUtils::Uri uri = decodedUri( mimeData );
+  QCOMPARE( uri.supportedCrs, QStringList() << "EPSG:21781" );
+  QVERIFY( uri.uri.contains( "crs=EPSG:21781" ) );
+  QVERIFY( uri.uri.contains( "layers=plain" ) );
+  QVERIFY( uri.uri.contains( "format=image/png" ) );
+}
+
+void TestKadasCatalogProviders::wmsLayerUsesCrsPassedByCaller()
+{
+  QDomDocument doc;
+  QVERIFY( doc.setContent( mServer->fixtureContent( QStringLiteral( "common/wms_nested.xml" ) ) ) );
+  ParsingProvider provider( mBrowser.get() );
+
+  // The VBS provider collects the CRS of the ancestors itself
+  QMimeData *mimeData = nullptr;
+  QVERIFY(
+    provider.parseWMSLayerCapabilities( layerNamed( doc, "nested" ), "Nested", provider.parseWMSFormats( doc ), QStringList() << "EPSG:3857", "http://example.com/wms", QString(), QString(), mimeData )
+  );
+  QCOMPARE( decodedUri( mimeData ).supportedCrs, QStringList() << "EPSG:3857" );
+}
+
+void TestKadasCatalogProviders::wmsLayerInheritsCrsOfNearestAncestor()
+{
+  QDomDocument doc;
+  QVERIFY( doc.setContent( mServer->fixtureContent( QStringLiteral( "common/wms_nested.xml" ) ) ) );
+  ParsingProvider provider( mBrowser.get() );
+
+  // Without CRS on the group, the root CRS are used
+  QMimeData *mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "nested" ), "Nested", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  QgsMimeDataUtils::Uri uri = decodedUri( mimeData );
+  QCOMPARE( uri.supportedCrs, QStringList() << "EPSG:2056" << "EPSG:4326" );
+  QVERIFY( uri.uri.contains( "crs=EPSG:2056" ) );
+
+  // The CRS of the nearest ancestor come first, duplicates are dropped
+  QDomElement group = layerNamed( doc, "nested" ).parentNode().toElement();
+  for ( const QString &crs : { "EPSG:21781", "EPSG:2056" } )
+  {
+    QDomElement crsElement = doc.createElement( "CRS" );
+    crsElement.appendChild( doc.createTextNode( crs ) );
+    group.insertBefore( crsElement, group.firstChildElement( "Layer" ) );
+  }
+  mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "nested" ), "Nested", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  uri = decodedUri( mimeData );
+  QCOMPARE( uri.supportedCrs, QStringList() << "EPSG:21781" << "EPSG:2056" << "EPSG:4326" );
+  QVERIFY( uri.uri.contains( "crs=EPSG:21781" ) );
+}
+
+void TestKadasCatalogProviders::wmsLayerWithoutAnyCrsIsSkipped()
+{
+  QDomDocument doc;
+  QVERIFY( doc.setContent( QByteArrayLiteral(
+    "<WMS_Capabilities><Capability><Request><GetMap><Format>image/png</Format></GetMap></Request>"
+    "<Layer><Title>Root</Title><Layer><Name>lonely</Name><Title>No CRS</Title></Layer></Layer>"
+    "</Capability></WMS_Capabilities>"
+  ) ) );
+  ParsingProvider provider( mBrowser.get() );
+
+  QMimeData *mimeData = nullptr;
+  QVERIFY( !provider.parseWMSLayerCapabilities( layerNamed( doc, "lonely" ), "Lonely", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  QVERIFY( !mimeData );
+}
+
+void TestKadasCatalogProviders::reloadCountsEachProviderOnce()
+{
+  // Three providers: each reload used to connect the finished signals again, the counter then skipped the number of providers and the catalog stayed loading
+  for ( const QString &name : { "a", "b", "c" } )
+  {
+    mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList() << name ) );
+  }
+
+  for ( int i = 0; i < 3; ++i )
+  {
+    LoadResult result;
+    QVERIFY( loadCatalog( *mBrowser, result ) );
+    QCOMPARE( result.titles(), QStringList() << "a" << "b" << "c" );
+    QVERIFY( !result.empty );
+    QCOMPARE( result.errorCount, 0 );
+    QVERIFY( mBrowser->refreshButton()->isEnabled() );
+  }
+}
+
+void TestKadasCatalogProviders::reloadWhileLoadingIsIgnored()
+{
+  FakeProvider *provider = new FakeProvider( mBrowser.get(), QStringList() << "a" );
+  provider->mFinishManually = true;
+  mBrowser->addProvider( provider );
+
+  QSignalSpy spy( mBrowser.get(), &KadasCatalogBrowser::loadFinished );
+  mBrowser->reload();
+  QVERIFY( !mBrowser->refreshButton()->isEnabled() );
+  mBrowser->reload();
+  QCOMPARE( provider->mLoadCount, 1 );
+
+  provider->finish();
+  QCOMPARE( spy.size(), 1 );
+  QVERIFY( mBrowser->refreshButton()->isEnabled() );
+  QCOMPARE( catalogLeaves( *mBrowser ).size(), 1 );
+}
+
+void TestKadasCatalogProviders::emptyCatalogWithErrorsIsReported()
+{
+  mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList(), QStringList() << "first error" << "second error" ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 2 );
+  QCOMPARE( result.firstError, QStringLiteral( "first error" ) );
+  const QAbstractItemModel *model = mBrowser->findChild<QTreeView *>()->model();
+  QCOMPARE( model->rowCount(), 1 );
+  QCOMPARE( model->index( 0, 0 ).data( Qt::ToolTipRole ).toString(), QStringLiteral( "first error" ) );
+}
+
+void TestKadasCatalogProviders::catalogWithOnlyCategoriesIsEmpty()
+{
+  // i.e. geo.admin adds its categories before the capabilities fail
+  mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList(), QStringList(), QStringList() << "Category" ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 0 );
+}
+
+void TestKadasCatalogProviders::incompleteCatalogIsReported()
+{
+  mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList() << "a" ) );
+  mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList(), QStringList() << "failed" ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( !result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( result.titles(), QStringList() << "a" );
+}
+
+void TestKadasCatalogProviders::addGeoAdminRoutes( const CannedHttpServer::Response &wmsResponse )
+{
+  mServer->addFixtureRoute( "/geoadmin/catalog", "geoadmin/catalog.json" );
+  mServer->addRoute( "/geoadmin/wms", wmsResponse );
+  mBrowser->addProvider( new KadasGeoAdminRestCatalogProvider( mServer->baseUrl() + "/geoadmin/catalog", mBrowser.get(), {} ) );
+}
+
+void TestKadasCatalogProviders::geoAdminListsAllLeafLayers()
+{
+  CannedHttpServer::Response wms;
+  wms.contentType = "text/xml";
+  wms.body = mServer->fixtureContent( "geoadmin/wms.xml" );
+  addGeoAdminRoutes( wms );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Coordinate grid LV95" << "Layer missing in the catalog" << "National Maps (color)" << "SWISSIMAGE" );
+
+  // The coordinate grid has no CRS of its own, it inherits the ones of the root layer
+  const QString gridUri = result.uri( "Coordinate grid LV95" );
+  QVERIFY2( gridUri.contains( "crs=EPSG:2056" ), qPrintable( gridUri ) );
+  QVERIFY2( gridUri.contains( "layers=org.epsg.grid_2056" ), qPrintable( gridUri ) );
+  QVERIFY2( result.uri( "SWISSIMAGE" ).contains( "crs=EPSG:21781" ), qPrintable( result.uri( "SWISSIMAGE" ) ) );
+  // The layer uris point to the real service, not to the test server
+  QVERIFY( gridUri.contains( "url=https://wms.geo.admin.ch/" ) );
+}
+
+void TestKadasCatalogProviders::geoAdminKeepsLayersOfCapabilitiesWithTrailingContent()
+{
+  CannedHttpServer::Response wms;
+  wms.contentType = "text/xml";
+  wms.body = mServer->fixtureContent( "geoadmin/wms.xml" ) + sTrailingContent;
+  addGeoAdminRoutes( wms );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  // Parse errors are only logged
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.leaves.size(), 4 );
+}
+
+void TestKadasCatalogProviders::geoAdminHtmlCapabilitiesListNoLayer()
+{
+  // i.e. a captive portal answering with HTTP 200
+  CannedHttpServer::Response wms;
+  wms.contentType = "text/html";
+  wms.body = "<html><body>Please log in</body></html";
+  addGeoAdminRoutes( wms );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 0 );
+}
+
+void TestKadasCatalogProviders::geoAdminCapabilitiesHttpErrorIsReported()
+{
+  CannedHttpServer::Response wms;
+  wms.status = 500;
+  wms.contentType = "text/plain";
+  wms.body = "Internal error";
+  addGeoAdminRoutes( wms );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  QVERIFY2( result.firstError.contains( "127.0.0.1" ), qPrintable( result.firstError ) );
+}
+
+void TestKadasCatalogProviders::addPortalRoutes( const QByteArray &wmsCapabilitiesAppended )
+{
+  mServer->addFixtureRoute( "/portal/sharing/rest/search", "portal/search_page1.json" );
+  mServer->addFixtureRoute( "/portal/sharing/rest/search", "portal/search_page2.json", QByteArray(), "start", "3" );
+  mServer->addFixtureRoute( "/portal/sharing/rest/content/items/wms1/data", "portal/wms1_data.json" );
+  mServer->addFixtureRoute( "/portal/sharing/rest/content/items/wmts1/data", "portal/wmts1_data.json" );
+  mServer->addFixtureRoute( "/arcgis/services/Svc/MapServer/WMSServer", "common/wms_nested.xml", wmsCapabilitiesAppended );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Tiles/MapServer/WMTS/WMTSCapabilities.xml", "common/wmts.xml" );
+  mBrowser->addProvider( new KadasArcGisPortalCatalogProvider( mServer->baseUrl() + "/portal/sharing/rest/search?q=tags:milcatalog", mBrowser.get(), {} ) );
+}
+
+void TestKadasCatalogProviders::portalLoadsAllPages()
+{
+  addPortalRoutes();
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Tiles" << "Vector tiles" );
+  QCOMPARE( mServer->requestCount( "/portal/sharing/rest/search" ), 2 );
+
+  // The WMS layer of the details has no CRS of its own
+  const QString wmsUri = result.uri( "Nested WMS" );
+  QVERIFY2( wmsUri.contains( "layers=nested" ), qPrintable( wmsUri ) );
+  QVERIFY2( wmsUri.contains( "crs=EPSG:2056" ), qPrintable( wmsUri ) );
+  QVERIFY2( result.uri( "Tiles" ).contains( "layers=Tiles" ), qPrintable( result.uri( "Tiles" ) ) );
+}
+
+void TestKadasCatalogProviders::portalStopsPagingOnErrorObject()
+{
+  addPortalRoutes();
+  // ArcGIS reports i.e. an expired token with HTTP 200 and an error object, which has no nextStart
+  mServer->addFixtureRoute( "/portal/sharing/rest/search", "portal/error_invalid_token.json", QByteArray(), "start", "3" );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( mServer->requestCount( "/portal/sharing/rest/search" ), 2 );
+  QCOMPARE( result.errorCount, 1 );
+  QVERIFY2( result.firstError.contains( "498" ), qPrintable( result.firstError ) );
+  // The entries of the first page are still listed
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Vector tiles" );
+}
+
+void TestKadasCatalogProviders::portalUsesRootLayerWhenWmsDetailsFail()
+{
+  addPortalRoutes();
+  CannedHttpServer::Response notFound;
+  notFound.status = 404;
+  notFound.contentType = "text/plain";
+  mServer->addRoute( "/portal/sharing/rest/content/items/wms1/data", notFound );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  // Only logged, the entry is still listed with the root layer of the service
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Tiles" << "Vector tiles" );
+  QVERIFY2( result.uri( "Nested WMS" ).contains( "layers=root" ), qPrintable( result.uri( "Nested WMS" ) ) );
+}
+
+void TestKadasCatalogProviders::portalKeepsLayersOfCapabilitiesWithTrailingContent()
+{
+  addPortalRoutes( sTrailingContent );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Tiles" << "Vector tiles" );
+}
+
+void TestKadasCatalogProviders::portalCatalogHttpErrorIsReported()
+{
+  CannedHttpServer::Response unauthorized;
+  unauthorized.status = 401;
+  unauthorized.body = R"({"error":{"code":401,"message":"Unauthorized"}})";
+  mServer->addRoute( "/portal/sharing/rest/search", unauthorized );
+  mBrowser->addProvider( new KadasArcGisPortalCatalogProvider( mServer->baseUrl() + "/portal/sharing/rest/search?q=tags:milcatalog", mBrowser.get(), {} ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( mServer->requestCount( "/portal/sharing/rest/search" ), 1 );
+}
+
+void TestKadasCatalogProviders::addVbsRoutes( const QByteArray &capabilitiesAppended )
+{
+  mServer->addFixtureRoute( "/vbs/catalog.json", "vbs/catalog.json" );
+  mServer->addFixtureRoute( "/vbs/wms", "common/wms_nested.xml", capabilitiesAppended );
+  mServer->addFixtureRoute( "/vbs/wmts", "common/wmts.xml", capabilitiesAppended );
+  mBrowser->addProvider( new KadasVBSCatalogProvider( mServer->baseUrl() + "/vbs/catalog.json", mBrowser.get(), {} ) );
+}
+
+void TestKadasCatalogProviders::vbsListsWmsAndWmtsLayers()
+{
+  addVbsRoutes();
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "VBS nested" << "VBS plain" << "VBS tiles" );
+  QVERIFY2( result.uri( "VBS nested" ).contains( "crs=EPSG:2056" ), qPrintable( result.uri( "VBS nested" ) ) );
+  QVERIFY2( result.uri( "VBS plain" ).contains( "crs=EPSG:21781" ), qPrintable( result.uri( "VBS plain" ) ) );
+}
+
+void TestKadasCatalogProviders::vbsKeepsLayersOfCapabilitiesWithTrailingContent()
+{
+  addVbsRoutes( sTrailingContent );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "VBS nested" << "VBS plain" << "VBS tiles" );
+}
+
+void TestKadasCatalogProviders::addArcGisRestRoutes( const QByteArray &capabilitiesAppended )
+{
+  mServer->addFixtureRoute( "/arcgis/rest/services", "arcgisrest/services.json" );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Svc/MapServer", "arcgisrest/svc_mapserver.json" );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Tiles/MapServer", "arcgisrest/tiles_mapserver.json" );
+  mServer->addFixtureRoute( "/arcgis/services/Svc/MapServer/WMSServer", "common/wms_nested.xml", capabilitiesAppended );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Tiles/MapServer/WMTS/1.0.0/WMTSCapabilities.xml", "common/wmts.xml", capabilitiesAppended );
+  mBrowser->addProvider( new KadasArcGisRestCatalogProvider( mServer->baseUrl() + "/arcgis", mBrowser.get(), {} ) );
+}
+
+void TestKadasCatalogProviders::arcGisRestListsWmsAndWmtsServices()
+{
+  addArcGisRestRoutes();
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  // The WMS service is listed with its root layer, the cached service with its WMTS layer (without title)
+  QCOMPARE( result.leaves.size(), 2 );
+  QVERIFY2( !result.uri( "Root layer" ).isEmpty(), qPrintable( result.titles().join( ", " ) ) );
+}
+
+void TestKadasCatalogProviders::arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent()
+{
+  addArcGisRestRoutes( sTrailingContent );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.leaves.size(), 2 );
+}
+
+QTEST_MAIN( TestKadasCatalogProviders )
+#include "testkadascatalogproviders.moc"
