@@ -4,6 +4,6 @@
   "num": 2,
   "nextStart": -1,
   "results": [
-    { "id": "wmts1", "type": "WMTS", "title": "Tiles", "url": "{{BASE}}/arcgis/rest/services/Tiles/MapServer/WMTS", "tags": [] }
+    { "id": "wmts1", "type": "WMTS", "title": "Tiles", "url": "{{BASE}}/arcgis/rest/services/Tiles/MapServer/WMTS/1.0.0/WMTSCapabilities.xml", "tags": [] }
   ]
 }

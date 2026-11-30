@@ -26,6 +26,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 #include <QUrlQuery>
 #include <QtTest/QTest>
@@ -279,11 +280,12 @@ namespace
     for ( int row = 0, n = model->rowCount( parent ); row < n; ++row )
     {
       const QModelIndex index = model->index( row, 0, parent );
-      // Catalog entries carry the layer uri, categories and placeholder items don't
-      const QString uri = model->data( index, Qt::UserRole + 1 ).toString();
-      if ( !uri.isEmpty() )
+      // Catalog entries carry the encoded mime data uri, categories and placeholder items don't
+      const QString encodedUri = model->data( index, Qt::UserRole + 1 ).toString();
+      if ( !encodedUri.isEmpty() )
       {
-        leaves.append( { model->data( index, Qt::DisplayRole ).toString(), uri } );
+        // Decode it to compare against the plain data source uri (the encoding escapes colons)
+        leaves.append( { model->data( index, Qt::DisplayRole ).toString(), QgsMimeDataUtils::Uri( encodedUri ).uri } );
       }
       collectLeaves( model, index, leaves );
     }
