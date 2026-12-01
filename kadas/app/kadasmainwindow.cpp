@@ -165,20 +165,13 @@ KadasMainWindow::KadasMainWindow()
 {
   KadasWindowBase::setupUi( this );
 
-  // Wrap the map canvas in a horizontal layout so that reflow side panels
-  // (which push the canvas rather than overlay it) can be docked beside it.
-  verticalLayoutCentralWidget->removeWidget( mMapCanvas );
-  QHBoxLayout *canvasRow = new QHBoxLayout();
-  canvasRow->setContentsMargins( 0, 0, 0, 0 );
-  canvasRow->setSpacing( 0 );
   mLeftPanelHost = new KadasSidePanelHost( KadasSidePanelHost::Edge::Left );
   mLeftPanelHost->setMapCanvas( mMapCanvas );
-  canvasRow->addWidget( mLeftPanelHost, 0 );
-  canvasRow->addWidget( mMapCanvas, 1 );
+  addDockWidget( Qt::LeftDockWidgetArea, mLeftPanelHost );
+
   mRightPanelHost = new KadasSidePanelHost( KadasSidePanelHost::Edge::Right );
   mRightPanelHost->setMapCanvas( mMapCanvas );
-  canvasRow->addWidget( mRightPanelHost, 0 );
-  verticalLayoutCentralWidget->insertLayout( 0, canvasRow );
+  addDockWidget( Qt::RightDockWidgetArea, mRightPanelHost );
 }
 
 KadasMainWindow::~KadasMainWindow()
@@ -232,7 +225,6 @@ void KadasMainWindow::init()
   const bool showCatalog = sSettingsShowCatalog.value();
   mGeodataPage->setVisible( showCatalog );
   mGeodataTabButton->setChecked( showCatalog );
-  setLayersWidgetWidth( layersWidgetWidthSetting()->value() );
   applyCatalogColumnWidth();
   connect( mGeodataTabButton, &QAbstractButton::toggled, this, &KadasMainWindow::setCatalogVisible );
   connect( mLayersSplitter, &QSplitter::splitterMoved, this, [this] { sSettingsCatalogColumnWidth.setValue( mLayersSplitter->sizes().last() ); } );
@@ -293,9 +285,7 @@ void KadasMainWindow::init()
   mAddServiceButton->setMenu( addServiceMenu );
 
   mMapCanvas->installEventFilter( this );
-  mLayersWidgetResizeHandle->installEventFilter( this );
   // Watched for Enter only, to clear the host's resize cursor (see eventFilter).
-  mLayersWidget->installEventFilter( this );
   // The host margin next to the panel border reads as part of the panel edge:
   // watch it too, so the resize does not require pixel-precise aiming.
   mLeftPanelHost->setMouseTracking( true );
@@ -529,141 +519,12 @@ bool KadasMainWindow::eventFilter( QObject *obj, QEvent *ev )
   {
     updateWidgetPositions();
   }
-  else if ( obj == mLayersWidget && ev->type() == QEvent::Enter )
-  {
-    // Qt sends no Leave to a widget when the pointer moves into one of its own
-    // children, and the host is an ancestor of the panel: coming in from the
-    // host margin, the resize cursor set there would stay and be inherited by
-    // everything inside the panel. Entering the panel is the moment to drop it.
-    if ( !mResizingLayersWidget )
-    {
-      mLeftPanelHost->unsetCursor();
-    }
-  }
-  else if ( obj == mLayersWidgetResizeHandle || obj == mLeftPanelHost )
-  {
-    return handleLayersWidgetResize( obj, ev );
-  }
   return false;
-}
-
-bool KadasMainWindow::layersWidgetResizeBandContains( const QPoint &globalPos ) const
-{
-  if ( !mLayersWidget->isVisible() )
-    return false;
-
-  const QRect panel( mLayersWidget->mapToGlobal( QPoint( 0, 0 ) ), mLayersWidget->size() );
-  return globalPos.y() >= panel.top() && globalPos.y() <= panel.bottom() && qAbs( globalPos.x() - panel.right() ) <= sLayersResizeGrabTolerance;
-}
-
-bool KadasMainWindow::handleLayersWidgetResize( QObject *obj, QEvent *ev )
-{
-  // The drag can be started either on the handle itself or anywhere in the
-  // grab band straddling the panel border, which also covers the few pixels
-  // of host margin outside the panel.
-  switch ( ev->type() )
-  {
-    case QEvent::MouseButtonPress:
-    {
-      QMouseEvent *e = static_cast<QMouseEvent *>( ev );
-      const QPoint globalPos = e->globalPosition().toPoint();
-      if ( e->button() != Qt::LeftButton || ( obj != mLayersWidgetResizeHandle && !layersWidgetResizeBandContains( globalPos ) ) )
-        return false;
-
-      mResizingLayersWidget = true;
-      mResizePressGlobalX = globalPos.x();
-      mResizePressWidth = mLayersWidget->width();
-      // Computed once: the panel and the canvas share a constant total width,
-      // so a per-move recomputation would only add jitter.
-      mResizeMaxWidth = maxLayersWidgetWidth();
-      // Freeze the map under a snapshot for the whole drag; a single
-      // re-render happens on release.
-      mLeftPanelHost->beginPanelResize();
-      return true;
-    }
-
-    case QEvent::MouseMove:
-    {
-      QMouseEvent *e = static_cast<QMouseEvent *>( ev );
-      const QPoint globalPos = e->globalPosition().toPoint();
-      if ( !mResizingLayersWidget )
-      {
-        // Hover feedback for the part of the band outside the handle, which
-        // has no resize cursor of its own.
-        if ( obj == mLeftPanelHost )
-        {
-          const bool inBand = layersWidgetResizeBandContains( globalPos );
-          if ( inBand != mLeftPanelHost->testAttribute( Qt::WA_SetCursor ) )
-          {
-            if ( inBand )
-              mLeftPanelHost->setCursor( Qt::SizeHorCursor );
-            else
-              mLeftPanelHost->unsetCursor();
-          }
-        }
-        return false;
-      }
-
-      // Track the pointer in global coordinates: the handle moves along with
-      // the panel, so a handle-relative delta would drift once clamped.
-      mLayersWidget->setFixedWidth( std::clamp( mResizePressWidth + globalPos.x() - mResizePressGlobalX, sLayersWidgetMinWidth, mResizeMaxWidth ) );
-      return true;
-    }
-
-    case QEvent::MouseButtonRelease:
-    {
-      QMouseEvent *e = static_cast<QMouseEvent *>( ev );
-      if ( e->button() != Qt::LeftButton || !mResizingLayersWidget )
-        return false;
-
-      mResizingLayersWidget = false;
-      mLeftPanelHost->endPanelResize();
-      layersWidgetWidthSetting()->setValue( mLayersWidget->width() );
-      return true;
-    }
-
-    case QEvent::Leave:
-      // No move events arrive once the pointer is over a child widget, so
-      // drop the resize cursor the host would otherwise pass on to them.
-      if ( obj == mLeftPanelHost && !mResizingLayersWidget )
-        mLeftPanelHost->unsetCursor();
-      return false;
-
-    default:
-      return false;
-  }
 }
 
 const QgsSettingsEntryInteger *KadasMainWindow::layersWidgetWidthSetting() const
 {
   return mGeodataPage->isHidden() ? &sSettingsLayersWidgetWidth : &sSettingsLayersWidgetWidthWithCatalog;
-}
-
-int KadasMainWindow::maxLayersWidgetWidth() const
-{
-  if ( !mLayersWidget->isVisible() )
-  {
-    // No reflowed canvas to measure against yet (startup): absolute bound only.
-    return sLayersWidgetMaxWidth;
-  }
-  // The panel reflows the canvas, so cap it at what still leaves a usable map.
-  return std::clamp( mLayersWidget->width() + mMapCanvas->width() - sMapCanvasMinWidth, sLayersWidgetMinWidth, sLayersWidgetMaxWidth );
-}
-
-void KadasMainWindow::setLayersWidgetWidth( int width )
-{
-  // Route the change through the host resize hooks so the map stays anchored
-  // instead of being recentred on the canvas resize which follows.
-  const bool anchored = mLayersWidget->isVisible();
-  if ( anchored )
-  {
-    mLeftPanelHost->beginPanelResize();
-  }
-  mLayersWidget->setFixedWidth( std::clamp( width, sLayersWidgetMinWidth, maxLayersWidgetWidth() ) );
-  if ( anchored )
-  {
-    mLeftPanelHost->endPanelResize();
-  }
 }
 
 void KadasMainWindow::applyCatalogColumnWidth()
@@ -704,7 +565,6 @@ void KadasMainWindow::setCatalogVisible( bool visible )
     // the width the layer tree had to itself.
     width = mLayersWidget->width() + sSettingsCatalogColumnWidth.value() + mLayersSplitter->handleWidth();
   }
-  setLayersWidgetWidth( width );
   applyCatalogColumnWidth();
 }
 

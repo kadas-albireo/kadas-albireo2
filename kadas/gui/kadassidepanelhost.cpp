@@ -31,16 +31,32 @@ QString KadasSidePanelHost::objectNameForEdge( Edge edge )
 }
 
 KadasSidePanelHost::KadasSidePanelHost( Edge edge, QWidget *parent )
-  : QWidget( parent )
+  : QgsDockWidget( parent )
   , mEdge( edge )
 {
   setObjectName( objectNameForEdge( edge ) );
   // Auto width from the panel size hint, full canvas height.
   setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Expanding );
 
-  mLayout = new QVBoxLayout( this );
+  setFeatures( QDockWidget::NoDockWidgetFeatures );
+
+  setObjectName( edge == Edge::Left ? QStringLiteral( "KadasSidePanelHostLeft" ) : QStringLiteral( "KadasSidePanelHostRight" ) );
+
+  QWidget *content = new QWidget( this );
+
+  mLayout = new QVBoxLayout( content );
   mLayout->setContentsMargins( 4, 4, 4, 4 );
   mLayout->setSpacing( 4 );
+
+
+  mResizeTimer.setSingleShot( true );
+  mResizeTimer.setInterval( 150 );
+
+  connect( &mResizeTimer, &QTimer::timeout, this, [this]() {
+    mResizing = false;
+    endPanelResize();
+  } );
+  setWidget( content );
 
   // Hidden until a panel is added; collapses to zero width when empty.
   hide();
@@ -84,6 +100,7 @@ void KadasSidePanelHost::addPanel( QWidget *panel )
   scheduleReflow();
   // Panels expand vertically to fill the host, so simply append them.
   mLayout->addWidget( panel );
+  updateVisibility();
 }
 
 void KadasSidePanelHost::removePanel( QWidget *panel )
@@ -92,6 +109,7 @@ void KadasSidePanelHost::removePanel( QWidget *panel )
     return;
   scheduleReflow();
   mLayout->removeWidget( panel );
+  updateVisibility();
 }
 
 void KadasSidePanelHost::beginPanelResize()
@@ -328,4 +346,19 @@ void KadasSidePanelHost::finishCanvasAnchor()
     mCanvas->freeze( false );
     mCanvas->refresh();
   }
+}
+
+void KadasSidePanelHost::resizeEvent( QResizeEvent *event )
+{
+  QgsDockWidget::resizeEvent( event );
+
+  if ( !mResizing )
+  {
+    mResizing = true;
+    beginPanelResize();
+  }
+
+  updateResizeOverlay();
+
+  mResizeTimer.start();
 }
