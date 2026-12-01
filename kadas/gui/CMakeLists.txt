@@ -17,6 +17,7 @@ set(kadas_gui_SRC
     kadasfeaturepicker.cpp
     kadasfloatinginputwidget.cpp
     kadasheightprofiledialog.cpp
+    kadassnapping.cpp
     kadasattributetypes.cpp
     kadaslayerpropertiesdialog.cpp
     kadaslayerselectionwidget.cpp
@@ -103,6 +104,7 @@ set(kadas_gui_HDR
     kadasfeaturepicker.h
     kadasfloatinginputwidget.h
     kadasheightprofiledialog.h
+    kadassnapping.h
     kadasattributetypes.h
     kadaslayerpropertiesdialog.h
     kadaslayerselectionwidget.h
