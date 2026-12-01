@@ -37,9 +37,9 @@ class EphemTool(QgsMapTool):
     def deactivate(self):
         if self.widget:
             self.widget.cleanup()
-            # The side panel is owned by its host layout, so dropping the Python
-            # reference alone would leave it docked. deleteLater, not delete:
-            # deactivate can run inside the panel's own closeRequested emission.
+            # The side panel host owns the panel, so it has to be deleted
+            # explicitly. deleteLater, not delete: deactivate can run inside
+            # the panel's own closeRequested emission.
             self.widget.deleteLater()
             self.widget = None
 
