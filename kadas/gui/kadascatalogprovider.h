@@ -28,7 +28,9 @@ class QDomDocument;
 class QDomElement;
 class QDomNode;
 class QMimeData;
+class QNetworkReply;
 class QStandardItem;
+class QUrl;
 class KadasCatalogBrowser;
 
 
@@ -38,6 +40,13 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
   public:
     KadasCatalogProvider( KadasCatalogBrowser *browser );
     virtual void load() = 0;
+
+    //! Returns \a url as string for logging, without the token parameter and password
+    static QString redactedUrl( const QUrl &url ) SIP_SKIP;
+    //! Returns \a text for logging, with the token parameter and password of \a urls replaced, i.e. in a Qt error string which embeds the request url
+    static QString redactedText( QString text, const QList<QUrl> &urls ) SIP_SKIP;
+    //! Returns the error string of \a reply, which embeds the request url, with the token parameter and password replaced
+    static QString redactedErrorString( QNetworkReply *reply ) SIP_SKIP;
 
   signals:
     void finished();

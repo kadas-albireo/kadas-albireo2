@@ -32,6 +32,7 @@
 #include <QtTest/QTest>
 
 #include <qgis/qgsapplication.h>
+#include <qgis/qgsmessagelog.h>
 #include <qgis/qgsmimedatautils.h>
 #include <qgis/qgsnetworkaccessmanager.h>
 
@@ -253,6 +254,11 @@ class TestKadasCatalogProviders : public QObject
     void init();
     void cleanup();
 
+    // Redaction of credentials in logs and errors
+    void redactedUrlHidesTokenAndPassword();
+    void redactedTextHidesTokenAndPasswordInAnyEncoding();
+    void failedRequestDoesNotLeakCredentials();
+
     // Shared WMS parsing
     void wmsLayerUsesOwnCrs();
     void wmsLayerUsesCrsPassedByCaller();
@@ -445,6 +451,62 @@ void TestKadasCatalogProviders::cleanup()
   }
   mBrowser.reset();
   mServer.reset();
+}
+
+void TestKadasCatalogProviders::redactedUrlHidesTokenAndPassword()
+{
+  const QString redacted = KadasCatalogProvider::redactedUrl( QUrl( "https://user:pw-secret@example.com/catalog?f=json&token=tok-secret" ) );
+  QVERIFY2( !redacted.contains( "secret" ), qPrintable( redacted ) );
+  QVERIFY2( redacted.contains( "token=xxx" ), qPrintable( redacted ) );
+  QVERIFY2( redacted.contains( "f=json" ), qPrintable( redacted ) );
+  QVERIFY2( redacted.contains( "example.com/catalog" ), qPrintable( redacted ) );
+
+  QCOMPARE( KadasCatalogProvider::redactedUrl( QUrl( "https://example.com/catalog?f=json" ) ), QStringLiteral( "https://example.com/catalog?f=json" ) );
+}
+
+void TestKadasCatalogProviders::redactedTextHidesTokenAndPasswordInAnyEncoding()
+{
+  // A token with characters which are percent encoded in the url
+  QUrl url( "https://example.com/catalog" );
+  url.setUserInfo( "user:pw-secret" );
+  QUrlQuery query;
+  query.addQueryItem( "token", "tok/secret+=" );
+  url.setQuery( query );
+
+  const QString text
+    = QStringLiteral( "Error transferring %1 - server replied: %2, %3" ).arg( url.toString( QUrl::FullyEncoded ), url.toString(), QUrlQuery( url ).queryItemValue( "token", QUrl::FullyDecoded ) );
+  const QString redacted = KadasCatalogProvider::redactedText( text, { url } );
+  QVERIFY2( !redacted.contains( "secret" ), qPrintable( redacted ) );
+  QVERIFY2( redacted.contains( "example.com/catalog" ), qPrintable( redacted ) );
+
+  QCOMPARE( KadasCatalogProvider::redactedText( text, {} ), text );
+}
+
+void TestKadasCatalogProviders::failedRequestDoesNotLeakCredentials()
+{
+  // The catalog route is missing: the request fails with 404 and Qt embeds the full request url in the error string
+  QUrl url( mServer->baseUrl() + "/vbs/catalog.json" );
+  url.setUserInfo( "user:pw-secret" );
+  url.setQuery( "token=tok-secret" );
+  mBrowser->addProvider( new KadasVBSCatalogProvider( url.toString(), mBrowser.get(), {} ) );
+
+  QStringList messages;
+  QMetaObject::Connection connection
+    = connect( QgsApplication::messageLog(), qOverload<const QString &, const QString &, Qgis::MessageLevel>( &QgsMessageLog::messageReceived ), this, [&messages]( const QString &message ) {
+        messages.append( message );
+      } );
+  LoadResult result;
+  const bool loaded = loadCatalog( *mBrowser, result );
+  disconnect( connection );
+  QVERIFY( loaded );
+
+  QCOMPARE( result.errorCount, 1 );
+  QVERIFY2( !result.firstError.contains( "secret" ), qPrintable( result.firstError ) );
+  QVERIFY( !messages.isEmpty() );
+  for ( const QString &message : std::as_const( messages ) )
+  {
+    QVERIFY2( !message.contains( "secret" ), qPrintable( message ) );
+  }
 }
 
 void TestKadasCatalogProviders::wmsLayerUsesOwnCrs()

@@ -37,7 +37,7 @@ KadasArcGisRestCatalogProvider::KadasArcGisRestCatalogProvider( const QString &b
 void KadasArcGisRestCatalogProvider::load()
 {
   mPendingTasks = 0;
-  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( mBaseUrl ), 1 );
+  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( QUrl( mBaseUrl ) ) ), 1 );
   parseFolder( "/" );
 }
 
@@ -69,8 +69,8 @@ void KadasArcGisRestCatalogProvider::parseFolderDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog folder from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog folder from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -112,8 +112,8 @@ void KadasArcGisRestCatalogProvider::parseServiceDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog service from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog service from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -164,8 +164,8 @@ void KadasArcGisRestCatalogProvider::parseWMTSDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -175,7 +175,7 @@ void KadasArcGisRestCatalogProvider::parseWMTSDo()
     {
       // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
       KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( reply->request().url().toString(), parseResult.errorMessage )
+                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
                          .arg( parseResult.errorLine )
                          .arg( parseResult.errorColumn ) );
     }
@@ -218,8 +218,8 @@ void KadasArcGisRestCatalogProvider::parseWMSDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -229,7 +229,7 @@ void KadasArcGisRestCatalogProvider::parseWMSDo()
     {
       // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
       KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( reply->request().url().toString(), parseResult.errorMessage )
+                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
                          .arg( parseResult.errorLine )
                          .arg( parseResult.errorColumn ) );
     }

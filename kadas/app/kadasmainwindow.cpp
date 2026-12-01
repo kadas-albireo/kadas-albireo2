@@ -481,11 +481,13 @@ void KadasMainWindow::init()
     {
       if ( !catalogUri.isEmpty() )
       {
-        KadasDebugError( QString( "Ignoring catalog with unknown type '%1': %2" ).arg( type, catalogUri ) );
+        KadasDebugError(
+          QString( "Ignoring catalog with unknown type '%1': %2" ).arg( type, KadasCatalogProvider::redactedText( catalogUri, { QUrl( url ), QUrl::fromEncoded( "?" + catalogUri.toLocal8Bit() ) } ) )
+        );
       }
       continue;
     }
-    KadasDebugMsgLevel( QString( "Added catalog provider of type %1 for %2" ).arg( type, url ), 2 );
+    KadasDebugMsgLevel( QString( "Added catalog provider of type %1 for %2" ).arg( type, KadasCatalogProvider::redactedUrl( QUrl( url ) ) ), 2 );
   }
 
   connect( mCatalogBrowser, &KadasCatalogBrowser::layerSelected, this, [this]( const QgsMimeDataUtils::Uri &uri, const QString &metadataUrl, const QVariantList &sublayers ) {

@@ -15,6 +15,10 @@
  ***************************************************************************/
 
 #include <QDomElement>
+#include <QNetworkReply>
+#include <QSet>
+#include <QUrl>
+#include <QUrlQuery>
 
 #include <qgis/qgscoordinatereferencesystem.h>
 #include <qgis/qgsmimedatautils.h>
@@ -28,6 +32,44 @@ KadasCatalogProvider::KadasCatalogProvider( KadasCatalogBrowser *browser )
   : QObject( browser )
   , mBrowser( browser )
 {}
+
+QString KadasCatalogProvider::redactedUrl( const QUrl &url )
+{
+  QUrl redacted( url );
+  QUrlQuery query( redacted );
+  if ( query.hasQueryItem( "token" ) )
+  {
+    query.removeAllQueryItems( "token" );
+    query.addQueryItem( "token", "xxx" );
+    redacted.setQuery( query );
+  }
+  return redacted.toString( QUrl::RemovePassword );
+}
+
+QString KadasCatalogProvider::redactedText( QString text, const QList<QUrl> &urls )
+{
+  QSet<QString> secrets;
+  for ( const QUrl &url : urls )
+  {
+    const QUrlQuery query( url );
+    for ( QUrl::ComponentFormattingOptions format : { QUrl::FullyEncoded, QUrl::PrettyDecoded, QUrl::FullyDecoded } )
+    {
+      secrets.insert( query.queryItemValue( "token", format ) );
+      secrets.insert( url.password( format ) );
+    }
+  }
+  secrets.remove( QString() );
+  for ( const QString &secret : std::as_const( secrets ) )
+  {
+    text.replace( secret, QStringLiteral( "xxx" ) );
+  }
+  return text;
+}
+
+QString KadasCatalogProvider::redactedErrorString( QNetworkReply *reply )
+{
+  return redactedText( reply->errorString(), { reply->request().url(), reply->url() } );
+}
 
 QList<QDomNode> KadasCatalogProvider::childrenByTagName( const QDomElement &element, const QString &tagName ) const
 {

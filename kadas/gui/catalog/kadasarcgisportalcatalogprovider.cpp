@@ -60,39 +60,6 @@ KadasArcGisPortalCatalogProvider::KadasArcGisPortalCatalogProvider( const QStrin
   }
 }
 
-QString KadasArcGisPortalCatalogProvider::redactedUrl( const QUrl &url )
-{
-  QUrl redacted( url );
-  QUrlQuery query( redacted );
-  if ( query.hasQueryItem( "token" ) )
-  {
-    query.removeAllQueryItems( "token" );
-    query.addQueryItem( "token", "xxx" );
-    redacted.setQuery( query );
-  }
-  return redacted.toString( QUrl::RemovePassword );
-}
-
-QString KadasArcGisPortalCatalogProvider::redactedText( QString text, const QList<QUrl> &urls )
-{
-  QSet<QString> secrets;
-  for ( const QUrl &url : urls )
-  {
-    const QUrlQuery query( url );
-    for ( QUrl::ComponentFormattingOptions format : { QUrl::FullyEncoded, QUrl::PrettyDecoded, QUrl::FullyDecoded } )
-    {
-      secrets.insert( query.queryItemValue( "token", format ) );
-      secrets.insert( url.password( format ) );
-    }
-  }
-  secrets.remove( QString() );
-  for ( const QString &secret : std::as_const( secrets ) )
-  {
-    text.replace( secret, QStringLiteral( "xxx" ) );
-  }
-  return text;
-}
-
 void KadasArcGisPortalCatalogProvider::load()
 {
   mLayers.clear();

@@ -57,7 +57,7 @@ void KadasVBSCatalogProvider::load()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( url.toString() ), 1 );
+  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
   QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::replyFinished );
 }
@@ -67,13 +67,13 @@ void KadasVBSCatalogProvider::replyFinished()
   QNetworkReply *reply = qobject_cast<QNetworkReply *>( QObject::sender() );
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
     QVariantMap listData = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-    KadasDebugMsgLevel( QString( "Received %1 catalog entries from %2" ).arg( QString::number( listData["results"].toList().size() ), reply->request().url().toString() ), 1 );
+    KadasDebugMsgLevel( QString( "Received %1 catalog entries from %2" ).arg( QString::number( listData["results"].toList().size() ), redactedUrl( reply->request().url() ) ), 1 );
     QMap<QString, EntryMap> wmtsLayers;
     QMap<QString, EntryMap> wmsLayers;
     QMap<QString, EntryMap> amsLayers;
@@ -143,8 +143,8 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -154,7 +154,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
     {
       // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
       KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( reply->request().url().toString(), parseResult.errorMessage )
+                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
                          .arg( parseResult.errorLine )
                          .arg( parseResult.errorColumn ) );
     }
@@ -200,8 +200,8 @@ void KadasVBSCatalogProvider::readWMSCapabilitiesDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -211,7 +211,7 @@ void KadasVBSCatalogProvider::readWMSCapabilitiesDo()
     {
       // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
       KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( reply->request().url().toString(), parseResult.errorMessage )
+                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
                          .arg( parseResult.errorLine )
                          .arg( parseResult.errorColumn ) );
     }
@@ -249,8 +249,8 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
 
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
   }
   else
   {
@@ -258,7 +258,7 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
 
     if ( !serviceInfoMap["error"].isNull() )
     {
-      KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( reply->request().url().toString(), serviceInfoMap["error"].toMap()["message"].toString() ) );
+      KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), serviceInfoMap["error"].toMap()["message"].toString() ) );
       mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( serviceInfoMap["error"].toMap()["message"].toString(), reply->request().url().host() ) );
       delete entries;
       endTask();

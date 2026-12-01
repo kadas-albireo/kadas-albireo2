@@ -43,7 +43,7 @@ void KadasGeoAdminRestCatalogProvider::load()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( url.toString() ), 1 );
+  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
   QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
   connect( reply, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished );
 }
@@ -55,8 +55,8 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   reply->deleteLater();
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
     emit finished();
     return;
   }
@@ -104,7 +104,7 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-  KadasDebugMsgLevel( QString( "Requesting catalog capabilities from %1" ).arg( url.toString() ), 2 );
+  KadasDebugMsgLevel( QString( "Requesting catalog capabilities from %1" ).arg( redactedUrl( url ) ), 2 );
   QNetworkReply *replyWMS = QgsNetworkAccessManager::instance()->get( req );
   replyWMS->setProperty( "url", url );
   connect( replyWMS, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished );
@@ -118,8 +118,8 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   QString url = reply->property( "url" ).toString();
   if ( reply->error() != QNetworkReply::NoError )
   {
-    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( reply->request().url().toString(), reply->errorString() ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( reply->errorString(), reply->request().url().host() ) );
+    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
     emit finished();
     return;
   }
@@ -129,7 +129,9 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   if ( !parseResult )
   {
     // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-    KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" ).arg( url, parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn ) );
+    KadasDebugError(
+      QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" ).arg( redactedUrl( QUrl( url ) ), parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn )
+    );
   }
 
   if ( doc.isNull() )
@@ -159,7 +161,7 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
 
     if ( !parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData ) )
     {
-      KadasDebugMsgLevel( QString( "Layer '%1' of %2 skipped, it has no CRS" ).arg( layerBodId, url ), 1 );
+      KadasDebugMsgLevel( QString( "Layer '%1' of %2 skipped, it has no CRS" ).arg( layerBodId, redactedUrl( QUrl( url ) ) ), 1 );
       continue;
     }
 
