@@ -14,6 +14,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <memory>
 
 #include <QColor>
@@ -21,7 +22,11 @@
 #include <qgis/qgsannotationitem.h>
 #include <qgis/qgsannotationlayer.h>
 #include <qgis/qgsannotationlayer3drenderer.h>
+#include <qgis/qgsannotationlinetextitem.h>
 #include <qgis/qgsannotationmarkeritem.h>
+#include <qgis/qgsannotationpictureitem.h>
+#include <qgis/qgsannotationpointtextitem.h>
+#include <qgis/qgsannotationrectangletextitem.h>
 #include <qgis/qgscoordinatereferencesystem.h>
 #include <qgis/qgspoint.h>
 #include <qgis/qgsproject.h>
@@ -129,6 +134,16 @@ void KadasAnnotationLayerHelpers::ensure3DRenderer( QgsAnnotationLayer *layer )
   if ( !layer || isParametricLayer( layer ) )
     return;
 
+  const QMap<QString, QgsAnnotationItem *> items = layer->items();
+  if ( !std::all_of( items.cbegin(), items.cend(), &KadasAnnotationLayerHelpers::rendersAsBillboard ) )
+  {
+    // The billboard renderer would skip the other items, and its mere presence keeps the
+    // layer off the draped terrain map, so they would show nowhere: drape the layer instead.
+    if ( dynamic_cast<QgsAnnotationLayer3DRenderer *>( layer->renderer3D() ) )
+      layer->setRenderer3D( nullptr );
+    return;
+  }
+
   // A renderer read back from a project carries the user's own settings: leave it alone.
   if ( layer->renderer3D() )
     return;
@@ -142,6 +157,16 @@ void KadasAnnotationLayerHelpers::ensure3DRenderer( QgsAnnotationLayer *layer )
   textFormat.setColor( QColor( 255, 255, 0 ) );
   renderer->setTextFormat( textFormat );
   layer->setRenderer3D( renderer.release() );
+}
+
+bool KadasAnnotationLayerHelpers::rendersAsBillboard( const QgsAnnotationItem *item )
+{
+  // The item types QgsAnnotationLayerChunkLoader handles.
+  return dynamic_cast<const QgsAnnotationMarkerItem *>( item )
+         || dynamic_cast<const QgsAnnotationPointTextItem *>( item )
+         || dynamic_cast<const QgsAnnotationLineTextItem *>( item )
+         || dynamic_cast<const QgsAnnotationRectangleTextItem *>( item )
+         || dynamic_cast<const QgsAnnotationPictureItem *>( item );
 }
 
 void KadasAnnotationLayerHelpers::stripShadowsFromLayer( QgsAnnotationLayer *layer )
