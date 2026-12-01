@@ -102,6 +102,9 @@ class KADAS_GUI_EXPORT KadasCatalogBrowser : public QWidget
      */
     void setTreeModel( QAbstractItemModel *model );
 
+    //! Loads the catalog from all providers, the loading model must already be shown
+    void loadProviders();
+
     QgsFilterLineEdit *mFilterLineEdit;
     QToolButton *mRefreshButton;
     QToolButton *mPreviewButton;
@@ -112,6 +115,8 @@ class KADAS_GUI_EXPORT KadasCatalogBrowser : public QWidget
     TreeFilterProxyModel *mFilterProxyModel;
     QList<KadasCatalogProvider *> mProviders;
     int mFinishedProviders;
+    //! TRUE if a reload was requested while loading, it is done once the current load finished
+    bool mReloadPending = false;
     int mLoadedEntryCount = 0;
     int mLoadErrorCount = 0;
     QString mFirstLoadError;

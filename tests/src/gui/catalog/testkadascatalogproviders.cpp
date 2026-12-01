@@ -261,7 +261,7 @@ class TestKadasCatalogProviders : public QObject
 
     // Browser
     void reloadCountsEachProviderOnce();
-    void reloadWhileLoadingIsIgnored();
+    void reloadWhileLoadingIsQueued();
     void emptyCatalogWithErrorsIsReported();
     void catalogWithOnlyCategoriesIsEmpty();
     void incompleteCatalogIsReported();
@@ -538,7 +538,7 @@ void TestKadasCatalogProviders::reloadCountsEachProviderOnce()
   }
 }
 
-void TestKadasCatalogProviders::reloadWhileLoadingIsIgnored()
+void TestKadasCatalogProviders::reloadWhileLoadingIsQueued()
 {
   FakeProvider *provider = new FakeProvider( mBrowser.get(), QStringList() << "a" );
   provider->mFinishManually = true;
@@ -546,14 +546,24 @@ void TestKadasCatalogProviders::reloadWhileLoadingIsIgnored()
 
   QSignalSpy spy( mBrowser.get(), &KadasCatalogBrowser::loadFinished );
   mBrowser->reload();
-  QVERIFY( !mBrowser->refreshButton()->isEnabled() );
+  // Like KadasIamAuth after a login, the button must stay clickable while loading
+  QVERIFY( mBrowser->refreshButton()->isEnabled() );
+  mBrowser->refreshButton()->click();
   mBrowser->reload();
   QCOMPARE( provider->mLoadCount, 1 );
 
+  // The outdated result is discarded and the catalog is loaded once more
+  provider->finish();
+  QTRY_COMPARE( provider->mLoadCount, 2 );
+  QCOMPARE( spy.size(), 0 );
+
   provider->finish();
   QCOMPARE( spy.size(), 1 );
-  QVERIFY( mBrowser->refreshButton()->isEnabled() );
   QCOMPARE( catalogLeaves( *mBrowser ).size(), 1 );
+
+  // Nothing left pending
+  QTest::qWait( 50 );
+  QCOMPARE( provider->mLoadCount, 2 );
 }
 
 void TestKadasCatalogProviders::emptyCatalogWithErrorsIsReported()

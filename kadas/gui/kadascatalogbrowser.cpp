@@ -291,15 +291,21 @@ void KadasCatalogBrowser::reload()
   }
   if ( mTreeView->model() == mLoadingModel )
   {
-    KadasDebugMsgLevel( QStringLiteral( "Catalog is already loading, ignoring reload request" ), 1 );
+    // i.e. a login finished during the startup load, the catalog must be loaded again with the new credentials
+    KadasDebugMsgLevel( QStringLiteral( "Catalog is already loading, reloading once the current load finished" ), 1 );
+    mReloadPending = true;
     return;
   }
 
-  KadasDebugMsgLevel( QStringLiteral( "Loading catalog from %1 provider(s)" ).arg( mProviders.size() ), 1 );
-  mCatalogModel->setRowCount( 0 );
   setTreeModel( mLoadingModel );
-  // Show that the reload is in progress, reload requests are ignored meanwhile anyway
-  mRefreshButton->setEnabled( false );
+  loadProviders();
+}
+
+void KadasCatalogBrowser::loadProviders()
+{
+  KadasDebugMsgLevel( QStringLiteral( "Loading catalog from %1 provider(s)" ).arg( mProviders.size() ), 1 );
+  mReloadPending = false;
+  mCatalogModel->setRowCount( 0 );
 
   mFinishedProviders = 0;
   mLoadedEntryCount = 0;
@@ -319,7 +325,13 @@ void KadasCatalogBrowser::providerFinished()
   KadasDebugMsgLevel( QStringLiteral( "Catalog provider %1 finished (%2 of %3)" ).arg( sender() ? sender()->metaObject()->className() : QString() ).arg( mFinishedProviders ).arg( mProviders.size() ), 1 );
   if ( mFinishedProviders == mProviders.size() )
   {
-    mRefreshButton->setEnabled( true );
+    if ( mReloadPending )
+    {
+      // Discard the outdated result. Queued, as the provider which just finished is still emitting its finished signal
+      QMetaObject::invokeMethod( this, &KadasCatalogBrowser::loadProviders, Qt::QueuedConnection );
+      return;
+    }
+
     // Count the leaves, providers may have added category items before their entries failed to load
     const bool empty = mLoadedEntryCount == 0;
     if ( !empty )
