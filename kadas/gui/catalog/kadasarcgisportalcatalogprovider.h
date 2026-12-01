@@ -23,6 +23,7 @@
 class QNetworkReply;
 class QNetworkRequest;
 class QStandardItem;
+class QUrl;
 
 class KADAS_GUI_EXPORT KadasArcGisPortalCatalogProvider : public KadasCatalogProvider
 {
@@ -51,6 +52,11 @@ class KADAS_GUI_EXPORT KadasArcGisPortalCatalogProvider : public KadasCatalogPro
     QMap<QString, QMap<QString, ResultEntry>> mLayers;
 
     void endTask();
+
+    //! Returns the url as string for logging, without the token parameter and password
+    static QString redactedUrl( const QUrl &url );
+    //! Returns the text for logging, with the token parameter and password of the urls replaced, i.e. in a Qt error string which embeds the request url
+    static QString redactedText( QString text, const QList<QUrl> &urls );
 
     //! Adds the authentication to the request, logs an error if this fails
     void updateNetworkRequest( QNetworkRequest &req ) const;

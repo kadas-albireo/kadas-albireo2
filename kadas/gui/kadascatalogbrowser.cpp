@@ -286,7 +286,7 @@ void KadasCatalogBrowser::reload()
 {
   if ( mProviders.isEmpty() )
   {
-    KadasDebugError( QStringLiteral( "No catalog configured, check the kadas/geodatacatalogs setting" ) );
+    KadasDebugMsgLevel( QStringLiteral( "No catalog configured in the kadas/geodatacatalogs setting, nothing to load" ), 1 );
     return;
   }
   if ( mTreeView->model() == mLoadingModel )

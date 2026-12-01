@@ -60,8 +60,7 @@ KadasArcGisPortalCatalogProvider::KadasArcGisPortalCatalogProvider( const QStrin
   }
 }
 
-//! Returns the url as string for logging, without the token parameter and password
-static QString redactedUrl( const QUrl &url )
+QString KadasArcGisPortalCatalogProvider::redactedUrl( const QUrl &url )
 {
   QUrl redacted( url );
   QUrlQuery query( redacted );
@@ -74,8 +73,7 @@ static QString redactedUrl( const QUrl &url )
   return redacted.toString( QUrl::RemovePassword );
 }
 
-//! Returns the text for logging, with the token parameter and password of the urls replaced, i.e. in a Qt error string which embeds the request url
-static QString redactedText( QString text, const QList<QUrl> &urls )
+QString KadasArcGisPortalCatalogProvider::redactedText( QString text, const QList<QUrl> &urls )
 {
   QSet<QString> secrets;
   for ( const QUrl &url : urls )

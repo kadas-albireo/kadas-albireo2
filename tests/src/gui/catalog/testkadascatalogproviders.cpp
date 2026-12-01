@@ -42,308 +42,200 @@
 #include <kadas/gui/catalog/kadasgeoadminrestcatalogprovider.h>
 #include <kadas/gui/catalog/kadasvbscatalogprovider.h>
 
-namespace
+//! Serves canned replies over HTTP, so the providers go through their real network code
+class CannedHttpServer : public QTcpServer
 {
-  const QString sFixtureDir = QStringLiteral( CMAKE_SOURCE_DIR "/tests/testdata/catalog" );
+  public:
+    struct Response
+    {
+        int status = 200;
+        QByteArray contentType = QByteArrayLiteral( "application/json" );
+        QByteArray body;
+    };
 
-  //! Appended to capabilities to make them invalid XML while every layer is still parsed, like a server appending a warning
-  const QByteArray sTrailingContent = QByteArrayLiteral( "\n<br/><b>Warning</b>: something went wrong" );
+    /**
+     * Replies to requests of \a path with \a response, only if the query contains \a queryItem with \a queryValue if given.
+     * Routes with a query condition match first, a route added later overrides an earlier one.
+     */
+    void addRoute( const QString &path, const Response &response, const QString &queryItem = QString(), const QString &queryValue = QString() )
+    {
+      Route route;
+      route.path = normalizedPath( path );
+      route.queryItem = queryItem;
+      route.queryValue = queryValue;
+      route.response = response;
+      mRoutes.append( route );
+    }
 
-  //! Serves canned replies over HTTP, so the providers go through their real network code
-  class CannedHttpServer : public QTcpServer
-  {
-    public:
-      struct Response
+    //! Replies to requests of \a path with the fixture \a fixture, in which {{BASE}} is replaced by baseUrl()
+    void addFixtureRoute( const QString &path, const QString &fixture, const QByteArray &appended = QByteArray(), const QString &queryItem = QString(), const QString &queryValue = QString() )
+    {
+      Response response;
+      response.contentType = fixture.endsWith( QLatin1String( ".xml" ) ) ? QByteArrayLiteral( "text/xml" ) : QByteArrayLiteral( "application/json" );
+      response.body = fixtureContent( fixture ) + appended;
+      addRoute( path, response, queryItem, queryValue );
+    }
+
+    QByteArray fixtureContent( const QString &fixture ) const
+    {
+      QFile file( sFixtureDir + "/" + fixture );
+      if ( !file.open( QIODevice::ReadOnly ) )
       {
-          int status = 200;
-          QByteArray contentType = QByteArrayLiteral( "application/json" );
-          QByteArray body;
-      };
-
-      /**
-       * Replies to requests of \a path with \a response, only if the query contains \a queryItem with \a queryValue if given.
-       * Routes with a query condition match first, a route added later overrides an earlier one.
-       */
-      void addRoute( const QString &path, const Response &response, const QString &queryItem = QString(), const QString &queryValue = QString() )
-      {
-        Route route;
-        route.path = normalizedPath( path );
-        route.queryItem = queryItem;
-        route.queryValue = queryValue;
-        route.response = response;
-        mRoutes.append( route );
+        qWarning() << "Missing fixture" << file.fileName();
+        return QByteArray();
       }
+      return file.readAll().replace( "{{BASE}}", baseUrl().toUtf8() );
+    }
 
-      //! Replies to requests of \a path with the fixture \a fixture, in which {{BASE}} is replaced by baseUrl()
-      void addFixtureRoute( const QString &path, const QString &fixture, const QByteArray &appended = QByteArray(), const QString &queryItem = QString(), const QString &queryValue = QString() )
-      {
+    QString baseUrl() const { return QStringLiteral( "http://127.0.0.1:%1" ).arg( serverPort() ); }
+
+    //! Number of requests received for \a path
+    int requestCount( const QString &path ) const { return mRequests.count( normalizedPath( path ) ); }
+
+    //! Paths of all received requests, for diagnostics
+    QStringList requests() const { return mRequests; }
+
+  protected:
+    void incomingConnection( qintptr socketDescriptor ) override
+    {
+      QTcpSocket *socket = new QTcpSocket( this );
+      socket->setSocketDescriptor( socketDescriptor );
+      connect( socket, &QTcpSocket::readyRead, socket, [this, socket]() {
+        QByteArray &buffer = mBuffers[socket];
+        buffer += socket->readAll();
+        if ( !buffer.contains( "\r\n\r\n" ) )
+          return;
+        // i.e. "GET /path?query HTTP/1.1"
+        const QList<QByteArray> requestLine = buffer.left( buffer.indexOf( "\r\n" ) ).split( ' ' );
+        mBuffers.remove( socket );
+        const QUrl url( baseUrl() + QString::fromUtf8( requestLine.value( 1 ) ) );
+        respond( socket, url );
+      } );
+      connect( socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater );
+    }
+
+  private:
+    inline static const QString sFixtureDir = QStringLiteral( CMAKE_SOURCE_DIR "/tests/testdata/catalog" );
+
+    struct Route
+    {
+        QString path;
+        QString queryItem;
+        QString queryValue;
         Response response;
-        response.contentType = fixture.endsWith( QLatin1String( ".xml" ) ) ? QByteArrayLiteral( "text/xml" ) : QByteArrayLiteral( "application/json" );
-        response.body = fixtureContent( fixture ) + appended;
-        addRoute( path, response, queryItem, queryValue );
-      }
+    };
 
-      QByteArray fixtureContent( const QString &fixture ) const
-      {
-        QFile file( sFixtureDir + "/" + fixture );
-        if ( !file.open( QIODevice::ReadOnly ) )
-        {
-          qWarning() << "Missing fixture" << file.fileName();
-          return QByteArray();
-        }
-        return file.readAll().replace( "{{BASE}}", baseUrl().toUtf8() );
-      }
-
-      QString baseUrl() const { return QStringLiteral( "http://127.0.0.1:%1" ).arg( serverPort() ); }
-
-      //! Number of requests received for \a path
-      int requestCount( const QString &path ) const { return mRequests.count( normalizedPath( path ) ); }
-
-      //! Paths of all received requests, for diagnostics
-      QStringList requests() const { return mRequests; }
-
-    protected:
-      void incomingConnection( qintptr socketDescriptor ) override
-      {
-        QTcpSocket *socket = new QTcpSocket( this );
-        socket->setSocketDescriptor( socketDescriptor );
-        connect( socket, &QTcpSocket::readyRead, socket, [this, socket]() {
-          QByteArray &buffer = mBuffers[socket];
-          buffer += socket->readAll();
-          if ( !buffer.contains( "\r\n\r\n" ) )
-            return;
-          // i.e. "GET /path?query HTTP/1.1"
-          const QList<QByteArray> requestLine = buffer.left( buffer.indexOf( "\r\n" ) ).split( ' ' );
-          mBuffers.remove( socket );
-          const QUrl url( baseUrl() + QString::fromUtf8( requestLine.value( 1 ) ) );
-          respond( socket, url );
-        } );
-        connect( socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater );
-      }
-
-    private:
-      struct Route
-      {
-          QString path;
-          QString queryItem;
-          QString queryValue;
-          Response response;
-      };
-
-      static QString normalizedPath( QString path )
-      {
-        // The providers build some urls with double slashes and trailing slashes
-        while ( path.contains( QLatin1String( "//" ) ) )
-          path.replace( QLatin1String( "//" ), QLatin1String( "/" ) );
-        if ( path.size() > 1 && path.endsWith( '/' ) )
-          path.chop( 1 );
-        return path;
-      }
-
-      void respond( QTcpSocket *socket, const QUrl &url )
-      {
-        const QString path = normalizedPath( url.path() );
-        mRequests.append( path );
-        const QUrlQuery query( url );
-        Response response;
-        response.status = 404;
-        response.contentType = QByteArrayLiteral( "text/plain" );
-        response.body = QByteArrayLiteral( "Not found" );
-        const Route *match = nullptr;
-        for ( const Route &route : std::as_const( mRoutes ) )
-        {
-          if ( route.path != path )
-            continue;
-          if ( !route.queryItem.isEmpty() && query.queryItemValue( route.queryItem ) == route.queryValue )
-            match = &route;
-          else if ( route.queryItem.isEmpty() && ( !match || match->queryItem.isEmpty() ) )
-            match = &route;
-        }
-        if ( match )
-        {
-          response = match->response;
-        }
-        QByteArray data = QStringLiteral( "HTTP/1.1 %1 %2\r\n" ).arg( response.status ).arg( response.status == 200 ? QStringLiteral( "OK" ) : QStringLiteral( "Error" ) ).toUtf8();
-        data += "Content-Type: " + response.contentType + "\r\n";
-        data += "Content-Length: " + QByteArray::number( response.body.size() ) + "\r\n";
-        // Every test uses a new port, but nothing should be served from the network cache anyway
-        data += "Cache-Control: no-store\r\n";
-        data += "Connection: close\r\n\r\n";
-        data += response.body;
-        socket->write( data );
-        socket->disconnectFromHost();
-      }
-
-      QList<Route> mRoutes;
-      QStringList mRequests;
-      QHash<QTcpSocket *, QByteArray> mBuffers;
-  };
-
-  //! Gives access to the shared parsing helpers of the providers
-  class ParsingProvider : public KadasCatalogProvider
-  {
-    public:
-      ParsingProvider( KadasCatalogBrowser *browser )
-        : KadasCatalogProvider( browser )
-      {}
-      void load() override {}
-      using KadasCatalogProvider::parseWMSFormats;
-      using KadasCatalogProvider::parseWMSLayerCapabilities;
-  };
-
-  //! Provider without network, which adds the given leaves and reports the given errors once loaded
-  class FakeProvider : public KadasCatalogProvider
-  {
-    public:
-      FakeProvider( KadasCatalogBrowser *browser, const QStringList &leaves, const QStringList &errors = QStringList(), const QStringList &categories = QStringList() )
-        : KadasCatalogProvider( browser )
-        , mLeaves( leaves )
-        , mErrors( errors )
-        , mCategories( categories )
-      {}
-
-      void load() override
-      {
-        mLoadCount += 1;
-        if ( !mFinishManually )
-        {
-          QTimer::singleShot( 0, this, &FakeProvider::finish );
-        }
-      }
-
-      void finish()
-      {
-        for ( const QString &error : std::as_const( mErrors ) )
-        {
-          mBrowser->reportLoadError( error );
-        }
-        for ( const QString &category : std::as_const( mCategories ) )
-        {
-          mBrowser->addItem( nullptr, category, 0 );
-        }
-        for ( const QString &leaf : std::as_const( mLeaves ) )
-        {
-          QgsMimeDataUtils::Uri uri;
-          uri.layerType = QStringLiteral( "raster" );
-          uri.providerKey = QStringLiteral( "wms" );
-          uri.name = leaf;
-          uri.uri = QStringLiteral( "url=http://example.com/%1" ).arg( leaf );
-          mBrowser->addItem( nullptr, leaf, 0, true, QgsMimeDataUtils::encodeUriList( QgsMimeDataUtils::UriList() << uri ) );
-        }
-        emit finished();
-      }
-
-      int mLoadCount = 0;
-      bool mFinishManually = false;
-
-    private:
-      QStringList mLeaves;
-      QStringList mErrors;
-      QStringList mCategories;
-  };
-
-  struct Leaf
-  {
-      QString title;
-      QString uri;
-  };
-
-  struct LoadResult
-  {
-      bool empty = true;
-      int errorCount = -1;
-      QString firstError;
-      QList<Leaf> leaves;
-
-      QStringList titles() const
-      {
-        QStringList result;
-        for ( const Leaf &leaf : leaves )
-          result.append( leaf.title );
-        result.sort();
-        return result;
-      }
-
-      QString uri( const QString &title ) const
-      {
-        for ( const Leaf &leaf : leaves )
-        {
-          if ( leaf.title == title )
-            return leaf.uri;
-        }
-        return QString();
-      }
-  };
-
-  void collectLeaves( const QAbstractItemModel *model, const QModelIndex &parent, QList<Leaf> &leaves )
-  {
-    for ( int row = 0, n = model->rowCount( parent ); row < n; ++row )
+    static QString normalizedPath( QString path )
     {
-      const QModelIndex index = model->index( row, 0, parent );
-      // Catalog entries carry the encoded mime data uri, categories and placeholder items don't
-      const QString encodedUri = model->data( index, Qt::UserRole + 1 ).toString();
-      if ( !encodedUri.isEmpty() )
+      // The providers build some urls with double slashes and trailing slashes
+      while ( path.contains( QLatin1String( "//" ) ) )
+        path.replace( QLatin1String( "//" ), QLatin1String( "/" ) );
+      if ( path.size() > 1 && path.endsWith( '/' ) )
+        path.chop( 1 );
+      return path;
+    }
+
+    void respond( QTcpSocket *socket, const QUrl &url )
+    {
+      const QString path = normalizedPath( url.path() );
+      mRequests.append( path );
+      const QUrlQuery query( url );
+      Response response;
+      response.status = 404;
+      response.contentType = QByteArrayLiteral( "text/plain" );
+      response.body = QByteArrayLiteral( "Not found" );
+      const Route *match = nullptr;
+      for ( const Route &route : std::as_const( mRoutes ) )
       {
-        // Decode it to compare against the plain data source uri (the encoding escapes colons)
-        leaves.append( { model->data( index, Qt::DisplayRole ).toString(), QgsMimeDataUtils::Uri( encodedUri ).uri } );
+        if ( route.path != path )
+          continue;
+        if ( !route.queryItem.isEmpty() && query.queryItemValue( route.queryItem ) == route.queryValue )
+          match = &route;
+        else if ( route.queryItem.isEmpty() && ( !match || match->queryItem.isEmpty() ) )
+          match = &route;
       }
-      collectLeaves( model, index, leaves );
+      if ( match )
+      {
+        response = match->response;
+      }
+      QByteArray data = QStringLiteral( "HTTP/1.1 %1 %2\r\n" ).arg( response.status ).arg( response.status == 200 ? QStringLiteral( "OK" ) : QStringLiteral( "Error" ) ).toUtf8();
+      data += "Content-Type: " + response.contentType + "\r\n";
+      data += "Content-Length: " + QByteArray::number( response.body.size() ) + "\r\n";
+      // Every test uses a new port, but nothing should be served from the network cache anyway
+      data += "Cache-Control: no-store\r\n";
+      data += "Connection: close\r\n\r\n";
+      data += response.body;
+      socket->write( data );
+      socket->disconnectFromHost();
     }
-  }
 
-  QList<Leaf> catalogLeaves( KadasCatalogBrowser &browser )
-  {
-    QList<Leaf> leaves;
-    const QAbstractItemModel *model = browser.findChild<QTreeView *>()->model();
-    if ( const QSortFilterProxyModel *proxy = qobject_cast<const QSortFilterProxyModel *>( model ) )
-    {
-      model = proxy->sourceModel();
-    }
-    collectLeaves( model, QModelIndex(), leaves );
-    return leaves;
-  }
+    QList<Route> mRoutes;
+    QStringList mRequests;
+    QHash<QTcpSocket *, QByteArray> mBuffers;
+};
 
-  //! Reloads the catalog and waits until all providers finished. Returns FALSE on timeout.
-  bool loadCatalog( KadasCatalogBrowser &browser, LoadResult &result )
-  {
-    QSignalSpy spy( &browser, &KadasCatalogBrowser::loadFinished );
-    browser.reload();
-    if ( spy.isEmpty() && !spy.wait( 10000 ) )
-    {
-      return false;
-    }
-    // A late second signal would mean a provider was counted twice
-    QTest::qWait( 50 );
-    if ( spy.size() != 1 )
-    {
-      qWarning() << "loadFinished emitted" << spy.size() << "times";
-      return false;
-    }
-    result.empty = spy.at( 0 ).at( 0 ).toBool();
-    result.errorCount = spy.at( 0 ).at( 1 ).toInt();
-    result.firstError = spy.at( 0 ).at( 2 ).toString();
-    result.leaves = catalogLeaves( browser );
-    return true;
-  }
+//! Gives access to the shared parsing helpers of the providers
+class ParsingProvider : public KadasCatalogProvider
+{
+  public:
+    ParsingProvider( KadasCatalogBrowser *browser )
+      : KadasCatalogProvider( browser )
+    {}
+    void load() override {}
+    using KadasCatalogProvider::parseWMSFormats;
+    using KadasCatalogProvider::parseWMSLayerCapabilities;
+};
 
-  QDomElement layerNamed( const QDomDocument &doc, const QString &name )
-  {
-    const QDomNodeList layers = doc.elementsByTagName( QStringLiteral( "Layer" ) );
-    for ( int i = 0; i < layers.size(); ++i )
-    {
-      const QDomElement layer = layers.at( i ).toElement();
-      if ( layer.firstChildElement( QStringLiteral( "Name" ) ).text() == name && layer.firstChildElement( QStringLiteral( "Layer" ) ).isNull() )
-        return layer;
-    }
-    return QDomElement();
-  }
+//! Provider without network, which adds the given leaves and reports the given errors once loaded
+class FakeProvider : public KadasCatalogProvider
+{
+  public:
+    FakeProvider( KadasCatalogBrowser *browser, const QStringList &leaves, const QStringList &errors = QStringList(), const QStringList &categories = QStringList() )
+      : KadasCatalogProvider( browser )
+      , mLeaves( leaves )
+      , mErrors( errors )
+      , mCategories( categories )
+    {}
 
-  QgsMimeDataUtils::Uri decodedUri( QMimeData *mimeData )
-  {
-    std::unique_ptr<QMimeData> owner( mimeData );
-    return QgsMimeDataUtils::decodeUriList( mimeData ).value( 0 );
-  }
-} // namespace
+    void load() override
+    {
+      mLoadCount += 1;
+      if ( !mFinishManually )
+      {
+        QTimer::singleShot( 0, this, &FakeProvider::finish );
+      }
+    }
+
+    void finish()
+    {
+      for ( const QString &error : std::as_const( mErrors ) )
+      {
+        mBrowser->reportLoadError( error );
+      }
+      for ( const QString &category : std::as_const( mCategories ) )
+      {
+        mBrowser->addItem( nullptr, category, 0 );
+      }
+      for ( const QString &leaf : std::as_const( mLeaves ) )
+      {
+        QgsMimeDataUtils::Uri uri;
+        uri.layerType = QStringLiteral( "raster" );
+        uri.providerKey = QStringLiteral( "wms" );
+        uri.name = leaf;
+        uri.uri = QStringLiteral( "url=http://example.com/%1" ).arg( leaf );
+        mBrowser->addItem( nullptr, leaf, 0, true, QgsMimeDataUtils::encodeUriList( QgsMimeDataUtils::UriList() << uri ) );
+      }
+      emit finished();
+    }
+
+    int mLoadCount = 0;
+    bool mFinishManually = false;
+
+  private:
+    QStringList mLeaves;
+    QStringList mErrors;
+    QStringList mCategories;
+};
 
 /**
  * Tests the catalog providers end to end against canned server replies.
@@ -396,6 +288,49 @@ class TestKadasCatalogProviders : public QObject
     void arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent();
 
   private:
+    struct Leaf
+    {
+        QString title;
+        QString uri;
+    };
+
+    struct LoadResult
+    {
+        bool empty = true;
+        int errorCount = -1;
+        QString firstError;
+        QList<Leaf> leaves;
+
+        QStringList titles() const
+        {
+          QStringList result;
+          for ( const Leaf &leaf : leaves )
+            result.append( leaf.title );
+          result.sort();
+          return result;
+        }
+
+        QString uri( const QString &title ) const
+        {
+          for ( const Leaf &leaf : leaves )
+          {
+            if ( leaf.title == title )
+              return leaf.uri;
+          }
+          return QString();
+        }
+    };
+
+    //! Appended to capabilities to make them invalid XML while every layer is still parsed, like a server appending a warning
+    inline static const QByteArray sTrailingContent = QByteArrayLiteral( "\n<br/><b>Warning</b>: something went wrong" );
+
+    static void collectLeaves( const QAbstractItemModel *model, const QModelIndex &parent, QList<Leaf> &leaves );
+    static QList<Leaf> catalogLeaves( KadasCatalogBrowser &browser );
+    //! Reloads the catalog and waits until all providers finished. Returns FALSE on timeout.
+    static bool loadCatalog( KadasCatalogBrowser &browser, LoadResult &result );
+    static QDomElement layerNamed( const QDomDocument &doc, const QString &name );
+    static QgsMimeDataUtils::Uri decodedUri( QMimeData *mimeData );
+
     void addPortalRoutes( const QByteArray &wmsCapabilitiesAppended = QByteArray() );
     void addVbsRoutes( const QByteArray &capabilitiesAppended = QByteArray() );
     void addArcGisRestRoutes( const QByteArray &capabilitiesAppended = QByteArray() );
@@ -405,6 +340,74 @@ class TestKadasCatalogProviders : public QObject
     std::unique_ptr<KadasCatalogBrowser> mBrowser;
     QString mGeoAdminPreprocessorId;
 };
+
+void TestKadasCatalogProviders::collectLeaves( const QAbstractItemModel *model, const QModelIndex &parent, QList<Leaf> &leaves )
+{
+  for ( int row = 0, n = model->rowCount( parent ); row < n; ++row )
+  {
+    const QModelIndex index = model->index( row, 0, parent );
+    // Catalog entries carry the encoded mime data uri, categories and placeholder items don't
+    const QString encodedUri = model->data( index, Qt::UserRole + 1 ).toString();
+    if ( !encodedUri.isEmpty() )
+    {
+      // Decode it to compare against the plain data source uri (the encoding escapes colons)
+      leaves.append( { model->data( index, Qt::DisplayRole ).toString(), QgsMimeDataUtils::Uri( encodedUri ).uri } );
+    }
+    collectLeaves( model, index, leaves );
+  }
+}
+
+QList<TestKadasCatalogProviders::Leaf> TestKadasCatalogProviders::catalogLeaves( KadasCatalogBrowser &browser )
+{
+  QList<Leaf> leaves;
+  const QAbstractItemModel *model = browser.findChild<QTreeView *>()->model();
+  if ( const QSortFilterProxyModel *proxy = qobject_cast<const QSortFilterProxyModel *>( model ) )
+  {
+    model = proxy->sourceModel();
+  }
+  collectLeaves( model, QModelIndex(), leaves );
+  return leaves;
+}
+
+bool TestKadasCatalogProviders::loadCatalog( KadasCatalogBrowser &browser, LoadResult &result )
+{
+  QSignalSpy spy( &browser, &KadasCatalogBrowser::loadFinished );
+  browser.reload();
+  if ( spy.isEmpty() && !spy.wait( 10000 ) )
+  {
+    return false;
+  }
+  // A late second signal would mean a provider was counted twice
+  QTest::qWait( 50 );
+  if ( spy.size() != 1 )
+  {
+    qWarning() << "loadFinished emitted" << spy.size() << "times";
+    return false;
+  }
+  result.empty = spy.at( 0 ).at( 0 ).toBool();
+  result.errorCount = spy.at( 0 ).at( 1 ).toInt();
+  result.firstError = spy.at( 0 ).at( 2 ).toString();
+  result.leaves = catalogLeaves( browser );
+  return true;
+}
+
+QDomElement TestKadasCatalogProviders::layerNamed( const QDomDocument &doc, const QString &name )
+{
+  const QDomNodeList layers = doc.elementsByTagName( QStringLiteral( "Layer" ) );
+  for ( int i = 0; i < layers.size(); ++i )
+  {
+    const QDomElement layer = layers.at( i ).toElement();
+    if ( layer.firstChildElement( QStringLiteral( "Name" ) ).text() == name && layer.firstChildElement( QStringLiteral( "Layer" ) ).isNull() )
+      return layer;
+  }
+  return QDomElement();
+}
+
+QgsMimeDataUtils::Uri TestKadasCatalogProviders::decodedUri( QMimeData *mimeData )
+{
+  std::unique_ptr<QMimeData> owner( mimeData );
+  return QgsMimeDataUtils::decodeUriList( mimeData ).value( 0 );
+}
 
 void TestKadasCatalogProviders::initTestCase()
 {
