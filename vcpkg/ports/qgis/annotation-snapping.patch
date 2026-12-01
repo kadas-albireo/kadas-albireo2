@@ -1,0 +1,3422 @@
+diff --git a/python/PyQt6/core/auto_additions/qgsannotationlayer.py b/python/PyQt6/core/auto_additions/qgsannotationlayer.py
+index ae7002fde8e..c93b9c4d957 100644
+--- a/python/PyQt6/core/auto_additions/qgsannotationlayer.py
++++ b/python/PyQt6/core/auto_additions/qgsannotationlayer.py
+@@ -10,7 +10,7 @@ except (NameError, AttributeError):
+     pass
+ try:
+     QgsAnnotationLayer.__attribute_docs__ = {'itemsChanged': 'Emitted when items are added, removed or modified in the layer.\n\n.. versionadded:: 4.4\n'}
+-    QgsAnnotationLayer.__overridden_methods__ = ['properties', 'clone', 'createMapRenderer', 'extent', 'setTransformContext', 'readXml', 'writeXml', 'writeSymbology', 'readSymbology', 'writeStyle', 'readStyle', 'isEditable', 'supportsEditing', 'dataProvider', 'htmlMetadata', 'resolveReferences']
++    QgsAnnotationLayer.__overridden_methods__ = ['properties', 'supportsSnapping', 'clone', 'createMapRenderer', 'extent', 'setTransformContext', 'readXml', 'writeXml', 'writeSymbology', 'readSymbology', 'writeStyle', 'readStyle', 'isEditable', 'supportsEditing', 'dataProvider', 'htmlMetadata', 'resolveReferences']
+     QgsAnnotationLayer.__group__ = ['annotations']
+ except (NameError, AttributeError):
+     pass
+diff --git a/python/PyQt6/core/auto_additions/qgsannotationlineitem.py b/python/PyQt6/core/auto_additions/qgsannotationlineitem.py
+index 9d60c7c242b..4b9ca452444 100644
+--- a/python/PyQt6/core/auto_additions/qgsannotationlineitem.py
++++ b/python/PyQt6/core/auto_additions/qgsannotationlineitem.py
+@@ -1,7 +1,7 @@
+ # The following has been generated automatically from src/core/annotations/qgsannotationlineitem.h
+ try:
+     QgsAnnotationLineItem.create = staticmethod(QgsAnnotationLineItem.create)
+-    QgsAnnotationLineItem.__overridden_methods__ = ['type', 'render', 'writeXml', 'nodesV2', 'applyEditV2', 'transientEditResultsV2', 'flags', 'readXml', 'boundingBox', 'clone']
++    QgsAnnotationLineItem.__overridden_methods__ = ['type', 'render', 'writeXml', 'nodesV2', 'applyEditV2', 'transientEditResultsV2', 'flags', 'readXml', 'boundingBox', 'snapGeometry', 'clone']
+     QgsAnnotationLineItem.__group__ = ['annotations']
+ except (NameError, AttributeError):
+     pass
+diff --git a/python/PyQt6/core/auto_additions/qgsannotationmarkeritem.py b/python/PyQt6/core/auto_additions/qgsannotationmarkeritem.py
+index 66172b04ddf..94d42b087e9 100644
+--- a/python/PyQt6/core/auto_additions/qgsannotationmarkeritem.py
++++ b/python/PyQt6/core/auto_additions/qgsannotationmarkeritem.py
+@@ -1,7 +1,7 @@
+ # The following has been generated automatically from src/core/annotations/qgsannotationmarkeritem.h
+ try:
+     QgsAnnotationMarkerItem.create = staticmethod(QgsAnnotationMarkerItem.create)
+-    QgsAnnotationMarkerItem.__overridden_methods__ = ['type', 'render', 'writeXml', 'flags', 'nodesV2', 'applyEditV2', 'transientEditResultsV2', 'readXml', 'clone', 'boundingBox']
++    QgsAnnotationMarkerItem.__overridden_methods__ = ['type', 'render', 'writeXml', 'flags', 'nodesV2', 'applyEditV2', 'transientEditResultsV2', 'readXml', 'clone', 'boundingBox', 'snapGeometry']
+     QgsAnnotationMarkerItem.__group__ = ['annotations']
+ except (NameError, AttributeError):
+     pass
+diff --git a/python/PyQt6/core/auto_additions/qgsannotationpolygonitem.py b/python/PyQt6/core/auto_additions/qgsannotationpolygonitem.py
+index c6996e2ad53..86bcd959972 100644
+--- a/python/PyQt6/core/auto_additions/qgsannotationpolygonitem.py
++++ b/python/PyQt6/core/auto_additions/qgsannotationpolygonitem.py
+@@ -1,7 +1,7 @@
+ # The following has been generated automatically from src/core/annotations/qgsannotationpolygonitem.h
+ try:
+     QgsAnnotationPolygonItem.create = staticmethod(QgsAnnotationPolygonItem.create)
+-    QgsAnnotationPolygonItem.__overridden_methods__ = ['type', 'render', 'writeXml', 'nodesV2', 'applyEditV2', 'transientEditResultsV2', 'flags', 'readXml', 'clone', 'boundingBox']
++    QgsAnnotationPolygonItem.__overridden_methods__ = ['type', 'render', 'writeXml', 'nodesV2', 'applyEditV2', 'transientEditResultsV2', 'flags', 'readXml', 'clone', 'boundingBox', 'snapGeometry']
+     QgsAnnotationPolygonItem.__group__ = ['annotations']
+ except (NameError, AttributeError):
+     pass
+diff --git a/python/PyQt6/core/auto_additions/qgsmaplayer.py b/python/PyQt6/core/auto_additions/qgsmaplayer.py
+index 8b56431c73a..9d5d8311a37 100644
+--- a/python/PyQt6/core/auto_additions/qgsmaplayer.py
++++ b/python/PyQt6/core/auto_additions/qgsmaplayer.py
+@@ -83,7 +83,7 @@ try:
+     QgsMapLayer.formatLayerName = staticmethod(QgsMapLayer.formatLayerName)
+     QgsMapLayer.generateId = staticmethod(QgsMapLayer.generateId)
+     QgsMapLayer.providerReadFlags = staticmethod(QgsMapLayer.providerReadFlags)
+-    QgsMapLayer.__virtual_methods__ = ['properties', 'dataProvider', 'setOpacity', 'opacity', 'reload', 'extent', 'extent3D', 'subLayers', 'setLayerOrder', 'setSubLayerVisibility', 'supportsEditing', 'isEditable', 'isModified', 'isSpatial', 'isTemporary', 'resolveReferences', 'listStylesInDatabase', 'getStyleFromDatabase', 'deleteStyleFromDatabase', 'saveStyleToDatabase', 'loadNamedStyle', 'error', 'metadataUri', 'saveDefaultMetadata', 'loadNamedMetadata', 'loadDefaultMetadata', 'styleURI', 'loadDefaultStyle', 'loadNamedStyleFromDatabase', 'importNamedStyle', 'exportNamedStyle', 'exportSldStyle', 'exportSldStyleV2', 'exportSldStyleV3', 'saveDefaultStyle', 'saveNamedStyle', 'saveSldStyle', 'saveSldStyleV2', 'loadSldStyle', 'readSld', 'readStyle', 'writeStyle', 'setMetadata', 'htmlMetadata', 'timestamp', 'dependencies', 'accept', 'selectionProperties', 'temporalProperties', 'elevationProperties', 'profileSource', 'hasMapTips', 'setDependencies', 'setExtent', 'setExtent3D', 'readXml', 'writeXml', 'encodedSource', 'decodedSource']
++    QgsMapLayer.__virtual_methods__ = ['properties', 'dataProvider', 'setOpacity', 'opacity', 'reload', 'extent', 'extent3D', 'subLayers', 'setLayerOrder', 'setSubLayerVisibility', 'supportsEditing', 'supportsSnapping', 'isEditable', 'isModified', 'isSpatial', 'isTemporary', 'resolveReferences', 'listStylesInDatabase', 'getStyleFromDatabase', 'deleteStyleFromDatabase', 'saveStyleToDatabase', 'loadNamedStyle', 'error', 'metadataUri', 'saveDefaultMetadata', 'loadNamedMetadata', 'loadDefaultMetadata', 'styleURI', 'loadDefaultStyle', 'loadNamedStyleFromDatabase', 'importNamedStyle', 'exportNamedStyle', 'exportSldStyle', 'exportSldStyleV2', 'exportSldStyleV3', 'saveDefaultStyle', 'saveNamedStyle', 'saveSldStyle', 'saveSldStyleV2', 'loadSldStyle', 'readSld', 'readStyle', 'writeStyle', 'setMetadata', 'htmlMetadata', 'timestamp', 'dependencies', 'accept', 'selectionProperties', 'temporalProperties', 'elevationProperties', 'profileSource', 'hasMapTips', 'setDependencies', 'setExtent', 'setExtent3D', 'readXml', 'writeXml', 'encodedSource', 'decodedSource']
+     QgsMapLayer.__abstract_methods__ = ['clone', 'createMapRenderer', 'readSymbology', 'writeSymbology', 'setTransformContext']
+     QgsMapLayer.__signal_arguments__ = {'beforeResolveReferences': ['project: QgsProject'], 'statusChanged': ['status: str'], 'idChanged': ['id: str'], 'repaintRequested': ['deferredUpdate: bool = False'], 'blendModeChanged': ['blendMode: QPainter.CompositionMode'], 'opacityChanged': ['opacity: float'], 'autoRefreshIntervalChanged': ['interval: int'], 'styleLoaded': ['categories: QgsMapLayer.StyleCategories'], 'customPropertyChanged': ['key: str']}
+ except (NameError, AttributeError):
+diff --git a/python/PyQt6/core/auto_additions/qgssnappingutils.py b/python/PyQt6/core/auto_additions/qgssnappingutils.py
+index 6833b7c75ac..3cec08da8e4 100644
+--- a/python/PyQt6/core/auto_additions/qgssnappingutils.py
++++ b/python/PyQt6/core/auto_additions/qgssnappingutils.py
+@@ -5,7 +5,7 @@ QgsSnappingUtils.IndexHybrid = QgsSnappingUtils.IndexingStrategy.IndexHybrid
+ QgsSnappingUtils.IndexExtent = QgsSnappingUtils.IndexingStrategy.IndexExtent
+ try:
+     QgsSnappingUtils.LayerConfig.__attribute_docs__ = {'layer': 'The layer to configure.', 'type': 'To which geometry properties of this layers a snapping should happen.', 'tolerance': 'The range around snapping targets in which snapping should occur.', 'unit': 'The units in which the tolerance is specified.'}
+-    QgsSnappingUtils.LayerConfig.__annotations__ = {'layer': 'QgsVectorLayer', 'type': 'QgsPointLocator.Types', 'tolerance': float, 'unit': 'Qgis.MapToolUnit'}
++    QgsSnappingUtils.LayerConfig.__annotations__ = {'layer': 'QgsMapLayer', 'type': 'QgsPointLocator.Types', 'tolerance': float, 'unit': 'Qgis.MapToolUnit'}
+     QgsSnappingUtils.LayerConfig.__doc__ = """Configures how a certain layer should be handled in a snapping operation"""
+ except (NameError, AttributeError):
+     pass
+diff --git a/python/PyQt6/core/auto_additions/qgsvectorlayer.py b/python/PyQt6/core/auto_additions/qgsvectorlayer.py
+index 4c5802efa2d..b5d1b1e2e81 100644
+--- a/python/PyQt6/core/auto_additions/qgsvectorlayer.py
++++ b/python/PyQt6/core/auto_additions/qgsvectorlayer.py
+@@ -10,7 +10,7 @@ try:
+     QgsVectorLayer.__attribute_docs__ = {'selectionChanged': 'Emitted when selection was changed\n\n:param selected: Newly selected feature ids\n:param deselected: Ids of all features which have previously been\n                   selected but are not any more\n:param clearAndSelect: In case this is set to ``True``, the old\n                       selection was dismissed and the new selection\n                       corresponds to selected\n', 'allowCommitChanged': 'Emitted whenever the :py:func:`~QgsVectorLayer.allowCommit` property of\nthis layer changes.\n\n.. versionadded:: 3.4\n', 'beforeModifiedCheck': 'Emitted when the layer is checked for modifications. Use for last-minute\nadditions.\n', 'beforeEditingStarted': 'Emitted before editing on this layer is started.\n', 'beforeCommitChecks': 'Emitted to trigger (geometry) checks to determine whether commits are\nallowed.\n\nThe ``stopEditing`` flag specifies if the editing mode shall be left\nafter this commit.\n', 'beforeCommitChanges': 'Emitted before changes are committed to the data provider.\n\nThe ``stopEditing`` flag specifies if the editing mode shall be left\nafter this commit.\n', 'beforeRollBack': 'Emitted before changes are rolled back.\n', 'afterCommitChanges': 'Emitted after changes are committed to the data provider.\n\n.. versionadded:: 3.16\n', 'afterRollBack': 'Emitted after changes are rolled back.\n\n.. versionadded:: 3.4\n', 'attributeAdded': 'Will be emitted, when a new attribute has been added to this vector\nlayer. Applies only to types :py:class:`QgsFields`.OriginEdit,\n:py:class:`QgsFields`.OriginProvider and\n:py:class:`QgsFields`.OriginExpression\n\n:param idx: The index of the new attribute\n\n.. seealso:: :py:func:`updatedFields`\n', 'beforeAddingExpressionField': 'Will be emitted, when an expression field is going to be added to this\nvector layer. Applies only to types\n:py:class:`QgsFields`.OriginExpression\n\n:param fieldName: The name of the attribute to be added\n', 'attributeDeleted': 'Will be emitted, when an attribute has been deleted from this vector\nlayer. Applies only to types :py:class:`QgsFields`.OriginEdit,\n:py:class:`QgsFields`.OriginProvider and\n:py:class:`QgsFields`.OriginExpression\n\n:param idx: The index of the deleted attribute\n\n.. seealso:: :py:func:`updatedFields`\n', 'beforeRemovingExpressionField': 'Will be emitted, when an expression field is going to be deleted from\nthis vector layer. Applies only to types\n:py:class:`QgsFields`.OriginExpression\n\n:param idx: The index of the attribute to be deleted\n', 'featureAdded': 'Emitted when a new feature has been added to the layer\n\n:param fid: The id of the new feature\n', 'featureDeleted': 'Emitted when a feature has been deleted.\n\nIf you do expensive operations in a slot connected to this, you should\nprefer to use :py:func:`~QgsVectorLayer.featuresDeleted`.\n\n:param fid: The id of the feature which has been deleted\n', 'featuresDeleted': 'Emitted when features have been deleted.\n\nIf features are deleted within an edit command, this will only be\nemitted once at the end to allow connected slots to minimize the\noverhead. If features are deleted outside of an edit command, this\nsignal will be emitted once per feature.\n\n:param fids: The feature ids that have been deleted.\n', 'updatedFields': 'Emitted whenever the fields available from this layer have been changed.\nThis can be due to manually adding attributes or due to a join.\n', 'subsetStringChanged': "Emitted when the layer's subset string has changed.\n\n.. versionadded:: 3.2\n", 'attributeValueChanged': 'Emitted whenever an attribute value change is done in the edit buffer.\nNote that at this point the attribute change is not yet saved to the\nprovider.\n\n:param fid: The id of the changed feature\n:param idx: The attribute index of the changed attribute\n:param value: The new value of the attribute\n', 'geometryChanged': 'Emitted whenever a geometry change is done in the edit buffer. Note that\nat this point the geometry change is not yet saved to the provider.\n\n:param fid: The id of the changed feature\n:param geometry: The new geometry\n', 'committedAttributesDeleted': 'Emitted when attributes are deleted from the provider if not in\ntransaction mode.\n', 'committedAttributesAdded': 'Emitted when attributes are added to the provider if not in transaction\nmode.\n', 'committedFeaturesAdded': 'Emitted when features are added to the provider if not in transaction\nmode.\n', 'committedFeaturesRemoved': 'Emitted when features are deleted from the provider if not in\ntransaction mode.\n', 'committedAttributeValuesChanges': 'Emitted when attribute value changes are saved to the provider if not in\ntransaction mode.\n', 'committedGeometriesChanges': 'Emitted when geometry changes are saved to the provider if not in\ntransaction mode.\n', 'labelingFontNotFound': 'Emitted when the font family defined for labeling layer is not found on\nsystem\n', 'featureBlendModeChanged': 'Signal emitted when :py:func:`~QgsVectorLayer.setFeatureBlendMode` is\ncalled\n', 'editCommandStarted': 'Signal emitted when a new edit command has been started\n\n:param text: Description for this edit command\n', 'editCommandEnded': 'Signal emitted, when an edit command successfully ended\n\n.. note::\n\n   This does not mean it is also committed, only that it is written\n   to the edit buffer. See :py:func:`~QgsVectorLayer.beforeCommitChanges`\n', 'editCommandDestroyed': 'Signal emitted, when an edit command is destroyed\n\n.. note::\n\n   This is not a rollback, it is only related to the current edit command.\n   See :py:func:`~QgsVectorLayer.beforeRollBack`\n', 'readCustomSymbology': 'Signal emitted whenever the symbology (QML-file) for this layer is being\nread. If there is custom style information saved in the file, you can\nconnect to this signal and update the layer style accordingly.\n\n:param element: The XML layer style element.\n\n:param errorMessage: Write error messages into this string.\n', 'writeCustomSymbology': 'Signal emitted whenever the symbology (QML-file) for this layer is being\nwritten. If there is custom style information you want to save to the\nfile, you can connect to this signal and update the element accordingly.\n\n:param element: The XML element where you can add additional style\n                information to.\n:param doc: The XML document that you can use to create new XML nodes.\n:param errorMessage: Write error messages into this string.\n', 'displayExpressionChanged': 'Emitted when the display expression changes\n', 'raiseError': 'Signals an error related to this vector layer.\n', 'editFormConfigChanged': 'Will be emitted whenever the edit form configuration of this layer\nchanges.\n', 'readOnlyChanged': 'Emitted when the read only state of this layer is changed. Only applies\nto manually set readonly state, not to the edit mode.\n\n.. seealso:: :py:func:`setReadOnly`\n', 'supportsEditingChanged': 'Emitted when the read only state or the data provider of this layer is\nchanged.\n\n.. versionadded:: 3.18\n', 'symbolFeatureCountMapChanged': 'Emitted when the feature count for symbols on this layer has been\nrecalculated.\n'}
+     QgsVectorLayer.drawVertexMarker = staticmethod(QgsVectorLayer.drawVertexMarker)
+     QgsVectorLayer.__virtual_methods__ = ['setSubsetString', 'subsetString', 'deleteAttribute', 'updateExtents']
+-    QgsVectorLayer.__overridden_methods__ = ['clone', 'hasMapTips', 'dataProvider', 'selectionProperties', 'temporalProperties', 'elevationProperties', 'profileSource', 'profileSourceId', 'profileSourceName', 'createProfileGenerator', 'setDependencies', 'dependencies', 'wkbType', 'sourceCrs', 'sourceName', 'readXml', 'writeXml', 'encodedSource', 'decodedSource', 'resolveReferences', 'readSymbology', 'readStyle', 'writeSymbology', 'writeStyle', 'readSld', 'hasFeatures', 'loadDefaultStyle', 'getFeatures', 'addFeature', 'isEditable', 'isSpatial', 'isModified', 'reload', 'createMapRenderer', 'extent', 'sourceExtent', 'extent3D', 'sourceExtent3D', 'fields', 'featureCount', 'supportsEditing', 'addFeatures', 'uniqueValues', 'minimumValue', 'maximumValue', 'htmlMetadata', 'createExpressionContext', 'createExpressionContextScope', 'setTransformContext', 'hasSpatialIndex', 'accept', 'setExtent', 'setExtent3D']
++    QgsVectorLayer.__overridden_methods__ = ['clone', 'hasMapTips', 'dataProvider', 'selectionProperties', 'temporalProperties', 'elevationProperties', 'profileSource', 'profileSourceId', 'profileSourceName', 'createProfileGenerator', 'setDependencies', 'dependencies', 'wkbType', 'sourceCrs', 'sourceName', 'readXml', 'writeXml', 'encodedSource', 'decodedSource', 'resolveReferences', 'readSymbology', 'readStyle', 'writeSymbology', 'writeStyle', 'readSld', 'hasFeatures', 'loadDefaultStyle', 'getFeatures', 'addFeature', 'isEditable', 'isSpatial', 'isModified', 'reload', 'createMapRenderer', 'extent', 'sourceExtent', 'extent3D', 'sourceExtent3D', 'fields', 'featureCount', 'supportsEditing', 'supportsSnapping', 'addFeatures', 'uniqueValues', 'minimumValue', 'maximumValue', 'htmlMetadata', 'createExpressionContext', 'createExpressionContextScope', 'setTransformContext', 'hasSpatialIndex', 'accept', 'setExtent', 'setExtent3D']
+     QgsVectorLayer.__signal_arguments__ = {'selectionChanged': ['selected: QgsFeatureIds', 'deselected: QgsFeatureIds', 'clearAndSelect: bool'], 'beforeCommitChecks': ['stopEditing: bool'], 'beforeCommitChanges': ['stopEditing: bool'], 'attributeAdded': ['idx: int'], 'beforeAddingExpressionField': ['fieldName: str'], 'attributeDeleted': ['idx: int'], 'beforeRemovingExpressionField': ['idx: int'], 'featureAdded': ['fid: QgsFeatureId'], 'featureDeleted': ['fid: QgsFeatureId'], 'featuresDeleted': ['fids: QgsFeatureIds'], 'attributeValueChanged': ['fid: QgsFeatureId', 'idx: int', 'value: object'], 'geometryChanged': ['fid: QgsFeatureId', 'geometry: QgsGeometry'], 'committedAttributesDeleted': ['layerId: str', 'deletedAttributes: QgsAttributeList'], 'committedAttributesAdded': ['layerId: str', 'addedAttributes: List[QgsField]'], 'committedFeaturesAdded': ['layerId: str', 'addedFeatures: QgsFeatureList'], 'committedFeaturesRemoved': ['layerId: str', 'deletedFeatureIds: QgsFeatureIds'], 'committedAttributeValuesChanges': ['layerId: str', 'changedAttributesValues: QgsChangedAttributesMap'], 'committedGeometriesChanges': ['layerId: str', 'changedGeometries: QgsGeometryMap'], 'labelingFontNotFound': ['layer: QgsVectorLayer', 'fontfamily: str'], 'featureBlendModeChanged': ['blendMode: QPainter.CompositionMode'], 'editCommandStarted': ['text: str'], 'readCustomSymbology': ['element: QDomElement', 'errorMessage: str'], 'raiseError': ['msg: str']}
+     QgsVectorLayer.__group__ = ['vector']
+ except (NameError, AttributeError):
+diff --git a/python/PyQt6/core/auto_generated/annotations/qgsannotationitem.sip.in b/python/PyQt6/core/auto_generated/annotations/qgsannotationitem.sip.in
+index 7a987a3a452..ea58acec812 100644
+--- a/python/PyQt6/core/auto_generated/annotations/qgsannotationitem.sip.in
++++ b/python/PyQt6/core/auto_generated/annotations/qgsannotationitem.sip.in
+@@ -97,6 +97,18 @@ parent layer's coordinate reference system.
+ %Docstring
+ Returns the bounding box of the item's geographic location, in the
+ parent layer's coordinate reference system.
++%End
++
++    virtual const QgsAbstractGeometry *snapGeometry() const;
++%Docstring
++Returns the item geometry used for snapping, in the layer's CRS, or
++``None`` if the item is not snappable (the default). Marker, line and
++polygon items override it.
++
++The returned geometry is owned by the item and is only valid until the
++item is modified.
++
++.. versionadded:: 4.4
+ %End
+ 
+     virtual void render( QgsRenderContext &context, QgsFeedback *feedback ) = 0;
+diff --git a/python/PyQt6/core/auto_generated/annotations/qgsannotationlayer.sip.in b/python/PyQt6/core/auto_generated/annotations/qgsannotationlayer.sip.in
+index 211fcf56c93..46ad6e82096 100644
+--- a/python/PyQt6/core/auto_generated/annotations/qgsannotationlayer.sip.in
++++ b/python/PyQt6/core/auto_generated/annotations/qgsannotationlayer.sip.in
+@@ -146,6 +146,8 @@ Returns ``True`` if the operation was successfully applied.
+ 
+     virtual Qgis::MapLayerProperties properties() const;
+ 
++    virtual bool supportsSnapping() const;
++
+     virtual QgsAnnotationLayer *clone() const /Factory/;
+ 
+     virtual QgsMapLayerRenderer *createMapRenderer( QgsRenderContext &rendererContext ) /Factory/;
+diff --git a/python/PyQt6/core/auto_generated/annotations/qgsannotationlineitem.sip.in b/python/PyQt6/core/auto_generated/annotations/qgsannotationlineitem.sip.in
+index 80a1b417f48..0d5cabb06d6 100644
+--- a/python/PyQt6/core/auto_generated/annotations/qgsannotationlineitem.sip.in
++++ b/python/PyQt6/core/auto_generated/annotations/qgsannotationlineitem.sip.in
+@@ -53,6 +53,8 @@ Creates a new linestring annotation item.
+ 
+     virtual QgsRectangle boundingBox() const;
+ 
++    virtual const QgsAbstractGeometry *snapGeometry() const;
++
+ 
+     virtual QgsAnnotationLineItem *clone() const /Factory/;
+ 
+diff --git a/python/PyQt6/core/auto_generated/annotations/qgsannotationmarkeritem.sip.in b/python/PyQt6/core/auto_generated/annotations/qgsannotationmarkeritem.sip.in
+index 0a148b695ea..682d894f058 100644
+--- a/python/PyQt6/core/auto_generated/annotations/qgsannotationmarkeritem.sip.in
++++ b/python/PyQt6/core/auto_generated/annotations/qgsannotationmarkeritem.sip.in
+@@ -55,6 +55,8 @@ Creates a new marker annotation item.
+ 
+     virtual QgsRectangle boundingBox( QgsRenderContext &context ) const;
+ 
++    virtual const QgsAbstractGeometry *snapGeometry() const;
++
+ 
+     QgsPointXY geometry() const;
+ %Docstring
+diff --git a/python/PyQt6/core/auto_generated/annotations/qgsannotationpolygonitem.sip.in b/python/PyQt6/core/auto_generated/annotations/qgsannotationpolygonitem.sip.in
+index af38c638863..be93b5dc7e7 100644
+--- a/python/PyQt6/core/auto_generated/annotations/qgsannotationpolygonitem.sip.in
++++ b/python/PyQt6/core/auto_generated/annotations/qgsannotationpolygonitem.sip.in
+@@ -56,6 +56,8 @@ Creates a new polygon annotation item.
+ 
+     virtual QgsRectangle boundingBox() const;
+ 
++    virtual const QgsAbstractGeometry *snapGeometry() const;
++
+ 
+     const QgsCurvePolygon *geometry() const;
+ %Docstring
+diff --git a/python/PyQt6/core/auto_generated/qgsmaplayer.sip.in b/python/PyQt6/core/auto_generated/qgsmaplayer.sip.in
+index 34a75bff1d0..a8db0cbd26e 100644
+--- a/python/PyQt6/core/auto_generated/qgsmaplayer.sip.in
++++ b/python/PyQt6/core/auto_generated/qgsmaplayer.sip.in
+@@ -646,6 +646,16 @@ Returns whether the layer supports editing or not.
+    default implementation returns ``False``.
+ 
+ .. versionadded:: 3.22
++%End
++
++    virtual bool supportsSnapping() const;
++%Docstring
++Returns ``True`` if the layer can be a snap target (indexable by
++:py:class:`QgsPointLocator`).
++
++The default implementation returns ``False``.
++
++.. versionadded:: 4.4
+ %End
+ 
+     virtual bool isEditable() const;
+diff --git a/python/PyQt6/core/auto_generated/qgspointlocator.sip.in b/python/PyQt6/core/auto_generated/qgspointlocator.sip.in
+index cc417f40786..933899825f5 100644
+--- a/python/PyQt6/core/auto_generated/qgspointlocator.sip.in
++++ b/python/PyQt6/core/auto_generated/qgspointlocator.sip.in
+@@ -55,13 +55,30 @@ specified. This is usually taken from the current
+ 
+ If ``extent`` is not ``None``, the locator will index only a subset of
+ the layer which falls within that extent.
++%End
++
++    explicit QgsPointLocator(
++      QgsAnnotationLayer *layer,
++      const QgsCoordinateReferenceSystem &destinationCrs = QgsCoordinateReferenceSystem(),
++      const QgsCoordinateTransformContext &transformContext = QgsCoordinateTransformContext(),
++      const QgsRectangle *extent = 0
++    );
++%Docstring
++Constructs a point locator for an annotation ``layer``, indexing each
++item's :py:func:`~QgsPointLocator.snapGeometry`
++
++.. versionadded:: 4.4
+ %End
+ 
+     ~QgsPointLocator();
+ 
+-    QgsVectorLayer *layer() const;
++    QgsMapLayer *layer() const;
+ %Docstring
+-Gets associated layer
++Returns the layer this locator was built for.
++
++Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an
++annotation layer), so callers which need vector layer specific API must
++cast the result.
+ %End
+ 
+     QgsCoordinateReferenceSystem destinationCrs() const;
+@@ -135,7 +152,7 @@ Indicate whether the data have been already indexed
+ construct invalid match
+ %End
+ 
+-        Match( QgsPointLocator::Type t, QgsVectorLayer *vl, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = 0 );
++        Match( QgsPointLocator::Type t, QgsMapLayer *layer, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = 0 );
+ 
+         QgsPointLocator::Type type() const;
+ 
+@@ -185,15 +202,27 @@ for vertex / edge match coords depending on what class returns it
+ for vertex / edge match (first vertex of the edge)
+ %End
+ 
+-        QgsVectorLayer *layer() const;
++        QgsMapLayer *layer() const;
+ %Docstring
+-The vector layer where the snap occurred. Will be ``None`` if the snap
+-happened on an intersection.
++The layer where the snap occurred. Will be ``None`` if the snap happened
++on an intersection.
++
++Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an
++annotation layer), so callers which need vector layer specific API must
++cast the result.
+ %End
+ 
+         QgsFeatureId featureId() const;
+ %Docstring
+ The id of the feature to which the snapped geometry belongs.
++%End
++
++        QString itemId() const;
++%Docstring
++The annotation item id the snapped geometry belongs to, for snaps to an
++annotation layer. Empty otherwise.
++
++.. versionadded:: 4.4
+ %End
+ 
+         void edgePoints( QgsPointXY &pt1 /Out/, QgsPointXY &pt2 /Out/ ) const;
+@@ -214,6 +243,7 @@ snapper: dest CRS)
+         bool operator==( const QgsPointLocator::Match &other ) const;
+ 
+       protected:
++
+     };
+ 
+     typedef QList<QgsPointLocator::Match> MatchList;
+diff --git a/python/PyQt6/core/auto_generated/qgssnappingconfig.sip.in b/python/PyQt6/core/auto_generated/qgssnappingconfig.sip.in
+index 48abad4dbf1..f45429275ce 100644
+--- a/python/PyQt6/core/auto_generated/qgssnappingconfig.sip.in
++++ b/python/PyQt6/core/auto_generated/qgssnappingconfig.sip.in
+@@ -375,7 +375,11 @@ enabled
+ 
+     SIP_PYDICT individualLayerSettings() const;
+ %Docstring
+-Returns individual snapping settings for all layers
++Returns individual snapping settings for all layers.
++
++.. note::
++
++   Since QGIS 4.4 the hash is keyed by :py:class:`QgsMapLayer`, including snappable non-vector layers.
+ %End
+ %MethodCode
+     // Create the dictionary.
+@@ -383,22 +387,22 @@ Returns individual snapping settings for all layers
+     if ( !d )
+       return nullptr;
+     // Set the dictionary elements.
+-    QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> container = sipCpp->individualLayerSettings();
+-    QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings>::const_iterator i = container.constBegin();
++    QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> container = sipCpp->individualLayerSettings();
++    QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings>::const_iterator i = container.constBegin();
+     while ( i != container.constEnd() )
+     {
+-      QgsVectorLayer *vl = i.key();
++      QgsMapLayer *ml = i.key();
+       QgsSnappingConfig::IndividualLayerSettings *ils = new QgsSnappingConfig::IndividualLayerSettings( i.value() );
+ 
+-      PyObject *vlobj = sipConvertFromType( vl, sipType_QgsVectorLayer, nullptr );
++      PyObject *mlobj = sipConvertFromType( ml, sipType_QgsMapLayer, nullptr );
+       PyObject *ilsobj = sipConvertFromType( ils, sipType_QgsSnappingConfig_IndividualLayerSettings, Py_None );
+ 
+-      if ( !vlobj || !ilsobj || PyDict_SetItem( d, vlobj, ilsobj ) < 0 )
++      if ( !mlobj || !ilsobj || PyDict_SetItem( d, mlobj, ilsobj ) < 0 )
+       {
+         Py_DECREF( d );
+-        if ( vlobj )
++        if ( mlobj )
+         {
+-          Py_DECREF( vlobj );
++          Py_DECREF( mlobj );
+         }
+         if ( ilsobj )
+         {
+@@ -410,23 +414,31 @@ Returns individual snapping settings for all layers
+         }
+         PyErr_SetString( PyExc_StopIteration, "" );
+       }
+-      Py_DECREF( vlobj );
++      Py_DECREF( mlobj );
+       Py_DECREF( ilsobj );
+       ++i;
+     }
+     sipRes = d;
+ %End
+ 
+-    QgsSnappingConfig::IndividualLayerSettings individualLayerSettings( QgsVectorLayer *vl ) const;
++    QgsSnappingConfig::IndividualLayerSettings individualLayerSettings( QgsMapLayer *ml ) const;
+ %Docstring
+ Returns individual layer snappings settings (applied if mode is
+-AdvancedConfiguration)
++AdvancedConfiguration).
++
++.. note::
++
++   Since QGIS 4.4 this accepts any :py:class:`QgsMapLayer`, not only vector layers.
+ %End
+ 
+-    void setIndividualLayerSettings( QgsVectorLayer *vl, const QgsSnappingConfig::IndividualLayerSettings &individualLayerSettings );
++    void setIndividualLayerSettings( QgsMapLayer *ml, const QgsSnappingConfig::IndividualLayerSettings &individualLayerSettings );
+ %Docstring
+ Sets individual layer snappings settings (applied if mode is
+-AdvancedConfiguration)
++AdvancedConfiguration).
++
++.. note::
++
++   Since QGIS 4.4 this accepts any snappable :py:class:`QgsMapLayer`, not only vector layers.
+ %End
+ 
+     void clearIndividualLayerSettings();
+diff --git a/python/PyQt6/core/auto_generated/qgssnappingutils.sip.in b/python/PyQt6/core/auto_generated/qgssnappingutils.sip.in
+index 0ce7be8ce02..029cf297a81 100644
+--- a/python/PyQt6/core/auto_generated/qgssnappingutils.sip.in
++++ b/python/PyQt6/core/auto_generated/qgssnappingutils.sip.in
+@@ -52,12 +52,13 @@ Constructor for QgsSnappingUtils
+     ~QgsSnappingUtils();
+ 
+ 
+-    QgsPointLocator *locatorForLayer( QgsVectorLayer *vl );
++    QgsPointLocator *locatorForLayer( QgsMapLayer *ml );
+ %Docstring
+ Gets a point locator for the given layer. If such locator does not
+-exist, it will be created
++exist, it will be created.
+ 
+-:param vl: the vector layer
++:param ml: the map layer (vector, or since QGIS 4.4 a snappable
++           non-vector layer)
+ %End
+ 
+     QgsPointLocator::Match snapToMap( QPoint point, QgsPointLocator::MatchFilter *filter = 0, bool relaxed = false );
+@@ -93,12 +94,12 @@ screen coords to map coords
+ %End
+     QgsMapSettings mapSettings() const;
+ 
+-    void setCurrentLayer( QgsVectorLayer *layer );
++    void setCurrentLayer( QgsMapLayer *layer );
+ %Docstring
+ Sets current layer so that if mode is SnapCurrentLayer we know which
+ layer to use
+ %End
+-    QgsVectorLayer *currentLayer() const;
++    QgsMapLayer *currentLayer() const;
+ %Docstring
+ The current layer used if mode is SnapCurrentLayer
+ %End
+@@ -125,7 +126,7 @@ indexing is used
+ 
+     struct LayerConfig
+     {
+-        LayerConfig( QgsVectorLayer *l, QgsPointLocator::Types t, double tol, Qgis::MapToolUnit u );
++        LayerConfig( QgsMapLayer *l, QgsPointLocator::Types t, double tol, Qgis::MapToolUnit u );
+ %Docstring
+ Create a new configuration for a snapping layer.
+ 
+@@ -138,7 +139,8 @@ Create a new configuration for a snapping layer.
+ 
+      snapper.setLayers([snapping_layer1, snapping_layer2])
+ 
+-:param l: The vector layer for which this configuration is
++:param l: The map layer this configuration is for (vector, or since QGIS
++          4.4 a snappable non-vector layer)
+ :param t: Which parts of the geometry should be snappable
+ :param tol: The tolerance radius in which the snapping will trigger
+ :param u: The unit in which the tolerance is specified
+@@ -147,7 +149,7 @@ Create a new configuration for a snapping layer.
+         bool operator==( const QgsSnappingUtils::LayerConfig &other ) const;
+         bool operator!=( const QgsSnappingUtils::LayerConfig &other ) const;
+ 
+-        QgsVectorLayer *layer;
++        QgsMapLayer *layer;
+         QgsPointLocator::Types type;
+         double tolerance;
+         Qgis::MapToolUnit unit;
+diff --git a/python/PyQt6/core/auto_generated/vector/qgsvectorlayer.sip.in b/python/PyQt6/core/auto_generated/vector/qgsvectorlayer.sip.in
+index 5c53fb0d48b..b8ee108e9e1 100644
+--- a/python/PyQt6/core/auto_generated/vector/qgsvectorlayer.sip.in
++++ b/python/PyQt6/core/auto_generated/vector/qgsvectorlayer.sip.in
+@@ -1811,6 +1811,9 @@ Returns whether the layer supports editing or not
+ .. versionadded:: 3.18
+ %End
+ 
++    virtual bool supportsSnapping() const;
++
++
+     bool changeGeometry( QgsFeatureId fid, QgsGeometry &geometry, bool skipDefaultValue = false );
+ %Docstring
+ Changes a feature's ``geometry`` within the layer's edit buffer (but
+diff --git a/python/PyQt6/gui/auto_generated/qgsvertexmarker.sip.in b/python/PyQt6/gui/auto_generated/qgsvertexmarker.sip.in
+index ca344370a83..fd5483b9b9b 100644
+--- a/python/PyQt6/gui/auto_generated/qgsvertexmarker.sip.in
++++ b/python/PyQt6/gui/auto_generated/qgsvertexmarker.sip.in
+@@ -64,6 +64,15 @@ Returns the center point of the marker, in map coordinates.
+ 
+     void setIconType( int iconType );
+ 
++    int iconType() const;
++%Docstring
++Returns the icon type of the marker.
++
++.. seealso:: :py:func:`setIconType`
++
++.. versionadded:: 4.4
++%End
++
+     void setIconSize( int iconSize );
+ 
+     void setColor( const QColor &color );
+diff --git a/src/app/mesh/qgsmaptooleditmeshframe.cpp b/src/app/mesh/qgsmaptooleditmeshframe.cpp
+index d06119fcff3..f37b18c100c 100644
+--- a/src/app/mesh/qgsmaptooleditmeshframe.cpp
++++ b/src/app/mesh/qgsmaptooleditmeshframe.cpp
+@@ -935,7 +935,7 @@ void QgsMapToolEditMeshFrame::cadCanvasMoveEvent( QgsMapMouseEvent *e )
+         if ( mZValueWidget )
+           mZValueWidget->setZValue( mapVertex( mCurrentVertexIndex ).z() );
+       }
+-      else if ( matchPoint.isValid() && matchPoint.layer() && QgsWkbTypes::hasZ( matchPoint.layer()->wkbType() ) )
++      else if ( QgsVectorLayer *matchLayer = matchPoint.isValid() ? qobject_cast<QgsVectorLayer *>( matchPoint.layer() ) : nullptr; matchLayer && QgsWkbTypes::hasZ( matchLayer->wkbType() ) )
+       {
+         mForceByLineRubberBand->movePoint( mapPoint );
+         if ( mZValueWidget )
+@@ -1100,7 +1100,7 @@ void QgsMapToolEditMeshFrame::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+         else
+         {
+           //only one vertex, change also the Z value if snap on a 3D vector layer
+-          if ( e->mapPointMatch().isValid() && QgsWkbTypes::hasZ( e->mapPointMatch().layer()->wkbType() ) )
++          if ( e->mapPointMatch().isValid() && QgsWkbTypes::hasZ( qobject_cast<QgsVectorLayer *>( e->mapPointMatch().layer() )->wkbType() ) )
+           {
+             const QgsMeshVertex mapPointInMapCoordinate = QgsMeshVertex( mapPoint.x(), mapPoint.y(), e->mapPointMatch().interpolatedPoint( mCanvas->mapSettings().destinationCrs() ).z() );
+ 
+@@ -2784,7 +2784,8 @@ void QgsMapToolEditMeshFrame::addVertex( const QgsPointXY &mapPoint, const QgsPo
+   }
+   else
+   {
+-    if ( mapPointMatch.isValid() && mapPointMatch.layer() && QgsWkbTypes::hasZ( mapPointMatch.layer()->wkbType() ) )
++    QgsVectorLayer *matchLayer = mapPointMatch.isValid() ? qobject_cast<QgsVectorLayer *>( mapPointMatch.layer() ) : nullptr;
++    if ( matchLayer && QgsWkbTypes::hasZ( matchLayer->wkbType() ) )
+     {
+       const QgsPoint layerPoint = mapPointMatch.interpolatedPoint( mCanvas->mapSettings().destinationCrs() );
+       zValue = layerPoint.z();
+diff --git a/src/app/qgsmaptoolchamferfillet.cpp b/src/app/qgsmaptoolchamferfillet.cpp
+index f9d6dcd0bb9..c6e0a7a783c 100644
+--- a/src/app/qgsmaptoolchamferfillet.cpp
++++ b/src/app/qgsmaptoolchamferfillet.cpp
+@@ -353,7 +353,7 @@ void QgsMapToolChamferFillet::canvasReleaseEvent( QgsMapMouseEvent *e )
+ 
+     match = mCanvas->snappingUtils()->snapToCurrentLayer( e->pos(), QgsPointLocator::Types( QgsPointLocator::Vertex ) );
+ 
+-    if ( QgsVectorLayer *lLayer = match.layer() )
++    if ( QgsVectorLayer *lLayer = qobject_cast<QgsVectorLayer *>( match.layer() ) )
+     {
+       mSourceLayer = lLayer;
+       QgsFeature fet;
+@@ -440,7 +440,7 @@ void QgsMapToolChamferFillet::canvasMoveEvent( QgsMapMouseEvent *e )
+ 
+ bool QgsMapToolChamferFillet::prepareGeometry( const QgsPointLocator::Match &match, QgsFeature &snappedFeature )
+ {
+-  if ( !match.layer() )
++  if ( !qobject_cast<QgsVectorLayer *>( match.layer() ) )
+   {
+     return false;
+   }
+diff --git a/src/app/qgsmaptooldeletepart.cpp b/src/app/qgsmaptooldeletepart.cpp
+index 674d9424cda..2340ca897aa 100644
+--- a/src/app/qgsmaptooldeletepart.cpp
++++ b/src/app/qgsmaptooldeletepart.cpp
+@@ -34,7 +34,8 @@ class SelectedOnlyFilter : public QgsPointLocator::MatchFilter
+     bool acceptMatch( const QgsPointLocator::Match &match ) override
+     {
+       // If there is a selection, we limit matches to selected features
+-      if ( match.layer() && match.layer()->selectedFeatureCount() > 0 && !match.layer()->selectedFeatureIds().contains( match.featureId() ) )
++      QgsVectorLayer *layer = qobject_cast<QgsVectorLayer *>( match.layer() );
++      if ( layer && layer->selectedFeatureCount() > 0 && !layer->selectedFeatureIds().contains( match.featureId() ) )
+       {
+         return false;
+       }
+diff --git a/src/app/qgsmaptoolmovefeature.cpp b/src/app/qgsmaptoolmovefeature.cpp
+index 757197a5864..7dd79a24845 100644
+--- a/src/app/qgsmaptoolmovefeature.cpp
++++ b/src/app/qgsmaptoolmovefeature.cpp
+@@ -264,9 +264,9 @@ void QgsMapToolMoveFeature::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+ 
+           if ( QgsProject::instance()->topologicalEditing() )
+           {
+-            if ( mSnapIndicator->match().layer() )
++            if ( QgsVectorLayer *snapLayer = qobject_cast<QgsVectorLayer *>( mSnapIndicator->match().layer() ) )
+             {
+-              mSnapIndicator->match().layer()->addTopologicalPoints( vlayer->getGeometry( id ) );
++              snapLayer->addTopologicalPoints( vlayer->getGeometry( id ) );
+             }
+             vlayer->addTopologicalPoints( vlayer->getGeometry( id ) );
+           }
+@@ -281,7 +281,9 @@ void QgsMapToolMoveFeature::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+         request.setFilterFids( mMovedFeatures );
+         QString errorMsg;
+         QString childrenInfoMsg;
+-        if ( !QgisApp::instance()->vectorLayerTools()->copyMoveFeatures( vlayer, request, dx, dy, &errorMsg, QgsProject::instance()->topologicalEditing(), mSnapIndicator->match().layer(), &childrenInfoMsg ) )
++        if ( !QgisApp::instance()
++                ->vectorLayerTools()
++                ->copyMoveFeatures( vlayer, request, dx, dy, &errorMsg, QgsProject::instance()->topologicalEditing(), qobject_cast<QgsVectorLayer *>( mSnapIndicator->match().layer() ), &childrenInfoMsg ) )
+         {
+           emit messageEmitted( errorMsg, Qgis::MessageLevel::Critical );
+           deleteRubberband();
+diff --git a/src/app/qgsmaptooloffsetcurve.cpp b/src/app/qgsmaptooloffsetcurve.cpp
+index 5851299a508..68f9aa353c7 100644
+--- a/src/app/qgsmaptooloffsetcurve.cpp
++++ b/src/app/qgsmaptooloffsetcurve.cpp
+@@ -93,7 +93,7 @@ void QgsMapToolOffsetCurve::canvasReleaseEvent( QgsMapMouseEvent *e )
+       match = mCanvas->snappingUtils()->snapToCurrentLayer( e->pos(), QgsPointLocator::Types( QgsPointLocator::Edge | QgsPointLocator::Area ) );
+     }
+ 
+-    if ( auto *lLayer = match.layer() )
++    if ( auto *lLayer = qobject_cast<QgsVectorLayer *>( match.layer() ) )
+     {
+       mSourceLayer = lLayer;
+       QgsFeature fet;
+@@ -497,7 +497,7 @@ void QgsMapToolOffsetCurve::canvasMoveEvent( QgsMapMouseEvent *e )
+ 
+ void QgsMapToolOffsetCurve::prepareGeometry( const QgsPointLocator::Match &match, QgsFeature &snappedFeature )
+ {
+-  QgsVectorLayer *vl = match.layer();
++  QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( match.layer() );
+   if ( !vl )
+   {
+     return;
+diff --git a/src/app/qgsmaptooltrimextendfeature.cpp b/src/app/qgsmaptooltrimextendfeature.cpp
+index 4e8d838d044..3b272bf20fa 100644
+--- a/src/app/qgsmaptooltrimextendfeature.cpp
++++ b/src/app/qgsmaptooltrimextendfeature.cpp
+@@ -58,7 +58,7 @@ static bool getPoints( const QgsPointLocator::Match &match, QgsPoint &p1, QgsPoi
+   const QgsFeatureId fid = match.featureId();
+   const int vertex = match.vertexIndex();
+ 
+-  if ( auto *lLayer = match.layer() )
++  if ( auto *lLayer = qobject_cast<QgsVectorLayer *>( match.layer() ) )
+   {
+     const QgsGeometry geom = lLayer->getGeometry( fid );
+ 
+@@ -86,13 +86,13 @@ void QgsMapToolTrimExtendFeature::canvasMoveEvent( QgsMapMouseEvent *e )
+     case StepLimit:
+ 
+       match = mCanvas->snappingUtils()->snapToMap( mMapPoint, &filter, true );
+-      if ( match.isValid() && match.layer() )
++      if ( QgsVectorLayer *matchLayer = match.isValid() ? qobject_cast<QgsVectorLayer *>( match.layer() ) : nullptr )
+       {
+-        mIs3DLayer = QgsWkbTypes::hasZ( match.layer()->wkbType() );
++        mIs3DLayer = QgsWkbTypes::hasZ( matchLayer->wkbType() );
+ 
+         QgsPointXY p1, p2;
+         match.edgePoints( p1, p2 );
+-        mLimitLayer = match.layer();
++        mLimitLayer = matchLayer;
+         mRubberBandLimit.reset( createRubberBand( Qgis::GeometryType::Line ) );
+         mRubberBandLimitExtend.reset( createRubberBand( Qgis::GeometryType::Line ) );
+         mRubberBandLimitExtend->setLineStyle( Qt::DotLine );
+@@ -166,7 +166,7 @@ void QgsMapToolTrimExtendFeature::canvasMoveEvent( QgsMapMouseEvent *e )
+ 
+         mSegmentIntersects = QgsGeometryUtils::segmentIntersection( pLimit1Projected, pLimit2Projected, pExtend1, pExtend2, mIntersection, mIsIntersection, 1e-8, true );
+ 
+-        if ( mIs3DLayer && QgsWkbTypes::hasZ( match.layer()->wkbType() ) )
++        if ( mIs3DLayer && QgsWkbTypes::hasZ( mVlayer->wkbType() ) )
+         {
+           /* Z Interpolation */
+           const QgsLineString line( pLimit1Projected, pLimit2Projected );
+@@ -180,9 +180,9 @@ void QgsMapToolTrimExtendFeature::canvasMoveEvent( QgsMapMouseEvent *e )
+           mRubberBandIntersection->addPoint( toMapCoordinates( mVlayer, QgsPointXY( mIntersection ) ) );
+           mRubberBandIntersection->show();
+ 
+-          mRubberBandExtend.reset( createRubberBand( match.layer()->geometryType() ) );
++          mRubberBandExtend.reset( createRubberBand( mVlayer->geometryType() ) );
+ 
+-          mGeom = match.layer()->getGeometry( match.featureId() );
++          mGeom = mVlayer->getGeometry( match.featureId() );
+           int index = match.vertexIndex();
+ 
+           if ( !mSegmentIntersects )
+@@ -261,7 +261,7 @@ void QgsMapToolTrimExtendFeature::canvasReleaseEvent( QgsMapMouseEvent *e )
+           if ( getPoints( match, pLimit1, pLimit2 ) )
+           {
+             mStep = StepExtend;
+-            mLimitLayer = match.layer();
++            mLimitLayer = qobject_cast<QgsVectorLayer *>( match.layer() );
+           }
+         }
+         break;
+@@ -271,7 +271,7 @@ void QgsMapToolTrimExtendFeature::canvasReleaseEvent( QgsMapMouseEvent *e )
+           filter.setLayer( mVlayer );
+           match = mCanvas->snappingUtils()->snapToMap( mMapPoint, &filter, true );
+ 
+-          if ( auto *lLayer = match.layer() )
++          if ( auto *lLayer = qobject_cast<QgsVectorLayer *>( match.layer() ) )
+           {
+             lLayer->beginEditCommand( tr( "Trim/Extend feature" ) );
+             lLayer->changeGeometry( match.featureId(), mGeom );
+diff --git a/src/app/qgssnappinglayertreemodel.cpp b/src/app/qgssnappinglayertreemodel.cpp
+index 09160d12a97..2d27abcf2d7 100644
+--- a/src/app/qgssnappinglayertreemodel.cpp
++++ b/src/app/qgssnappinglayertreemodel.cpp
+@@ -260,7 +260,7 @@ Qt::ItemFlags QgsSnappingLayerTreeModel::flags( const QModelIndex &idx ) const
+     return Qt::ItemIsEnabled | Qt::ItemIsUserCheckable;
+   }
+ 
+-  QgsVectorLayer *vl = vectorLayer( idx );
++  QgsMapLayer *vl = snappableLayer( idx );
+   if ( !vl )
+   {
+     return Qt::NoItemFlags;
+@@ -272,7 +272,9 @@ Qt::ItemFlags QgsSnappingLayerTreeModel::flags( const QModelIndex &idx ) const
+     {
+       if ( idx.column() == AvoidIntersectionColumn )
+       {
+-        if ( vl->geometryType() == Qgis::GeometryType::Polygon )
++        // avoid-overlap, vector polygon layers only
++        QgsVectorLayer *avoidLayer = qobject_cast<QgsVectorLayer *>( vl );
++        if ( avoidLayer && avoidLayer->geometryType() == Qgis::GeometryType::Polygon )
+         {
+           return Qt::ItemIsEnabled | Qt::ItemIsEditable | Qt::ItemIsUserCheckable;
+         }
+@@ -322,7 +324,7 @@ QModelIndex QgsSnappingLayerTreeModel::sibling( int row, int column, const QMode
+   return index( row, column, parent );
+ }
+ 
+-QgsVectorLayer *QgsSnappingLayerTreeModel::vectorLayer( const QModelIndex &idx ) const
++QgsMapLayer *QgsSnappingLayerTreeModel::snappableLayer( const QModelIndex &idx ) const
+ {
+   QgsLayerTreeNode *node = nullptr;
+   if ( idx.column() == LayerColumn )
+@@ -337,7 +339,8 @@ QgsVectorLayer *QgsSnappingLayerTreeModel::vectorLayer( const QModelIndex &idx )
+   if ( !node || !QgsLayerTree::isLayer( node ) )
+     return nullptr;
+ 
+-  return qobject_cast<QgsVectorLayer *>( QgsLayerTree::toLayer( node )->layer() );
++  QgsMapLayer *layer = QgsLayerTree::toLayer( node )->layer();
++  return ( layer && layer->supportsSnapping() ) ? layer : nullptr;
+ }
+ 
+ void QgsSnappingLayerTreeModel::setFilterText( const QString &filterText )
+@@ -351,7 +354,7 @@ void QgsSnappingLayerTreeModel::setFilterText( const QString &filterText )
+ 
+ void QgsSnappingLayerTreeModel::onSnappingSettingsChanged()
+ {
+-  const QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> oldSettings = mIndividualLayerSettings;
++  const QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> oldSettings = mIndividualLayerSettings;
+ 
+   for ( auto it = oldSettings.constBegin(); it != oldSettings.constEnd(); ++it )
+   {
+@@ -364,7 +367,7 @@ void QgsSnappingLayerTreeModel::onSnappingSettingsChanged()
+     }
+   }
+   const auto constKeys = mProject->snappingConfig().individualLayerSettings().keys();
+-  for ( QgsVectorLayer *vl : constKeys )
++  for ( QgsMapLayer *vl : constKeys )
+   {
+     if ( !oldSettings.contains( vl ) )
+     {
+@@ -378,7 +381,7 @@ void QgsSnappingLayerTreeModel::onSnappingSettingsChanged()
+   hasRowchanged( mLayerTreeModel->rootGroup(), oldSettings );
+ }
+ 
+-void QgsSnappingLayerTreeModel::hasRowchanged( QgsLayerTreeNode *node, const QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> &oldSettings )
++void QgsSnappingLayerTreeModel::hasRowchanged( QgsLayerTreeNode *node, const QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> &oldSettings )
+ {
+   if ( node->nodeType() == QgsLayerTreeNode::NodeGroup )
+   {
+@@ -391,7 +394,7 @@ void QgsSnappingLayerTreeModel::hasRowchanged( QgsLayerTreeNode *node, const QHa
+   else
+   {
+     const QModelIndex idx = mapFromSource( mLayerTreeModel->node2index( node ) );
+-    QgsVectorLayer *vl = vectorLayer( idx );
++    QgsMapLayer *vl = snappableLayer( idx );
+     if ( !vl )
+     {
+       emit dataChanged( QModelIndex(), idx );
+@@ -467,8 +470,8 @@ bool QgsSnappingLayerTreeModel::nodeShown( QgsLayerTreeNode *node ) const
+     }
+     case QgsLayerTreeNode::NodeLayer:
+     {
+-      QgsVectorLayer *layer = qobject_cast<QgsVectorLayer *>( QgsLayerTree::toLayer( node )->layer() );
+-      return layer && layer->isSpatial() && ( mFilterText.isEmpty() || layer->name().contains( mFilterText, Qt::CaseInsensitive ) );
++      QgsMapLayer *layer = QgsLayerTree::toLayer( node )->layer();
++      return layer && layer->supportsSnapping() && ( mFilterText.isEmpty() || layer->name().contains( mFilterText, Qt::CaseInsensitive ) );
+     }
+     case QgsLayerTreeNode::NodeCustom:
+       return false;
+@@ -512,7 +515,7 @@ QVariant QgsSnappingLayerTreeModel::data( const QModelIndex &idx, int role ) con
+   {
+     if ( role == Qt::CheckStateRole )
+     {
+-      QgsVectorLayer *vl = vectorLayer( idx );
++      QgsMapLayer *vl = snappableLayer( idx );
+       if ( vl && mIndividualLayerSettings.contains( vl ) )
+       {
+         const QgsSnappingConfig::IndividualLayerSettings ls = mIndividualLayerSettings.value( vl );
+@@ -578,7 +581,7 @@ QVariant QgsSnappingLayerTreeModel::data( const QModelIndex &idx, int role ) con
+   }
+   else
+   {
+-    QgsVectorLayer *vl = vectorLayer( idx );
++    QgsMapLayer *vl = snappableLayer( idx );
+ 
+     if ( !vl || !mIndividualLayerSettings.contains( vl ) )
+     {
+@@ -661,12 +664,13 @@ QVariant QgsSnappingLayerTreeModel::data( const QModelIndex &idx, int role ) con
+       }
+     }
+ 
+-    // avoid intersection(Overlap)
++    // avoid intersection(Overlap) - vector polygon layers only
+     if ( idx.column() == AvoidIntersectionColumn )
+     {
+-      if ( role == Qt::CheckStateRole && vl->geometryType() == Qgis::GeometryType::Polygon )
++      QgsVectorLayer *avoidLayer = qobject_cast<QgsVectorLayer *>( vl );
++      if ( role == Qt::CheckStateRole && avoidLayer && avoidLayer->geometryType() == Qgis::GeometryType::Polygon )
+       {
+-        if ( mProject->avoidIntersectionsLayers().contains( vl ) )
++        if ( mProject->avoidIntersectionsLayers().contains( avoidLayer ) )
+         {
+           return Qt::Checked;
+         }
+@@ -739,7 +743,7 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+       if ( i == 0 )
+       {
+-        QgsVectorLayer *vl = vectorLayer( index );
++        QgsMapLayer *vl = snappableLayer( index );
+         if ( !vl || !mIndividualLayerSettings.contains( vl ) )
+         {
+           return false;
+@@ -767,7 +771,7 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+   if ( index.column() == TypeColumn && role == Qt::EditRole )
+   {
+-    QgsVectorLayer *vl = vectorLayer( index );
++    QgsMapLayer *vl = snappableLayer( index );
+     if ( vl )
+     {
+       if ( !mIndividualLayerSettings.contains( vl ) )
+@@ -788,7 +792,7 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+   if ( index.column() == ToleranceColumn && role == Qt::EditRole )
+   {
+-    QgsVectorLayer *vl = vectorLayer( index );
++    QgsMapLayer *vl = snappableLayer( index );
+     if ( vl )
+     {
+       if ( !mIndividualLayerSettings.contains( vl ) )
+@@ -809,7 +813,7 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+   if ( index.column() == UnitsColumn && role == Qt::EditRole )
+   {
+-    QgsVectorLayer *vl = vectorLayer( index );
++    QgsMapLayer *vl = snappableLayer( index );
+     if ( vl )
+     {
+       if ( !mIndividualLayerSettings.contains( vl ) )
+@@ -830,7 +834,8 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+   if ( index.column() == AvoidIntersectionColumn && role == Qt::CheckStateRole )
+   {
+-    QgsVectorLayer *vl = vectorLayer( index );
++    // avoid-overlap applies to vector layers only
++    QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( snappableLayer( index ) );
+     if ( vl )
+     {
+       if ( !mIndividualLayerSettings.contains( vl ) )
+@@ -851,7 +856,7 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+   if ( index.column() == MinScaleColumn && role == Qt::EditRole )
+   {
+-    QgsVectorLayer *vl = vectorLayer( index );
++    QgsMapLayer *vl = snappableLayer( index );
+     if ( vl )
+     {
+       if ( !mIndividualLayerSettings.contains( vl ) )
+@@ -872,7 +877,7 @@ bool QgsSnappingLayerTreeModel::setData( const QModelIndex &index, const QVarian
+ 
+   if ( index.column() == MaxScaleColumn && role == Qt::EditRole )
+   {
+-    QgsVectorLayer *vl = vectorLayer( index );
++    QgsMapLayer *vl = snappableLayer( index );
+     if ( vl )
+     {
+       if ( !mIndividualLayerSettings.contains( vl ) )
+diff --git a/src/app/qgssnappinglayertreemodel.h b/src/app/qgssnappinglayertreemodel.h
+index f518b046e7b..74ae5644d6e 100644
+--- a/src/app/qgssnappinglayertreemodel.h
++++ b/src/app/qgssnappinglayertreemodel.h
+@@ -83,7 +83,8 @@ class APP_EXPORT QgsSnappingLayerTreeModel : public QSortFilterProxyModel
+       endResetModel();
+     }
+ 
+-    QgsVectorLayer *vectorLayer( const QModelIndex &idx ) const;
++    //! Returns the snappable layer (vector or annotation) at \a idx, or NULLPTR.
++    QgsMapLayer *snappableLayer( const QModelIndex &idx ) const;
+ 
+   public slots:
+     void setFilterText( const QString &filterText = QString() );
+@@ -102,10 +103,10 @@ class APP_EXPORT QgsSnappingLayerTreeModel : public QSortFilterProxyModel
+     QgsProject *mProject = nullptr;
+     QgsMapCanvas *mCanvas = nullptr;
+     QString mFilterText;
+-    QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> mIndividualLayerSettings;
++    QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> mIndividualLayerSettings;
+     QgsLayerTreeModel *mLayerTreeModel = nullptr;
+ 
+-    void hasRowchanged( QgsLayerTreeNode *node, const QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> &oldSettings );
++    void hasRowchanged( QgsLayerTreeNode *node, const QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> &oldSettings );
+ };
+ 
+ class SnappingLayerDelegateTypeMenu : public QMenu
+diff --git a/src/app/vertextool/qgsvertextool.cpp b/src/app/vertextool/qgsvertextool.cpp
+index 21a92aa2c90..dacdf04accf 100644
+--- a/src/app/vertextool/qgsvertextool.cpp
++++ b/src/app/vertextool/qgsvertextool.cpp
+@@ -65,6 +65,12 @@ size_t qHash( const Vertex &v )
+ // geomutils - may get moved elsewhere
+ //
+ 
++//! Returns the vector layer of a snapping \a match, or NULLPTR for an intersection or a non-vector layer (e.g. an annotation layer)
++static QgsVectorLayer *matchLayer( const QgsPointLocator::Match &match )
++{
++  return qobject_cast<QgsVectorLayer *>( match.layer() );
++}
++
+ //! Find out whether vertex at the given index is an endpoint (assuming linear geometry)
+ static bool isEndpointAtVertexIndex( const QgsGeometry &geom, int vertexIndex )
+ {
+@@ -159,7 +165,7 @@ class OneFeatureFilter : public QgsPointLocator::MatchFilter
+       , fid( fid )
+     {}
+ 
+-    bool acceptMatch( const QgsPointLocator::Match &match ) override { return match.layer() == layer && match.featureId() == fid; }
++    bool acceptMatch( const QgsPointLocator::Match &match ) override { return matchLayer( match ) == layer && match.featureId() == fid; }
+ 
+   private:
+     const QgsVectorLayer *layer = nullptr;
+@@ -183,11 +189,11 @@ class MatchCollectingFilter : public QgsPointLocator::MatchFilter
+ 
+     bool acceptMatch( const QgsPointLocator::Match &match ) override
+     {
+-      if ( match.layer()->geometryType() != Qgis::GeometryType::Polygon )
++      if ( matchLayer( match )->geometryType() != Qgis::GeometryType::Polygon )
+         return true;
+ 
+       QgsVertexId vid;
+-      QgsGeometry matchGeom = vertextool->cachedGeometry( match.layer(), match.featureId() );
++      QgsGeometry matchGeom = vertextool->cachedGeometry( matchLayer( match ), match.featureId() );
+       if ( !matchGeom.vertexIdFromVertexNr( match.vertexIndex(), vid ) )
+         // should not happen because vertex index in match object was created with vertexNrFromVertexId
+         // so the methods are reversible and we will have a vid
+@@ -219,12 +225,12 @@ class SelectedMatchFilter : public QgsPointLocator::MatchFilter
+ 
+     bool acceptMatch( const QgsPointLocator::Match &match ) override
+     {
+-      if ( match.distance() <= mTolerance && match.layer() )
++      if ( match.distance() <= mTolerance && matchLayer( match ) )
+       {
+         // option 1: we have "locked" feature - we consider just a match from that feature
+         // option 2: we do not have "locked" feature - we consider matches from any selected feature
+-        if ( ( mLockedFeature && mLockedFeature->layer() == match.layer() && mLockedFeature->featureId() == match.featureId() )
+-             || ( !mLockedFeature && match.layer()->selectedFeatureIds().contains( match.featureId() ) ) )
++        if ( ( mLockedFeature && mLockedFeature->layer() == matchLayer( match ) && mLockedFeature->featureId() == match.featureId() )
++             || ( !mLockedFeature && matchLayer( match )->selectedFeatureIds().contains( match.featureId() ) ) )
+         {
+           if ( !mBestSelectedMatch.isValid() || match.distance() < mBestSelectedMatch.distance() )
+             mBestSelectedMatch = match;
+@@ -515,7 +521,7 @@ void QgsVertexTool::cadCanvasPressEvent( QgsMapMouseEvent *e )
+     {
+       for ( const Vertex &selectedVertex : std::as_const( mSelectedVertices ) )
+       {
+-        if ( selectedVertex.layer == m.layer() && selectedVertex.fid == m.featureId() && selectedVertex.vertexId == m.vertexIndex() )
++        if ( selectedVertex.layer == matchLayer( m ) && selectedVertex.fid == m.featureId() && selectedVertex.vertexId == m.vertexIndex() )
+         {
+           clickedOnHighlightedVertex = true;
+           break;
+@@ -538,7 +544,7 @@ void QgsVertexTool::cadCanvasPressEvent( QgsMapMouseEvent *e )
+       QgsPointLocator::Match m = snapToEditableLayer( e );
+       if ( m.hasVertex() )
+       {
+-        Vertex vertex( m.layer(), m.featureId(), m.vertexIndex() );
++        Vertex vertex( matchLayer( m ), m.featureId(), m.vertexIndex() );
+ 
+         HighlightMode mode = ModeReset;
+         if ( e->modifiers() & Qt::ShiftModifier )
+@@ -574,7 +580,7 @@ void QgsVertexTool::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+   if ( mNewVertexFromDoubleClick )
+   {
+     QgsPointLocator::Match m( *mNewVertexFromDoubleClick );
+-    if ( mLockedFeature && ( mLockedFeature->featureId() != m.featureId() || mLockedFeature->layer() != m.layer() ) )
++    if ( mLockedFeature && ( mLockedFeature->featureId() != m.featureId() || mLockedFeature->layer() != matchLayer( m ) ) )
+       return; // when a feature is bound to the vector editor, only process actions on that feature
+ 
+     mNewVertexFromDoubleClick.reset();
+@@ -722,7 +728,7 @@ void QgsVertexTool::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+     QgsPointLocator::Match match = snapToEditableLayer( e );
+     if ( match.isValid() && match.hasVertex() )
+     {
+-      QgsGeometry geom = cachedGeometry( match.layer(), match.featureId() );
++      QgsGeometry geom = cachedGeometry( matchLayer( match ), match.featureId() );
+       QgsVertexId vid;
+       if ( geom.vertexIdFromVertexNr( match.vertexIndex(), vid ) )
+       {
+@@ -941,7 +947,7 @@ QgsPointLocator::Match QgsVertexTool::snapToEditableLayer( QgsMapMouseEvent *e )
+   config.setIntersectionSnapping( false ); // only snap to layers
+   config.clearIndividualLayerSettings();
+ 
+-  typedef QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> SettingsHashMap;
++  typedef QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> SettingsHashMap;
+   SettingsHashMap oldLayerSettings = oldConfig.individualLayerSettings();
+ 
+   // if there is a current layer, it should have priority over other layers
+@@ -1034,7 +1040,7 @@ QgsPointLocator::Match QgsVertexTool::snapToEditableLayer( QgsMapMouseEvent *e )
+   // so the highlight does not jump around at vertices where features are joined
+   if ( mLastSnap )
+   {
+-    OneFeatureFilter filterLast( mLastSnap->layer(), mLastSnap->featureId() );
++    OneFeatureFilter filterLast( matchLayer( *mLastSnap ), mLastSnap->featureId() );
+     QgsPointLocator::Match lastMatch = snapUtils->snapToMap( mapPoint, &filterLast, true );
+     // but skip the the previously used feature if it would only snap to segment, while now we have snap to vertex
+     // so that if there is a point on a line, it gets priority (as is usual with combined vertex+segment snapping)
+@@ -1141,7 +1147,7 @@ QSet<QPair<QgsVectorLayer *, QgsFeatureId>> QgsVertexTool::findAllEditableFeatur
+   {
+     for ( const QgsPointLocator::Match &m : findEditableLayerMatches( mapPoint, currentVlayer ) )
+     {
+-      alternatives.insert( qMakePair( m.layer(), m.featureId() ) );
++      alternatives.insert( qMakePair( matchLayer( m ), m.featureId() ) );
+     }
+   }
+ 
+@@ -1156,7 +1162,7 @@ QSet<QPair<QgsVectorLayer *, QgsFeatureId>> QgsVertexTool::findAllEditableFeatur
+ 
+       for ( const QgsPointLocator::Match &m : findEditableLayerMatches( mapPoint, vlayer ) )
+       {
+-        alternatives.insert( qMakePair( m.layer(), m.featureId() ) );
++        alternatives.insert( qMakePair( matchLayer( m ), m.featureId() ) );
+       }
+     }
+   }
+@@ -1189,7 +1195,7 @@ void QgsVertexTool::tryToSelectFeature( QgsMapMouseEvent *e )
+         // ideally the feature that would get normally highlighted should be also the first choice
+         // because as user moves mouse, different features are highlighted, so the highlighted feature
+         // should be first to get selected
+-        QPair<QgsVectorLayer *, QgsFeatureId> firstChoice( m.layer(), m.featureId() );
++        QPair<QgsVectorLayer *, QgsFeatureId> firstChoice( matchLayer( m ), m.featureId() );
+         mLockedFeatureAlternatives->alternatives.append( firstChoice );
+         alternatives.remove( firstChoice );
+       }
+@@ -1261,7 +1267,7 @@ bool QgsVertexTool::isNearEndpointMarker( const QgsPointXY &mapPoint )
+ 
+ bool QgsVertexTool::isMatchAtEndpoint( const QgsPointLocator::Match &match )
+ {
+-  QgsGeometry geom = cachedGeometry( match.layer(), match.featureId() );
++  QgsGeometry geom = cachedGeometry( matchLayer( match ), match.featureId() );
+ 
+   if ( geom.type() != Qgis::GeometryType::Line )
+     return false;
+@@ -1271,13 +1277,13 @@ bool QgsVertexTool::isMatchAtEndpoint( const QgsPointLocator::Match &match )
+ 
+ QgsPointXY QgsVertexTool::positionForEndpointMarker( const QgsPointLocator::Match &match )
+ {
+-  QgsGeometry geom = cachedGeometry( match.layer(), match.featureId() );
++  QgsGeometry geom = cachedGeometry( matchLayer( match ), match.featureId() );
+ 
+   QgsPointXY pt0 = geom.vertexAt( adjacentVertexIndexToEndpoint( geom, match.vertexIndex() ) );
+   QgsPointXY pt1 = geom.vertexAt( match.vertexIndex() );
+ 
+-  pt0 = toMapCoordinates( match.layer(), pt0 );
+-  pt1 = toMapCoordinates( match.layer(), pt1 );
++  pt0 = toMapCoordinates( matchLayer( match ), pt0 );
++  pt1 = toMapCoordinates( matchLayer( match ), pt1 );
+ 
+   double dx = pt1.x() - pt0.x();
+   double dy = pt1.y() - pt0.y();
+@@ -1307,7 +1313,7 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+ 
+   // do not use snap from mouse event, use our own with any editable layer
+   QgsPointLocator::Match m = snapToEditableLayer( e );
+-  bool targetIsAllowed = ( !mLockedFeature || ( mLockedFeature->featureId() == m.featureId() && mLockedFeature->layer() == m.layer() ) );
++  bool targetIsAllowed = ( !mLockedFeature || ( mLockedFeature->featureId() == m.featureId() && mLockedFeature->layer() == matchLayer( m ) ) );
+ 
+   // possibility to move a vertex
+   if ( m.type() == QgsPointLocator::Vertex && targetIsAllowed )
+@@ -1317,11 +1323,11 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+     // if we are at an endpoint, let's show also the endpoint indicator
+     // so user can possibly add a new vertex at the end
+     // but not for NURBS curves (endpoint addition not yet supported)
+-    const QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++    const QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+     const bool isNurbs = QgsNurbsUtils::containsNurbsCurve( geom.constGet() );
+     if ( isMatchAtEndpoint( m ) && !isNurbs )
+     {
+-      mMouseAtEndpoint = std::make_unique< Vertex >( m.layer(), m.featureId(), m.vertexIndex() );
++      mMouseAtEndpoint = std::make_unique< Vertex >( matchLayer( m ), m.featureId(), m.vertexIndex() );
+       mEndpointMarkerCenter = std::make_unique< QgsPointXY >( positionForEndpointMarker( m ) );
+       mEndpointMarker->setCenter( *mEndpointMarkerCenter );
+       mEndpointMarker->setColor( Qt::gray );
+@@ -1352,12 +1358,12 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+     QgsPointXY p0, p1;
+     m.edgePoints( p0, p1 );
+ 
+-    QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++    QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+     if ( isCircularVertex( geom, m.vertexIndex() ) )
+     {
+       // circular edge at the first vertex
+       isCircularEdge = true;
+-      QgsPointXY pX = toMapCoordinates( m.layer(), geom.vertexAt( m.vertexIndex() - 1 ) );
++      QgsPointXY pX = toMapCoordinates( matchLayer( m ), geom.vertexAt( m.vertexIndex() - 1 ) );
+       QgsPointSequence points;
+       QgsGeometryUtils::segmentizeArc( QgsPoint( pX ), QgsPoint( p0 ), QgsPoint( p1 ), points );
+       mEdgeBand->reset();
+@@ -1368,7 +1374,7 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+     {
+       // circular edge at the second vertex
+       isCircularEdge = true;
+-      QgsPointXY pX = toMapCoordinates( m.layer(), geom.vertexAt( m.vertexIndex() + 2 ) );
++      QgsPointXY pX = toMapCoordinates( matchLayer( m ), geom.vertexAt( m.vertexIndex() + 2 ) );
+       QgsPointSequence points;
+       QgsGeometryUtils::segmentizeArc( QgsPoint( p0 ), QgsPoint( p1 ), QgsPoint( pX ), points );
+       mEdgeBand->reset();
+@@ -1411,14 +1417,14 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+ 
+ void QgsVertexTool::updateVertexBand( const QgsPointLocator::Match &m )
+ {
+-  if ( m.hasVertex() && m.layer() )
++  if ( m.hasVertex() && matchLayer( m ) )
+   {
+     mVertexBand->setToGeometry( QgsGeometry::fromPointXY( m.point() ), nullptr );
+     mVertexBand->setVisible( true );
+     bool isCircular = false;
+-    if ( m.layer() )
++    if ( matchLayer( m ) )
+     {
+-      isCircular = isCircularVertex( cachedGeometry( m.layer(), m.featureId() ), m.vertexIndex() );
++      isCircular = isCircularVertex( cachedGeometry( matchLayer( m ), m.featureId() ), m.vertexIndex() );
+     }
+ 
+     mVertexBand->setIcon( isCircular ? Qgis::RubberBandIconType::DiamondFilled : Qgis::RubberBandIconType::Circle );
+@@ -1432,14 +1438,14 @@ void QgsVertexTool::updateVertexBand( const QgsPointLocator::Match &m )
+ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+ {
+   // highlight feature
+-  if ( m.isValid() && m.layer() )
++  if ( m.isValid() && matchLayer( m ) )
+   {
+-    if ( mFeatureBandLayer == m.layer() && mFeatureBandFid == m.featureId() )
++    if ( mFeatureBandLayer == matchLayer( m ) && mFeatureBandFid == m.featureId() )
+       return; // skip regeneration of rubber band if not needed
+ 
+     mBezierMarker->clear();
+ 
+-    QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++    QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+ 
+     if ( QgsNurbsUtils::containsNurbsCurve( geom.constGet() ) )
+     {
+@@ -1448,7 +1454,7 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+ 
+       if ( nurbs && !nurbs->controlPoints().isEmpty() )
+       {
+-        QVector<QgsPointXY> mapPoints = transformNurbsControlPointsToMap( m.layer(), nurbs->controlPoints() );
++        QVector<QgsPointXY> mapPoints = transformNurbsControlPointsToMap( matchLayer( m ), nurbs->controlPoints() );
+ 
+         if ( nurbs->isPolyBezier() )
+         {
+@@ -1471,7 +1477,7 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+             mNurbsControlPolygonBand->addPoint( pt );
+           mNurbsControlPolygonBand->setVisible( true );
+ 
+-          mFeatureBandMarkers->setToGeometry( geometryToMultiPoint( geom ), m.layer() );
++          mFeatureBandMarkers->setToGeometry( geometryToMultiPoint( geom ), matchLayer( m ) );
+           mFeatureBandMarkers->setVisible( true );
+         }
+       }
+@@ -1481,15 +1487,15 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+       // Not a NURBS curve
+       mBezierMarker->setVisible( false );
+       mNurbsControlPolygonBand->setVisible( false );
+-      mFeatureBandMarkers->setToGeometry( geometryToMultiPoint( geom ), m.layer() );
++      mFeatureBandMarkers->setToGeometry( geometryToMultiPoint( geom ), matchLayer( m ) );
+       mFeatureBandMarkers->setVisible( true );
+     }
+ 
+     if ( QgsWkbTypes::isCurvedType( geom.wkbType() ) )
+       geom = QgsGeometry( geom.constGet()->segmentize() );
+-    mFeatureBand->setToGeometry( geom, m.layer() );
++    mFeatureBand->setToGeometry( geom, matchLayer( m ) );
+     mFeatureBand->setVisible( true );
+-    mFeatureBandLayer = m.layer();
++    mFeatureBandLayer = matchLayer( m );
+     mFeatureBandFid = m.featureId();
+   }
+   else
+@@ -1859,7 +1865,7 @@ void QgsVertexTool::startDragging( QgsMapMouseEvent *e )
+   QgsPointLocator::Match m = snapToEditableLayer( e );
+   if ( !m.isValid() )
+     return;
+-  if ( mLockedFeature && ( mLockedFeature->featureId() != m.featureId() || mLockedFeature->layer() != m.layer() ) )
++  if ( mLockedFeature && ( mLockedFeature->featureId() != m.featureId() || mLockedFeature->layer() != matchLayer( m ) ) )
+     return; // when a feature is bound to the vertex editor, only process actions for that feature
+ 
+   // activate advanced digitizing dock
+@@ -1909,7 +1915,7 @@ QSet<Vertex> QgsVertexTool::findCoincidentVertices( const QSet<Vertex> &vertices
+       const auto snappedVertices = layerVerticesSnappedToPoint( vlayer, mapPointV );
+       for ( const QgsPointLocator::Match &otherMatch : snappedVertices )
+       {
+-        Vertex otherVertex( otherMatch.layer(), otherMatch.featureId(), otherMatch.vertexIndex() );
++        Vertex otherVertex( matchLayer( otherMatch ), otherMatch.featureId(), otherMatch.vertexIndex() );
+         if ( !vertices.contains( otherVertex ) )
+           topoVertices << otherVertex;
+       }
+@@ -1945,10 +1951,10 @@ void QgsVertexTool::startDraggingMoveVertex( const QgsPointLocator::Match &m )
+ {
+   Q_ASSERT( m.hasVertex() );
+ 
+-  QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++  QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+ 
+   // start dragging of snapped point of current layer
+-  mDraggingVertex = std::make_unique< Vertex >( m.layer(), m.featureId(), m.vertexIndex() );
++  mDraggingVertex = std::make_unique< Vertex >( matchLayer( m ), m.featureId(), m.vertexIndex() );
+   mDraggingVertexType = MovingVertex;
+   mDraggingExtraVertices.clear();
+   mDraggingExtraVerticesOffset.clear();
+@@ -1965,7 +1971,7 @@ void QgsVertexTool::startDraggingMoveVertex( const QgsPointLocator::Match &m )
+     movingVertices.unite( findCoincidentVertices( movingVertices ) );
+   }
+ 
+-  buildExtraVertices( movingVertices, geom.vertexAt( m.vertexIndex() ), m.layer() );
++  buildExtraVertices( movingVertices, geom.vertexAt( m.vertexIndex() ), matchLayer( m ) );
+ 
+   cadDockWidget()->setPoints( QList<QgsPointXY>() << m.point() << m.point() );
+ 
+@@ -2122,20 +2128,20 @@ void QgsVertexTool::startDraggingAddVertex( const QgsPointLocator::Match &m )
+   // activate advanced digitizing dock
+   setAdvancedDigitizingAllowed( true );
+ 
+-  mDraggingVertex = std::make_unique< Vertex >( m.layer(), m.featureId(), m.vertexIndex() + 1 );
++  mDraggingVertex = std::make_unique< Vertex >( matchLayer( m ), m.featureId(), m.vertexIndex() + 1 );
+   mDraggingVertexType = AddingVertex;
+   mDraggingExtraVertices.clear();
+   mDraggingExtraVerticesOffset.clear();
+   mDraggingExtraSegments.clear();
+ 
+-  QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++  QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+ 
+   // TODO: handles rings correctly?
+   QgsPointXY v0 = geom.vertexAt( m.vertexIndex() );
+   QgsPointXY v1 = geom.vertexAt( m.vertexIndex() + 1 );
+ 
+-  QgsPointXY map_v0 = toMapCoordinates( m.layer(), v0 );
+-  QgsPointXY map_v1 = toMapCoordinates( m.layer(), v1 );
++  QgsPointXY map_v0 = toMapCoordinates( matchLayer( m ), v0 );
++  QgsPointXY map_v1 = toMapCoordinates( matchLayer( m ), v1 );
+ 
+   if ( v0.x() != 0 || v0.y() != 0 )
+     addDragBand( map_v0, m.point() );
+@@ -2157,11 +2163,11 @@ void QgsVertexTool::startDraggingAddVertex( const QgsPointLocator::Match &m )
+       const auto snappedSegments = layerSegmentsSnappedToSegment( vlayer, pt1, pt2 );
+       for ( const QgsPointLocator::Match &otherMatch : snappedSegments )
+       {
+-        if ( otherMatch.layer() == m.layer() && otherMatch.featureId() == m.featureId() && otherMatch.vertexIndex() == m.vertexIndex() )
++        if ( matchLayer( otherMatch ) == matchLayer( m ) && otherMatch.featureId() == m.featureId() && otherMatch.vertexIndex() == m.vertexIndex() )
+           continue;
+ 
+         // start dragging of snapped point of current layer
+-        mDraggingExtraSegments << Vertex( otherMatch.layer(), otherMatch.featureId(), otherMatch.vertexIndex() );
++        mDraggingExtraSegments << Vertex( matchLayer( otherMatch ), otherMatch.featureId(), otherMatch.vertexIndex() );
+       }
+     }
+   }
+@@ -2205,20 +2211,20 @@ void QgsVertexTool::startDraggingEdge( const QgsPointLocator::Match &m, const Qg
+   mDraggingExtraVertices.clear();
+   mDraggingExtraVerticesOffset.clear();
+ 
+-  QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++  QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+ 
+   QSet<Vertex> movingVertices;
+-  movingVertices << Vertex( m.layer(), m.featureId(), m.vertexIndex() );
+-  movingVertices << Vertex( m.layer(), m.featureId(), m.vertexIndex() + 1 );
++  movingVertices << Vertex( matchLayer( m ), m.featureId(), m.vertexIndex() );
++  movingVertices << Vertex( matchLayer( m ), m.featureId(), m.vertexIndex() + 1 );
+ 
+   // add an extra vertex if it is circular edge - so that we move the whole edge and not just one part of it
+   if ( isCircularVertex( geom, m.vertexIndex() ) )
+   {
+-    movingVertices << Vertex( m.layer(), m.featureId(), m.vertexIndex() - 1 );
++    movingVertices << Vertex( matchLayer( m ), m.featureId(), m.vertexIndex() - 1 );
+   }
+   else if ( isCircularVertex( geom, m.vertexIndex() + 1 ) )
+   {
+-    movingVertices << Vertex( m.layer(), m.featureId(), m.vertexIndex() + 2 );
++    movingVertices << Vertex( matchLayer( m ), m.featureId(), m.vertexIndex() + 2 );
+   }
+ 
+   buildDragBandsForVertices( movingVertices, mapPoint );
+@@ -2228,8 +2234,8 @@ void QgsVertexTool::startDraggingEdge( const QgsPointLocator::Match &m, const Qg
+     movingVertices.unite( findCoincidentVertices( movingVertices ) );
+   }
+ 
+-  QgsPointXY layerPoint = toLayerCoordinates( m.layer(), mapPoint );
+-  buildExtraVertices( movingVertices, layerPoint, m.layer() );
++  QgsPointXY layerPoint = toLayerCoordinates( matchLayer( m ), mapPoint );
++  buildExtraVertices( movingVertices, layerPoint, matchLayer( m ) );
+ 
+   cadDockWidget()->setPoints( QList<QgsPointXY>() << m.point() << m.point() );
+ }
+@@ -2254,7 +2260,7 @@ void QgsVertexTool::stopDragging()
+ 
+ QgsPoint QgsVertexTool::matchToLayerPoint( const QgsVectorLayer *destLayer, const QgsPointXY &mapPoint, const QgsPointLocator::Match *match )
+ {
+-  if ( match && match->layer() )
++  if ( match && matchLayer( *match ) )
+   {
+     switch ( match->type() )
+     {
+@@ -2264,17 +2270,17 @@ QgsPoint QgsVertexTool::matchToLayerPoint( const QgsVectorLayer *destLayer, cons
+       {
+         //  use point coordinates of the layer
+         QgsFeature f;
+-        QgsFeatureIterator fi = match->layer()->getFeatures( QgsFeatureRequest( match->featureId() ).setNoAttributes() );
++        QgsFeatureIterator fi = matchLayer( *match )->getFeatures( QgsFeatureRequest( match->featureId() ).setNoAttributes() );
+         if ( fi.nextFeature( f ) )
+         {
+           QgsPoint layerPoint = f.geometry().vertexAt( match->vertexIndex() );
+-          if ( match->layer()->crs() == destLayer->crs() )
++          if ( matchLayer( *match )->crs() == destLayer->crs() )
+           {
+             return layerPoint;
+           }
+           else
+           {
+-            QgsCoordinateTransform transform( match->layer()->crs(), destLayer->crs(), mCanvas->mapSettings().transformContext() );
++            QgsCoordinateTransform transform( matchLayer( *match )->crs(), destLayer->crs(), mCanvas->mapSettings().transformContext() );
+             if ( transform.isValid() )
+             {
+               try
+@@ -2758,7 +2764,7 @@ void QgsVertexTool::deleteVertex()
+       const auto snappedVertices = layerVerticesSnappedToPoint( vertexToDelete.layer, mapPt );
+       for ( const QgsPointLocator::Match &otherMatch : snappedVertices )
+       {
+-        Vertex otherVertex( otherMatch.layer(), otherMatch.featureId(), otherMatch.vertexIndex() );
++        Vertex otherVertex( matchLayer( otherMatch ), otherMatch.featureId(), otherMatch.vertexIndex() );
+         if ( toDelete.contains( otherVertex ) || topoVerticesToDelete.contains( otherVertex ) )
+           continue;
+ 
+@@ -3062,7 +3068,7 @@ bool QgsVertexTool::matchEdgeCenterTest( const QgsPointLocator::Match &m, const
+   QgsPointXY p0, p1;
+   m.edgePoints( p0, p1 );
+ 
+-  QgsGeometry geom = cachedGeometry( m.layer(), m.featureId() );
++  QgsGeometry geom = cachedGeometry( matchLayer( m ), m.featureId() );
+   if ( isCircularVertex( geom, m.vertexIndex() ) || isCircularVertex( geom, m.vertexIndex() + 1 ) )
+     return false; // currently not supported for circular edges
+ 
+@@ -3357,9 +3363,9 @@ void QgsVertexTool::rangeMethodReleaseEvent( QgsMapMouseEvent *e )
+       QgsPointLocator::Match m = snapToEditableLayer( e );
+       if ( m.hasVertex() )
+       {
+-        if ( m.layer() == mRangeSelectionFirstVertex->layer && m.featureId() == mRangeSelectionFirstVertex->fid )
++        if ( matchLayer( m ) == mRangeSelectionFirstVertex->layer && m.featureId() == mRangeSelectionFirstVertex->fid )
+         {
+-          QList<Vertex> lst = verticesInRange( m.layer(), m.featureId(), mRangeSelectionFirstVertex->vertexId, m.vertexIndex(), e->modifiers() & Qt::ControlModifier );
++          QList<Vertex> lst = verticesInRange( matchLayer( m ), m.featureId(), mRangeSelectionFirstVertex->vertexId, m.vertexIndex(), e->modifiers() & Qt::ControlModifier );
+           setHighlightedVertices( lst );
+ 
+           mSelectionMethod = SelectionNormal;
+@@ -3372,7 +3378,7 @@ void QgsVertexTool::rangeMethodReleaseEvent( QgsMapMouseEvent *e )
+       QgsPointLocator::Match m = snapToEditableLayer( e );
+       if ( m.hasVertex() )
+       {
+-        mRangeSelectionFirstVertex = std::make_unique< Vertex >( m.layer(), m.featureId(), m.vertexIndex() );
++        mRangeSelectionFirstVertex = std::make_unique< Vertex >( matchLayer( m ), m.featureId(), m.vertexIndex() );
+         setHighlightedVertices( QList<Vertex>() << *mRangeSelectionFirstVertex );
+       }
+     }
+@@ -3401,9 +3407,9 @@ void QgsVertexTool::rangeMethodMoveEvent( QgsMapMouseEvent *e )
+   if ( mRangeSelectionFirstVertex )
+   {
+     // pick temporary final vertex and highlight vertices
+-    if ( m.layer() == mRangeSelectionFirstVertex->layer && m.featureId() == mRangeSelectionFirstVertex->fid )
++    if ( matchLayer( m ) == mRangeSelectionFirstVertex->layer && m.featureId() == mRangeSelectionFirstVertex->fid )
+     {
+-      QList<Vertex> lst = verticesInRange( m.layer(), m.featureId(), mRangeSelectionFirstVertex->vertexId, m.vertexIndex(), e->modifiers() & Qt::ControlModifier );
++      QList<Vertex> lst = verticesInRange( matchLayer( m ), m.featureId(), mRangeSelectionFirstVertex->vertexId, m.vertexIndex(), e->modifiers() & Qt::ControlModifier );
+       setHighlightedVertices( lst );
+     }
+   }
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 7367571d4ef..6d9c44a4e16 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -612,6 +612,7 @@ set(QGIS_CORE_SRCS
+   qgspointxy.cpp
+   qgspointlocator.cpp
+   qgspointlocatorinittask.cpp
++  qgspointlocatorsource.cpp
+   qgsqueryresultmodel.cpp
+   qgssnappingconfig.cpp
+   qgsproperty.cpp
+@@ -1381,6 +1382,7 @@ set(QGIS_CORE_HDRS
+   qgspluginlayerregistry.h
+   qgspointlocator.h
+   qgspointlocatorinittask.h
++  qgspointlocatorsource.h
+   qgspointxy.h
+   qgspostgresstringutils.h
+   qgsproperty.h
+diff --git a/src/core/annotations/qgsannotationitem.h b/src/core/annotations/qgsannotationitem.h
+index 87d78af233c..0e8c2137a56 100644
+--- a/src/core/annotations/qgsannotationitem.h
++++ b/src/core/annotations/qgsannotationitem.h
+@@ -129,6 +129,16 @@ class CORE_EXPORT QgsAnnotationItem
+       return boundingBox();
+     }
+ 
++    /**
++     * Returns the item geometry used for snapping, in the layer's CRS, or NULLPTR if the item is
++     * not snappable (the default). Marker, line and polygon items override it.
++     *
++     * The returned geometry is owned by the item and is only valid until the item is modified.
++     *
++     * \since QGIS 4.4
++     */
++    virtual const QgsAbstractGeometry *snapGeometry() const { return nullptr; }
++
+     /**
+      * Renders the item to the specified render \a context.
+      *
+diff --git a/src/core/annotations/qgsannotationlayer.cpp b/src/core/annotations/qgsannotationlayer.cpp
+index f5ff9a7c60e..eb5bac0f3aa 100644
+--- a/src/core/annotations/qgsannotationlayer.cpp
++++ b/src/core/annotations/qgsannotationlayer.cpp
+@@ -305,6 +305,13 @@ Qgis::MapLayerProperties QgsAnnotationLayer::properties() const
+   return Qgis::MapLayerProperty::UsersCannotToggleEditing;
+ }
+ 
++bool QgsAnnotationLayer::supportsSnapping() const
++{
++  QGIS_PROTECT_QOBJECT_THREAD_ACCESS
++
++  return true;
++}
++
+ QgsAnnotationLayer *QgsAnnotationLayer::clone() const
+ {
+   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
+diff --git a/src/core/annotations/qgsannotationlayer.h b/src/core/annotations/qgsannotationlayer.h
+index df7ea9f91ef..7b1503ab251 100644
+--- a/src/core/annotations/qgsannotationlayer.h
++++ b/src/core/annotations/qgsannotationlayer.h
+@@ -173,6 +173,7 @@ class CORE_EXPORT QgsAnnotationLayer : public QgsMapLayer
+     Qgis::AnnotationItemEditOperationResult applyEditV2( QgsAbstractAnnotationItemEditOperation *operation, const QgsAnnotationItemEditContext &context );
+ 
+     Qgis::MapLayerProperties properties() const override;
++    bool supportsSnapping() const override;
+     QgsAnnotationLayer *clone() const override SIP_FACTORY;
+     QgsMapLayerRenderer *createMapRenderer( QgsRenderContext &rendererContext ) override SIP_FACTORY;
+     QgsRectangle extent() const override;
+diff --git a/src/core/annotations/qgsannotationlineitem.cpp b/src/core/annotations/qgsannotationlineitem.cpp
+index 613908b2cef..289b987bedf 100644
+--- a/src/core/annotations/qgsannotationlineitem.cpp
++++ b/src/core/annotations/qgsannotationlineitem.cpp
+@@ -225,6 +225,11 @@ QgsRectangle QgsAnnotationLineItem::boundingBox() const
+   return mCurve->boundingBox();
+ }
+ 
++const QgsAbstractGeometry *QgsAnnotationLineItem::snapGeometry() const
++{
++  return mCurve.get();
++}
++
+ QgsAnnotationLineItem *QgsAnnotationLineItem::clone() const
+ {
+   auto item = std::make_unique< QgsAnnotationLineItem >( mCurve->clone() );
+diff --git a/src/core/annotations/qgsannotationlineitem.h b/src/core/annotations/qgsannotationlineitem.h
+index ec0d2882356..d4fa0ee582b 100644
+--- a/src/core/annotations/qgsannotationlineitem.h
++++ b/src/core/annotations/qgsannotationlineitem.h
+@@ -56,6 +56,7 @@ class CORE_EXPORT QgsAnnotationLineItem : public QgsAnnotationItem
+ 
+     using QgsAnnotationItem::boundingBox;
+     QgsRectangle boundingBox() const override;
++    const QgsAbstractGeometry *snapGeometry() const override;
+ 
+     QgsAnnotationLineItem *clone() const override SIP_FACTORY;
+ 
+diff --git a/src/core/annotations/qgsannotationmarkeritem.cpp b/src/core/annotations/qgsannotationmarkeritem.cpp
+index 8c9acff67d7..64af2abbbc6 100644
+--- a/src/core/annotations/qgsannotationmarkeritem.cpp
++++ b/src/core/annotations/qgsannotationmarkeritem.cpp
+@@ -183,6 +183,11 @@ QgsRectangle QgsAnnotationMarkerItem::boundingBox() const
+   return QgsRectangle( mPoint.x(), mPoint.y(), mPoint.x(), mPoint.y() );
+ }
+ 
++const QgsAbstractGeometry *QgsAnnotationMarkerItem::snapGeometry() const
++{
++  return &mPoint;
++}
++
+ QgsRectangle QgsAnnotationMarkerItem::boundingBox( QgsRenderContext &context ) const
+ {
+   QPointF pt;
+diff --git a/src/core/annotations/qgsannotationmarkeritem.h b/src/core/annotations/qgsannotationmarkeritem.h
+index 1d804136c5c..df90890bcff 100644
+--- a/src/core/annotations/qgsannotationmarkeritem.h
++++ b/src/core/annotations/qgsannotationmarkeritem.h
+@@ -55,6 +55,7 @@ class CORE_EXPORT QgsAnnotationMarkerItem : public QgsAnnotationItem
+     QgsAnnotationMarkerItem *clone() const override SIP_FACTORY;
+     QgsRectangle boundingBox() const override;
+     QgsRectangle boundingBox( QgsRenderContext &context ) const override;
++    const QgsAbstractGeometry *snapGeometry() const override;
+ 
+     /**
+      * Returns the point geometry of the marker.
+diff --git a/src/core/annotations/qgsannotationpolygonitem.cpp b/src/core/annotations/qgsannotationpolygonitem.cpp
+index e10f6f88adb..8e251880610 100644
+--- a/src/core/annotations/qgsannotationpolygonitem.cpp
++++ b/src/core/annotations/qgsannotationpolygonitem.cpp
+@@ -261,6 +261,11 @@ QgsRectangle QgsAnnotationPolygonItem::boundingBox() const
+   return mPolygon->boundingBox();
+ }
+ 
++const QgsAbstractGeometry *QgsAnnotationPolygonItem::snapGeometry() const
++{
++  return mPolygon.get();
++}
++
+ void QgsAnnotationPolygonItem::setGeometry( QgsCurvePolygon *geometry )
+ {
+   mPolygon.reset( geometry );
+diff --git a/src/core/annotations/qgsannotationpolygonitem.h b/src/core/annotations/qgsannotationpolygonitem.h
+index 2c8ff2a59ac..67efb6fe4be 100644
+--- a/src/core/annotations/qgsannotationpolygonitem.h
++++ b/src/core/annotations/qgsannotationpolygonitem.h
+@@ -57,6 +57,7 @@ class CORE_EXPORT QgsAnnotationPolygonItem : public QgsAnnotationItem
+ 
+     using QgsAnnotationItem::boundingBox;
+     QgsRectangle boundingBox() const override;
++    const QgsAbstractGeometry *snapGeometry() const override;
+ 
+     /**
+      * Returns the geometry of the item.
+diff --git a/src/core/qgscadutils.cpp b/src/core/qgscadutils.cpp
+index d439ded43fd..df470a60237 100644
+--- a/src/core/qgscadutils.cpp
++++ b/src/core/qgscadutils.cpp
+@@ -317,7 +317,8 @@ QgsCadUtils::AlignMapPointOutput QgsCadUtils::alignMapPoint( const QgsPointXY &o
+     const QgsPointLocator::Match snap = ctx.lockedSnapVertices().last();
+     const QgsPointXY extensionPoint = snap.point();
+ 
+-    if ( snap.layer() && !extensionPoint.isEmpty() )
++    QgsVectorLayer *snapLayer = qobject_cast<QgsVectorLayer *>( snap.layer() );
++    if ( snapLayer && !extensionPoint.isEmpty() )
+     {
+       auto checkLineExtension = [&]( QgsPoint vertex ) {
+         if ( vertex.isEmpty() )
+@@ -378,7 +379,7 @@ QgsCadUtils::AlignMapPointOutput QgsCadUtils::alignMapPoint( const QgsPointXY &o
+       req.setFilterFid( snap.featureId() );
+       req.setNoAttributes();
+       req.setDestinationCrs( ctx.snappingUtils->mapSettings().destinationCrs(), ctx.snappingUtils->mapSettings().transformContext() );
+-      QgsFeatureIterator featureIt = snap.layer()->getFeatures( req );
++      QgsFeatureIterator featureIt = snapLayer->getFeatures( req );
+ 
+       QgsFeature feature;
+       featureIt.nextFeature( feature );
+diff --git a/src/core/qgsmaplayer.cpp b/src/core/qgsmaplayer.cpp
+index 5201eff4e14..752e63d9439 100644
+--- a/src/core/qgsmaplayer.cpp
++++ b/src/core/qgsmaplayer.cpp
+@@ -1243,6 +1243,13 @@ bool QgsMapLayer::supportsEditing() const
+   return false;
+ }
+ 
++bool QgsMapLayer::supportsSnapping() const
++{
++  QGIS_PROTECT_QOBJECT_THREAD_ACCESS
++
++  return false;
++}
++
+ QgsCoordinateReferenceSystem QgsMapLayer::crs() const
+ {
+   // non fatal for now -- the "rasterize" processing algorithm is not thread safe and calls this
+diff --git a/src/core/qgsmaplayer.h b/src/core/qgsmaplayer.h
+index 09aeee57256..53962542ccf 100644
+--- a/src/core/qgsmaplayer.h
++++ b/src/core/qgsmaplayer.h
+@@ -633,6 +633,15 @@ class CORE_EXPORT QgsMapLayer : public QObject
+      */
+     virtual bool supportsEditing() const;
+ 
++    /**
++     * Returns TRUE if the layer can be a snap target (indexable by QgsPointLocator).
++     *
++     * The default implementation returns FALSE.
++     *
++     * \since QGIS 4.4
++     */
++    virtual bool supportsSnapping() const;
++
+     //! Returns TRUE if the layer can be edited.
+     virtual bool isEditable() const;
+ 
+diff --git a/src/core/qgspointlocator.cpp b/src/core/qgspointlocator.cpp
+index 4cced52b3c4..34c6c8af2f4 100644
+--- a/src/core/qgspointlocator.cpp
++++ b/src/core/qgspointlocator.cpp
+@@ -18,6 +18,8 @@
+ #include <spatialindex/SpatialIndex.h>
+ 
+ #include "qgis.h"
++#include "qgsannotationitem.h"
++#include "qgsannotationlayer.h"
+ #include "qgsapplication.h"
+ #include "qgscurvepolygon.h"
+ #include "qgsexpressioncontextutils.h"
+@@ -26,6 +28,7 @@
+ #include "qgslinestring.h"
+ #include "qgslogger.h"
+ #include "qgspointlocatorinittask.h"
++#include "qgspointlocatorsource.h"
+ #include "qgsrendercontext.h"
+ #include "qgsrenderer.h"
+ #include "qgsspatialindexutils.h"
+@@ -124,7 +127,7 @@ class QgsPointLocator_VisitorNearestVertex : public IVisitor
+       if ( sqrDist < 0 )
+         return; // probably empty geometry
+ 
+-      const QgsPointLocator::Match m( QgsPointLocator::Vertex, mLocator->mLayer, id, std::sqrt( sqrDist ), pt, vertexIndex );
++      const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::Vertex, id, std::sqrt( sqrDist ), pt, vertexIndex );
+       // in range queries the filter may reject some matches
+       if ( mFilter && !mFilter->acceptMatch( m ) )
+         return;
+@@ -175,7 +178,7 @@ class QgsPointLocator_VisitorNearestCentroid : public IVisitor
+ 
+       const QgsPointXY pt = geom->centroid().asPoint();
+ 
+-      const QgsPointLocator::Match m( QgsPointLocator::Centroid, mLocator->mLayer, id, std::sqrt( mSrcPoint.sqrDist( pt ) ), pt, -1 );
++      const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::Centroid, id, std::sqrt( mSrcPoint.sqrDist( pt ) ), pt, -1 );
+       // in range queries the filter may reject some matches
+       if ( mFilter && !mFilter->acceptMatch( m ) )
+         return;
+@@ -236,7 +239,7 @@ class QgsPointLocator_VisitorNearestMiddleOfSegment : public IVisitor
+       edgePoints[1] = geom->vertexAt( afterVertex );
+       pt = QgsPointXY( ( edgePoints[0].x() + edgePoints[1].x() ) / 2.0, ( edgePoints[0].y() + edgePoints[1].y() ) / 2.0 );
+ 
+-      const QgsPointLocator::Match m( QgsPointLocator::MiddleOfSegment, mLocator->mLayer, id, std::sqrt( mSrcPoint.sqrDist( pt ) ), pt, afterVertex - 1 );
++      const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::MiddleOfSegment, id, std::sqrt( mSrcPoint.sqrDist( pt ) ), pt, afterVertex - 1 );
+       // in range queries the filter may reject some matches
+       if ( mFilter && !mFilter->acceptMatch( m ) )
+         return;
+@@ -340,7 +343,7 @@ class QgsPointLocator_VisitorNearestLineEndpoint : public IVisitor
+         }
+       }
+ 
+-      const QgsPointLocator::Match m( QgsPointLocator::LineEndpoint, mLocator->mLayer, id, std::sqrt( mSrcPoint.sqrDist( bestPoint ) ), bestPoint, bestVertexNumber );
++      const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::LineEndpoint, id, std::sqrt( mSrcPoint.sqrDist( bestPoint ) ), bestPoint, bestVertexNumber );
+       // in range queries the filter may reject some matches
+       if ( mFilter && !mFilter->acceptMatch( m ) )
+         return;
+@@ -392,7 +395,7 @@ class QgsPointLocator_VisitorNearestEdge : public IVisitor
+       QgsPointXY edgePoints[2];
+       edgePoints[0] = geom->vertexAt( afterVertex - 1 );
+       edgePoints[1] = geom->vertexAt( afterVertex );
+-      const QgsPointLocator::Match m( QgsPointLocator::Edge, mLocator->mLayer, id, std::sqrt( sqrDist ), pt, afterVertex - 1, edgePoints );
++      const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::Edge, id, std::sqrt( sqrDist ), pt, afterVertex - 1, edgePoints );
+       // in range queries the filter may reject some matches
+       if ( mFilter && !mFilter->acceptMatch( m ) )
+         return;
+@@ -439,7 +442,7 @@ class QgsPointLocator_VisitorArea : public IVisitor
+ 
+       if ( g->intersects( mGeomPt ) )
+       {
+-        const QgsPointLocator::Match m( QgsPointLocator::Area, mLocator->mLayer, id, 0, mGeomPt.asPoint() );
++        const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::Area, id, 0, mGeomPt.asPoint() );
+         if ( mFilter && !mFilter->acceptMatch( m ) )
+           return;
+         mList << m;
+@@ -567,7 +570,7 @@ struct _CohenSutherland
+ };
+ 
+ 
+-static QgsPointLocator::MatchList _geometrySegmentsInRect( QgsGeometry *geom, const QgsRectangle &rect, QgsVectorLayer *vl, QgsFeatureId fid )
++QgsPointLocator::MatchList _geometrySegmentsInRect( QgsGeometry *geom, const QgsRectangle &rect, QgsPointLocator *locator, QgsFeatureId fid )
+ {
+   // this code is stupidly based on QgsGeometry::closestSegmentWithContext
+   // we need iterator for segments...
+@@ -609,7 +612,7 @@ static QgsPointLocator::MatchList _geometrySegmentsInRect( QgsGeometry *geom, co
+         QgsPointXY edgePoints[2];
+         edgePoints[0] = prevPoint;
+         edgePoints[1] = thisPoint;
+-        lst << QgsPointLocator::Match( QgsPointLocator::Edge, vl, fid, 0, QgsPointXY(), pointIndex - 1, edgePoints );
++        lst << locator->makeMatch( QgsPointLocator::Edge, fid, 0, QgsPointXY(), pointIndex - 1, edgePoints );
+       }
+       prevPoint = QgsPointXY( *it );
+       it++;
+@@ -644,7 +647,7 @@ class QgsPointLocator_VisitorEdgesInRect : public IVisitor
+       if ( !geom )
+         return; // should not happen, but be safe
+ 
+-      const auto segmentsInRect { _geometrySegmentsInRect( geom, mSrcRect, mLocator->mLayer, id ) };
++      const auto segmentsInRect { _geometrySegmentsInRect( geom, mSrcRect, mLocator, id ) };
+       for ( const QgsPointLocator::Match &m : segmentsInRect )
+       {
+         // in range queries the filter may reject some matches
+@@ -695,7 +698,7 @@ class QgsPointLocator_VisitorVerticesInRect : public IVisitor
+       {
+         if ( mSrcRect.contains( *it ) )
+         {
+-          const QgsPointLocator::Match m( QgsPointLocator::Vertex, mLocator->mLayer, id, 0, *it, geom->vertexNrFromVertexId( it.vertexId() ) );
++          const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::Vertex, id, 0, *it, geom->vertexNrFromVertexId( it.vertexId() ) );
+ 
+           // in range queries the filter may reject some matches
+           if ( mFilter && !mFilter->acceptMatch( m ) )
+@@ -743,7 +746,7 @@ class QgsPointLocator_VisitorCentroidsInRect : public IVisitor
+       const QgsPointXY centroid = geom->centroid().asPoint();
+       if ( mSrcRect.contains( centroid ) )
+       {
+-        const QgsPointLocator::Match m( QgsPointLocator::Centroid, mLocator->mLayer, id, 0, centroid, -1 );
++        const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::Centroid, id, 0, centroid, -1 );
+ 
+         // in range queries the filter may reject some matches
+         if ( !( mFilter && !mFilter->acceptMatch( m ) ) )
+@@ -795,7 +798,7 @@ class QgsPointLocator_VisitorMiddlesInRect : public IVisitor
+           const QgsPointXY pt( ( ( *itPrevious ).x() + ( *it ).x() ) / 2.0, ( ( *itPrevious ).y() + ( *it ).y() ) / 2.0 );
+           if ( mSrcRect.contains( pt ) )
+           {
+-            const QgsPointLocator::Match m( QgsPointLocator::MiddleOfSegment, mLocator->mLayer, id, 0, pt, geom->vertexNrFromVertexId( it.vertexId() ) );
++            const QgsPointLocator::Match m = mLocator->makeMatch( QgsPointLocator::MiddleOfSegment, id, 0, pt, geom->vertexNrFromVertexId( it.vertexId() ) );
+ 
+             // in range queries the filter may reject some matches
+             if ( mFilter && !mFilter->acceptMatch( m ) )
+@@ -880,11 +883,27 @@ QgsPointLocator::QgsPointLocator( QgsVectorLayer *layer, const QgsCoordinateRefe
+ 
+   mStorage.reset( StorageManager::createNewMemoryStorageManager() );
+ 
+-  connect( mLayer, &QgsVectorLayer::featureAdded, this, &QgsPointLocator::onFeatureAdded );
+-  connect( mLayer, &QgsVectorLayer::featureDeleted, this, &QgsPointLocator::onFeatureDeleted );
+-  connect( mLayer, &QgsVectorLayer::geometryChanged, this, &QgsPointLocator::onGeometryChanged );
+-  connect( mLayer, &QgsVectorLayer::attributeValueChanged, this, &QgsPointLocator::onAttributeValueChanged );
+-  connect( mLayer, &QgsVectorLayer::dataChanged, this, &QgsPointLocator::destroyIndex );
++  connect( layer, &QgsVectorLayer::featureAdded, this, &QgsPointLocator::onFeatureAdded );
++  connect( layer, &QgsVectorLayer::featureDeleted, this, &QgsPointLocator::onFeatureDeleted );
++  connect( layer, &QgsVectorLayer::geometryChanged, this, &QgsPointLocator::onGeometryChanged );
++  connect( layer, &QgsVectorLayer::attributeValueChanged, this, &QgsPointLocator::onAttributeValueChanged );
++  connect( layer, &QgsVectorLayer::dataChanged, this, &QgsPointLocator::destroyIndex );
++}
++
++
++QgsPointLocator::QgsPointLocator( QgsAnnotationLayer *layer, const QgsCoordinateReferenceSystem &destCRS, const QgsCoordinateTransformContext &transformContext, const QgsRectangle *extent )
++  : mLayer( layer )
++{
++  if ( destCRS.isValid() )
++  {
++    mTransform = QgsCoordinateTransform( layer->crs(), destCRS, transformContext );
++  }
++
++  setExtent( extent );
++
++  mStorage.reset( StorageManager::createNewMemoryStorageManager() );
++  // TODO: update the index per item instead of rebuilding it on every itemsChanged()
++  connect( layer, &QgsAnnotationLayer::itemsChanged, this, &QgsPointLocator::destroyIndex );
+ }
+ 
+ 
+@@ -903,6 +922,26 @@ QgsCoordinateReferenceSystem QgsPointLocator::destinationCrs() const
+   return mTransform.isValid() ? mTransform.destinationCrs() : QgsCoordinateReferenceSystem();
+ }
+ 
++Qgis::GeometryType QgsPointLocator::geometryType() const
++{
++  if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() ) )
++  {
++    return vl->geometryType();
++  }
++
++  // annotation layers do not have a fixed geometry type, so return Unknown
++  return Qgis::GeometryType::Unknown;
++}
++
++QgsPointLocator::Match QgsPointLocator::makeMatch( Type type, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex, QgsPointXY *edgePoints ) const
++{
++  // resolve the item id for annotation sources here so the identity is populated before any MatchFilter runs
++  Match m( type, mLayer, fid, dist, pt, vertexIndex, edgePoints );
++  if ( mSource )
++    m.mItemId = mSource->itemId( fid );
++  return m;
++}
++
+ void QgsPointLocator::setExtent( const QgsRectangle *extent )
+ {
+   if ( mIsIndexing )
+@@ -920,7 +959,12 @@ void QgsPointLocator::setRenderContext( const QgsRenderContext *context )
+     // already indexing, return!
+     return;
+ 
+-  disconnect( mLayer, &QgsVectorLayer::styleChanged, this, &QgsPointLocator::destroyIndex );
++  QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() );
++  if ( !vl )
++    // render-context based filtering is only supported for vector layers
++    return;
++
++  disconnect( vl, &QgsVectorLayer::styleChanged, this, &QgsPointLocator::destroyIndex );
+ 
+   destroyIndex();
+   mContext.reset( nullptr );
+@@ -928,7 +972,7 @@ void QgsPointLocator::setRenderContext( const QgsRenderContext *context )
+   if ( context )
+   {
+     mContext = std::make_unique<QgsRenderContext>( *context );
+-    connect( mLayer, &QgsVectorLayer::styleChanged, this, &QgsPointLocator::destroyIndex );
++    connect( vl, &QgsVectorLayer::styleChanged, this, &QgsPointLocator::destroyIndex );
+   }
+ }
+ 
+@@ -945,8 +989,9 @@ void QgsPointLocator::onInitTaskFinished()
+     return;
+ 
+   mIsIndexing = false;
+-  mRenderer.reset();
+-  mSource.reset();
++  // free the indexing resources, but keep the item id map so matches can still be stamped
++  if ( mSource )
++    mSource->releaseIndexingResources();
+ 
+   // treat added and deleted feature while indexing
+   for ( const QgsFeatureId fid : std::as_const( mAddedFeatures ) )
+@@ -962,21 +1007,28 @@ void QgsPointLocator::onInitTaskFinished()
+ 
+ bool QgsPointLocator::init( int maxFeaturesToIndex, bool relaxed )
+ {
+-  const Qgis::GeometryType geomType = mLayer->geometryType();
+-  if ( geomType == Qgis::GeometryType::Null // nothing to index
++  const Qgis::GeometryType geomType = geometryType();
++  if ( geomType == Qgis::GeometryType::Null // vector layer with no geometry: nothing to index
+        || hasIndex()
+        || mIsIndexing ) // already indexing, return!
+     return true;
+ 
+-  if ( !mLayer->dataProvider() || !mLayer->dataProvider()->isValid() )
+-    return false;
+-
+-  mSource = std::make_unique<QgsVectorLayerFeatureSource>( mLayer );
++  // build the geometry source snapshot on the main thread, so a relaxed rebuild can run on a
++  // worker thread without touching the live layer
++  if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() ) )
++  {
++    if ( !vl->dataProvider() || !vl->dataProvider()->isValid() )
++      return false;
+ 
+-  if ( mContext )
++    mSource = std::make_unique<QgsPointLocatorVectorSource>( vl, mContext.get() );
++  }
++  else if ( QgsAnnotationLayer *al = qobject_cast<QgsAnnotationLayer *>( mLayer.data() ) )
+   {
+-    mRenderer.reset( mLayer->renderer() ? mLayer->renderer()->clone() : nullptr );
+-    mContext->expressionContext() << QgsExpressionContextUtils::layerScope( mLayer );
++    mSource = std::make_unique<QgsPointLocatorAnnotationSource>( al );
++  }
++  else
++  {
++    return false;
+   }
+ 
+   mIsIndexing = true;
+@@ -1048,113 +1100,29 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
+ 
+   destroyIndex();
+ 
+-  QVector<RTree::Data *> dataList;
+-  QgsFeature f;
+-
+-  QgsFeatureRequest request;
+-  request.setNoAttributes();
+-
+-  if ( mExtent )
++  bool ok = true;
++  const QVector<QgsPointLocatorSource::Geometry> geometries = mSource->snappableGeometries( mExtent.get(), mTransform, maxFeaturesToIndex, ok, feedback );
++  if ( !ok )
+   {
+-    QgsRectangle rect = *mExtent;
+-    if ( !mTransform.isShortCircuited() )
+-    {
+-      QgsCoordinateTransform rectTransform = mTransform;
+-      rectTransform.setBallparkTransformsAreAppropriate( true );
+-      try
+-      {
+-        rect = rectTransform.transformBoundingBox( rect, Qgis::TransformDirection::Reverse );
+-      }
+-      catch ( const QgsException &e )
+-      {
+-        Q_UNUSED( e )
+-        // See https://github.com/qgis/QGIS/issues/20749
+-        QgsDebugError( u"could not transform bounding box to map, skipping the snap filter (%1)"_s.arg( e.what() ) );
+-      }
+-    }
+-    request.setFilterRect( rect );
++    // too many features to index, or canceled
++    destroyIndex();
++    return false;
+   }
+ 
+-  bool filter = false;
+-  QgsRenderContext *ctx = nullptr;
+-  if ( mContext )
++  if ( geometries.isEmpty() )
+   {
+-    ctx = mContext.get();
+-    if ( mRenderer )
+-    {
+-      // setup scale for scale dependent visibility (rule based)
+-      mRenderer->startRender( *ctx, mSource->fields() );
+-      filter = mRenderer->capabilities() & QgsFeatureRenderer::Filter;
+-      request.setSubsetOfAttributes( mRenderer->usedAttributes( *ctx ), mSource->fields() );
+-    }
++    mIsEmptyLayer = true;
++    return true; // nothing to index
+   }
+ 
+-  QgsFeatureIterator fi = mSource->getFeatures( request );
+-  int indexedCount = 0;
+-
+-  while ( fi.nextFeature( f ) )
++  QVector<RTree::Data *> dataList;
++  dataList.reserve( geometries.size() );
++  for ( const QgsPointLocatorSource::Geometry &g : geometries )
+   {
+-    if ( feedback && feedback->isCanceled() )
+-    {
+-      qDeleteAll( dataList );
+-      destroyIndex();
+-      return false;
+-    }
+-
+-    if ( !f.hasGeometry() )
+-      continue;
+-
+-    if ( filter && ctx && mRenderer )
+-    {
+-      ctx->expressionContext().setFeature( f );
+-      if ( !mRenderer->willRenderFeature( f, *ctx ) )
+-      {
+-        continue;
+-      }
+-    }
+-
+-    if ( mTransform.isValid() )
+-    {
+-      try
+-      {
+-        QgsGeometry transformedGeometry = f.geometry();
+-        transformedGeometry.transform( mTransform );
+-        f.setGeometry( transformedGeometry );
+-      }
+-      catch ( const QgsException &e )
+-      {
+-        Q_UNUSED( e )
+-        // See https://github.com/qgis/QGIS/issues/20749
+-        QgsDebugError( u"could not transform geometry to map, skipping the snap for it (%1)"_s.arg( e.what() ) );
+-        continue;
+-      }
+-    }
+-
+-    const QgsRectangle bbox = f.geometry().boundingBox();
+-    if ( bbox.isFinite() )
+-    {
+-      SpatialIndex::Region r( QgsSpatialIndexUtils::rectangleToRegion( bbox ) );
+-      dataList << new RTree::Data( 0, nullptr, r, f.id() );
+-
+-      auto it = mGeoms.find( f.id() );
+-      if ( it != mGeoms.end() )
+-      {
+-        delete *it;
+-        *it = new QgsGeometry( f.geometry() );
+-      }
+-      else
+-      {
+-        mGeoms[f.id()] = new QgsGeometry( f.geometry() );
+-      }
+-      ++indexedCount;
+-    }
+-
+-    if ( maxFeaturesToIndex != -1 && indexedCount > maxFeaturesToIndex )
+-    {
+-      qDeleteAll( dataList );
+-      destroyIndex();
+-      return false;
+-    }
++    const QgsRectangle bbox = g.geometry.boundingBox();
++    SpatialIndex::Region r( QgsSpatialIndexUtils::rectangleToRegion( bbox ) );
++    dataList << new RTree::Data( 0, nullptr, r, g.id );
++    mGeoms[g.id] = new QgsGeometry( g.geometry );
+   }
+ 
+   // R-Tree parameters
+@@ -1165,12 +1133,6 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
+   const RTree::RTreeVariant variant = RTree::RV_RSTAR;
+   SpatialIndex::id_type indexId;
+ 
+-  if ( dataList.isEmpty() )
+-  {
+-    mIsEmptyLayer = true;
+-    return true; // no features
+-  }
+-
+   QgsPointLocator_Stream stream( dataList );
+   try
+   {
+@@ -1183,12 +1145,6 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
+     return false;
+   }
+ 
+-
+-  if ( ctx && mRenderer )
+-  {
+-    mRenderer->stopRender( *ctx );
+-  }
+-
+   QgsDebugMsgLevel( u"RebuildIndex end : %1 ms (%2)"_s.arg( t.elapsed() ).arg( mSource->id() ), 2 );
+ 
+   return true;
+@@ -1226,23 +1182,27 @@ void QgsPointLocator::onFeatureAdded( QgsFeatureId fid )
+     return; // nothing to do if we are not initialized yet
+   }
+ 
++  QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() );
++  if ( !vl )
++    return; // incremental updates are only wired for vector layers
++
+   QgsFeature f;
+-  if ( mLayer->getFeatures( mContext ? QgsFeatureRequest( fid ) : QgsFeatureRequest( fid ).setNoAttributes() ).nextFeature( f ) )
++  if ( vl->getFeatures( mContext ? QgsFeatureRequest( fid ) : QgsFeatureRequest( fid ).setNoAttributes() ).nextFeature( f ) )
+   {
+     if ( !f.hasGeometry() )
+       return;
+ 
+     if ( mContext )
+     {
+-      std::unique_ptr< QgsFeatureRenderer > renderer( mLayer->renderer() ? mLayer->renderer()->clone() : nullptr );
++      std::unique_ptr< QgsFeatureRenderer > renderer( vl->renderer() ? vl->renderer()->clone() : nullptr );
+       QgsRenderContext *ctx = nullptr;
+ 
+-      mContext->expressionContext() << QgsExpressionContextUtils::layerScope( mLayer );
++      mContext->expressionContext() << QgsExpressionContextUtils::layerScope( vl );
+       ctx = mContext.get();
+       if ( renderer && ctx )
+       {
+         bool pass = false;
+-        renderer->startRender( *ctx, mLayer->fields() );
++        renderer->startRender( *ctx, vl->fields() );
+ 
+         ctx->expressionContext().setFeature( f );
+         if ( !renderer->willRenderFeature( f, *ctx ) )
+@@ -1404,7 +1364,7 @@ QgsPointLocator::Match QgsPointLocator::nearestEdge( const QgsPointXY &point, do
+   if ( !prepare( relaxed ) )
+     return Match();
+ 
+-  const Qgis::GeometryType geomType = mLayer->geometryType();
++  const Qgis::GeometryType geomType = geometryType();
+   if ( geomType == Qgis::GeometryType::Point )
+     return Match();
+ 
+@@ -1434,14 +1394,17 @@ QgsPointLocator::Match QgsPointLocator::nearestArea( const QgsPointXY &point, do
+   }
+ 
+   // discard point and line layers to keep only polygons
+-  const Qgis::GeometryType geomType = mLayer->geometryType();
++  const Qgis::GeometryType geomType = geometryType();
+   if ( geomType == Qgis::GeometryType::Point || geomType == Qgis::GeometryType::Line )
+     return Match();
+ 
+   // use edges for adding tolerance
+   const Match m = nearestEdge( point, tolerance, filter );
+   if ( m.isValid() )
+-    return Match( Area, m.layer(), m.featureId(), m.distance(), m.point() );
++  {
++    // rebuild as an Area match, re-stamping the layer / item id identity
++    return makeMatch( Area, m.featureId(), m.distance(), m.point() );
++  }
+   else
+     return Match();
+ }
+@@ -1452,7 +1415,7 @@ QgsPointLocator::MatchList QgsPointLocator::edgesInRect( const QgsRectangle &rec
+   if ( !prepare( relaxed ) )
+     return MatchList();
+ 
+-  const Qgis::GeometryType geomType = mLayer->geometryType();
++  const Qgis::GeometryType geomType = geometryType();
+   if ( geomType == Qgis::GeometryType::Point )
+     return MatchList();
+ 
+@@ -1493,7 +1456,7 @@ QgsPointLocator::MatchList QgsPointLocator::pointInPolygon( const QgsPointXY &po
+   if ( !prepare( relaxed ) )
+     return MatchList();
+ 
+-  const Qgis::GeometryType geomType = mLayer->geometryType();
++  const Qgis::GeometryType geomType = geometryType();
+   if ( geomType == Qgis::GeometryType::Point || geomType == Qgis::GeometryType::Line )
+     return MatchList();
+ 
+diff --git a/src/core/qgspointlocator.h b/src/core/qgspointlocator.h
+index 4207cb7d100..765496a30a3 100644
+--- a/src/core/qgspointlocator.h
++++ b/src/core/qgspointlocator.h
+@@ -21,6 +21,8 @@ class QgsFeatureRenderer;
+ class QgsRenderContext;
+ class QgsRectangle;
+ class QgsVectorLayerFeatureSource;
++class QgsAnnotationLayer;
++class QgsPointLocatorSource;
+ 
+ #include <memory>
+ 
+@@ -124,12 +126,26 @@ class CORE_EXPORT QgsPointLocator : public QObject
+       const QgsRectangle *extent = nullptr
+     );
+ 
++    /**
++     * Constructs a point locator for an annotation \a layer, indexing each item's snapGeometry()
++     * \since QGIS 4.4
++     */
++    explicit QgsPointLocator(
++      QgsAnnotationLayer *layer,
++      const QgsCoordinateReferenceSystem &destinationCrs = QgsCoordinateReferenceSystem(),
++      const QgsCoordinateTransformContext &transformContext = QgsCoordinateTransformContext(),
++      const QgsRectangle *extent = nullptr
++    );
++
+     ~QgsPointLocator() override;
+ 
+     /**
+-     * Gets associated layer
++     * Returns the layer this locator was built for.
++     *
++     * Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an annotation layer),
++     * so callers which need vector layer specific API must cast the result.
+      */
+-    QgsVectorLayer *layer() const { return mLayer; }
++    QgsMapLayer *layer() const { return mLayer.data(); }
+ 
+     /**
+      * Gets destination CRS - may be an invalid QgsCoordinateReferenceSystem if not doing OTF reprojection
+@@ -192,11 +208,11 @@ class CORE_EXPORT QgsPointLocator : public QObject
+         //! construct invalid match
+         Match() = default;
+ 
+-        Match( QgsPointLocator::Type t, QgsVectorLayer *vl, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr )
++        Match( QgsPointLocator::Type t, QgsMapLayer *layer, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr )
+           : mType( t )
+           , mDist( dist )
+           , mPoint( pt )
+-          , mLayer( vl )
++          , mLayer( layer )
+           , mFid( fid )
+           , mVertexIndex( vertexIndex )
+         {
+@@ -244,16 +260,27 @@ class CORE_EXPORT QgsPointLocator : public QObject
+         int vertexIndex() const { return mVertexIndex; }
+ 
+         /**
+-         * The vector layer where the snap occurred.
++         * The layer where the snap occurred.
+          * Will be NULLPTR if the snap happened on an intersection.
++         *
++         * Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an annotation layer),
++         * so callers which need vector layer specific API must cast the result.
+          */
+-        QgsVectorLayer *layer() const { return mLayer; }
++        QgsMapLayer *layer() const { return mLayer; }
+ 
+         /**
+          * The id of the feature to which the snapped geometry belongs.
+          */
+         QgsFeatureId featureId() const { return mFid; }
+ 
++        /**
++         * The annotation item id the snapped geometry belongs to, for snaps to an annotation layer.
++         * Empty otherwise.
++         *
++         * \since QGIS 4.4
++         */
++        QString itemId() const { return mItemId; }
++
+         //! Only for a valid edge match - obtain endpoints of the edge
+         void edgePoints( QgsPointXY &pt1 SIP_OUT, QgsPointXY &pt2 SIP_OUT ) const
+         {
+@@ -271,11 +298,11 @@ class CORE_EXPORT QgsPointLocator : public QObject
+         {
+           QgsPoint point;
+ 
+-          if ( mLayer )
++          if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer ) )
+           {
+             QgsPointXY snappedPoint( mPoint );
+-            const QgsGeometry geom = mLayer->getGeometry( mFid );
+-            QgsCoordinateTransform transform( destinationCrs, mLayer->crs(), mLayer->transformContext() );
++            const QgsGeometry geom = vl->getGeometry( mFid );
++            QgsCoordinateTransform transform( destinationCrs, vl->crs(), vl->transformContext() );
+             if ( transform.isValid() )
+             {
+               try
+@@ -328,6 +355,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
+                  && mPoint == other.mPoint
+                  && mLayer == other.mLayer
+                  && mFid == other.mFid
++                 && mItemId == other.mItemId
+                  && mVertexIndex == other.mVertexIndex
+                  && mEdgePoints[0] == other.mEdgePoints[0]
+                  && mEdgePoints[1] == other.mEdgePoints[1]
+@@ -339,12 +367,15 @@ class CORE_EXPORT QgsPointLocator : public QObject
+         Type mType = Invalid;
+         double mDist = 0;
+         QgsPointXY mPoint;
+-        QgsVectorLayer *mLayer = nullptr;
++        QgsMapLayer *mLayer = nullptr;
+         QgsFeatureId mFid = 0;
++        QString mItemId;
+         int mVertexIndex = 0; // e.g. vertex index
+         QgsPointXY mEdgePoints[2];
+         QgsPointXY mCentroid;
+         QgsPointXY mMiddleOfSegment;
++
++        friend class QgsPointLocator;
+     };
+ 
+ #ifndef SIP_RUN
+@@ -506,6 +537,18 @@ class CORE_EXPORT QgsPointLocator : public QObject
+      */
+     bool prepare( bool relaxed );
+ 
++    /**
++     * Returns the geometry type used for queries
++     */
++    Qgis::GeometryType geometryType() const;
++
++    /**
++     * Builds a fully-stamped Match. It resolves the map layer and (for annotation
++     * sources) the item id from the source and the synthetic feature \a fid, so that the identity
++     * is populated before any MatchFilter runs.
++     */
++    Match makeMatch( Type type, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr ) const;
++
+     //! Storage manager
+     std::unique_ptr< SpatialIndex::IStorageManager > mStorage;
+ 
+@@ -518,12 +561,13 @@ class CORE_EXPORT QgsPointLocator : public QObject
+ 
+     //! R-tree containing spatial index
+     QgsCoordinateTransform mTransform;
+-    QgsVectorLayer *mLayer = nullptr;
++    //! Layer this locator was built for. QPointer so it survives layer deletion.
++    QPointer<QgsMapLayer> mLayer;
+     std::unique_ptr< QgsRectangle > mExtent;
+ 
+     std::unique_ptr<QgsRenderContext> mContext;
+-    std::unique_ptr<QgsFeatureRenderer> mRenderer;
+-    std::unique_ptr<QgsVectorLayerFeatureSource> mSource;
++    //! Generic geometry source (vector or annotation). Produces the geometries to index.
++    std::unique_ptr<QgsPointLocatorSource> mSource;
+     int mMaxFeaturesToIndex = -1;
+     bool mIsIndexing = false;
+     bool mIsDestroying = false;
+@@ -543,6 +587,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
+     friend class QgsPointLocator_VisitorCentroidsInRect;
+     friend class QgsPointLocator_VisitorMiddlesInRect;
+     friend class QgsPointLocator_VisitorNearestLineEndpoint;
++    friend MatchList _geometrySegmentsInRect( QgsGeometry *geom, const QgsRectangle &rect, QgsPointLocator *locator, QgsFeatureId fid );
+ };
+ 
+ 
+diff --git a/src/core/qgspointlocatorsource.cpp b/src/core/qgspointlocatorsource.cpp
+new file mode 100644
+index 00000000000..e88620e2bb4
+--- /dev/null
++++ b/src/core/qgspointlocatorsource.cpp
+@@ -0,0 +1,274 @@
++/***************************************************************************
++  qgspointlocatorsource.cpp
++  --------------------------------------
++  Date                 : September 2026
++  Copyright            : (C) 2026 by the QGIS project
++  Email                : info at qgis dot org
++ ***************************************************************************
++ *                                                                         *
++ *   This program is free software; you can redistribute it and/or modify  *
++ *   it under the terms of the GNU General Public License as published by  *
++ *   the Free Software Foundation; either version 2 of the License, or     *
++ *   (at your option) any later version.                                   *
++ *                                                                         *
++ ***************************************************************************/
++
++#include "qgspointlocatorsource.h"
++
++#include "qgsannotationitem.h"
++#include "qgsannotationlayer.h"
++#include "qgscoordinatetransform.h"
++#include "qgsexception.h"
++#include "qgsexpressioncontextutils.h"
++#include "qgsfeatureiterator.h"
++#include "qgsfeaturerequest.h"
++#include "qgsfeedback.h"
++#include "qgslogger.h"
++#include "qgsrendercontext.h"
++#include "qgsrenderer.h"
++#include "qgsvectorlayer.h"
++#include "qgsvectorlayerfeatureiterator.h"
++
++#include <QString>
++
++using namespace Qt::StringLiterals;
++
++/// @cond PRIVATE
++
++//
++// QgsPointLocatorVectorSource
++//
++
++QgsPointLocatorVectorSource::QgsPointLocatorVectorSource( QgsVectorLayer *layer, const QgsRenderContext *context )
++{
++  // this has to be done on the main thread, see QgsVectorLayerFeatureSource
++  mSource = std::make_unique<QgsVectorLayerFeatureSource>( layer );
++
++  if ( context )
++  {
++    mContext = std::make_unique<QgsRenderContext>( *context );
++    mRenderer.reset( layer->renderer() ? layer->renderer()->clone() : nullptr );
++    mContext->expressionContext() << QgsExpressionContextUtils::layerScope( layer );
++  }
++}
++
++QgsPointLocatorVectorSource::~QgsPointLocatorVectorSource() = default;
++
++QString QgsPointLocatorVectorSource::id() const
++{
++  return mSource ? mSource->id() : QString();
++}
++
++void QgsPointLocatorVectorSource::releaseIndexingResources()
++{
++  mRenderer.reset();
++  mContext.reset();
++  mSource.reset();
++}
++
++QVector<QgsPointLocatorSource::Geometry> QgsPointLocatorVectorSource::snappableGeometries(
++  const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback
++)
++{
++  ok = true;
++  QVector<Geometry> geometries;
++
++  QgsFeature f;
++  QgsFeatureRequest request;
++  request.setNoAttributes();
++
++  if ( extent )
++  {
++    QgsRectangle rect = *extent;
++    if ( !transform.isShortCircuited() )
++    {
++      QgsCoordinateTransform rectTransform = transform;
++      rectTransform.setBallparkTransformsAreAppropriate( true );
++      try
++      {
++        rect = rectTransform.transformBoundingBox( rect, Qgis::TransformDirection::Reverse );
++      }
++      catch ( const QgsException &e )
++      {
++        Q_UNUSED( e )
++        // See https://github.com/qgis/QGIS/issues/20749
++        QgsDebugError( u"could not transform bounding box to map, skipping the snap filter (%1)"_s.arg( e.what() ) );
++      }
++    }
++    request.setFilterRect( rect );
++  }
++
++  bool filter = false;
++  QgsRenderContext *ctx = nullptr;
++  if ( mContext )
++  {
++    ctx = mContext.get();
++    if ( mRenderer )
++    {
++      // setup scale for scale dependent visibility (rule based)
++      mRenderer->startRender( *ctx, mSource->fields() );
++      filter = mRenderer->capabilities() & QgsFeatureRenderer::Filter;
++      request.setSubsetOfAttributes( mRenderer->usedAttributes( *ctx ), mSource->fields() );
++    }
++  }
++
++  QgsFeatureIterator fi = mSource->getFeatures( request );
++  int indexedCount = 0;
++
++  while ( fi.nextFeature( f ) )
++  {
++    if ( feedback && feedback->isCanceled() )
++    {
++      ok = false;
++      break;
++    }
++
++    if ( !f.hasGeometry() )
++      continue;
++
++    if ( filter && ctx && mRenderer )
++    {
++      ctx->expressionContext().setFeature( f );
++      if ( !mRenderer->willRenderFeature( f, *ctx ) )
++      {
++        continue;
++      }
++    }
++
++    if ( transform.isValid() )
++    {
++      try
++      {
++        QgsGeometry transformedGeometry = f.geometry();
++        transformedGeometry.transform( transform );
++        f.setGeometry( transformedGeometry );
++      }
++      catch ( const QgsException &e )
++      {
++        Q_UNUSED( e )
++        // See https://github.com/qgis/QGIS/issues/20749
++        QgsDebugError( u"could not transform geometry to map, skipping the snap for it (%1)"_s.arg( e.what() ) );
++        continue;
++      }
++    }
++
++    const QgsRectangle bbox = f.geometry().boundingBox();
++    if ( bbox.isFinite() )
++    {
++      geometries.append( Geometry { f.id(), f.geometry() } );
++      ++indexedCount;
++    }
++
++    if ( maxFeaturesToIndex != -1 && indexedCount > maxFeaturesToIndex )
++    {
++      ok = false;
++      break;
++    }
++  }
++
++  if ( ctx && mRenderer )
++  {
++    mRenderer->stopRender( *ctx );
++  }
++
++  if ( !ok )
++    return QVector<Geometry>();
++
++  return geometries;
++}
++
++
++//
++// QgsPointLocatorAnnotationSource
++//
++
++QgsPointLocatorAnnotationSource::QgsPointLocatorAnnotationSource( QgsAnnotationLayer *layer )
++  : mLayerId( layer->id() )
++{
++  // Snapshot the snappable items on the main thread. The live layer must not be read once indexing
++  // moves to a worker thread.
++  const QMap<QString, QgsAnnotationItem *> items = layer->items();
++
++  QgsFeatureId nextId = 0;
++  for ( auto it = items.constBegin(); it != items.constEnd(); ++it )
++  {
++    QgsAnnotationItem *item = it.value();
++    if ( !item )
++      continue;
++
++    // a disabled item is not drawn, so it should not be snappable
++    if ( !item->enabled() )
++      continue;
++
++    const QgsAbstractGeometry *snapGeom = item->snapGeometry();
++    if ( !snapGeom || snapGeom->isEmpty() )
++      continue; // item type does not support snapping
++
++    // the index needs its own copy it can reproject and that survives the item changing
++    const QgsFeatureId fid = nextId++;
++    mSnapshot.insert( fid, QgsGeometry( snapGeom->clone() ) );
++    mItemIds.insert( fid, it.key() );
++  }
++}
++
++void QgsPointLocatorAnnotationSource::releaseIndexingResources()
++{
++  // keep mItemIds, it is still needed to stamp matches at query time
++  mSnapshot.clear();
++}
++
++QVector<QgsPointLocatorSource::Geometry> QgsPointLocatorAnnotationSource::snappableGeometries(
++  const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback
++)
++{
++  ok = true;
++  QVector<Geometry> geometries;
++
++  int indexedCount = 0;
++  for ( auto it = mSnapshot.constBegin(); it != mSnapshot.constEnd(); ++it )
++  {
++    if ( feedback && feedback->isCanceled() )
++    {
++      ok = false;
++      break;
++    }
++
++    QgsGeometry geom = it.value();
++    if ( transform.isValid() )
++    {
++      try
++      {
++        geom.transform( transform );
++      }
++      catch ( const QgsException &e )
++      {
++        Q_UNUSED( e )
++        QgsDebugError( u"could not transform annotation geometry to map, skipping the snap for it (%1)"_s.arg( e.what() ) );
++        continue;
++      }
++    }
++
++    if ( !geom.boundingBox().isFinite() )
++      continue;
++
++    // geom and extent are both in destination CRS now
++    if ( extent && !geom.boundingBoxIntersects( *extent ) )
++      continue;
++
++    geometries.append( Geometry { it.key(), geom } );
++    ++indexedCount;
++
++    if ( maxFeaturesToIndex != -1 && indexedCount > maxFeaturesToIndex )
++    {
++      ok = false;
++      break;
++    }
++  }
++
++  if ( !ok )
++    return QVector<Geometry>();
++
++  return geometries;
++}
++
++/// @endcond
+diff --git a/src/core/qgspointlocatorsource.h b/src/core/qgspointlocatorsource.h
+new file mode 100644
+index 00000000000..eb1b52d81d0
+--- /dev/null
++++ b/src/core/qgspointlocatorsource.h
+@@ -0,0 +1,160 @@
++/***************************************************************************
++  qgspointlocatorsource.h
++  --------------------------------------
++  Date                 : September 2026
++  Copyright            : (C) 2026 by the QGIS project
++  Email                : info at qgis dot org
++ ***************************************************************************
++ *                                                                         *
++ *   This program is free software; you can redistribute it and/or modify  *
++ *   it under the terms of the GNU General Public License as published by  *
++ *   the Free Software Foundation; either version 2 of the License, or     *
++ *   (at your option) any later version.                                   *
++ *                                                                         *
++ ***************************************************************************/
++
++#ifndef QGSPOINTLOCATORSOURCE_H
++#define QGSPOINTLOCATORSOURCE_H
++
++/// @cond PRIVATE
++
++//
++//  W A R N I N G
++//  -------------
++//
++// This file is not part of the QGIS API.  It exists purely as an
++// implementation detail.  This header file may change from version to
++// version without notice, or even be removed.
++//
++
++
++#include <memory>
++
++#include "qgsfeatureid.h"
++#include "qgsgeometry.h"
++
++#include <QHash>
++#include <QString>
++#include <QVector>
++
++#define SIP_NO_FILE
++
++class QgsVectorLayer;
++class QgsAnnotationLayer;
++class QgsRectangle;
++class QgsRenderContext;
++class QgsFeatureRenderer;
++class QgsVectorLayerFeatureSource;
++class QgsCoordinateTransform;
++class QgsFeedback;
++
++/**
++ * \ingroup core
++ * \brief Abstract source of snappable geometries for QgsPointLocator.
++ *
++ * A source decouples the point locator from the concrete layer type it indexes. It produces the
++ * geometries to be indexed and resolves the identity (layer and item id) of a match. Anything a
++ * source needs from the live layer must be captured on the main thread (typically in the
++ * constructor) so that snappableGeometries() can run safely on a worker thread during a relaxed
++ * (background) index build.
++ *
++ * \note not available in Python bindings
++ * \since QGIS 4.4
++ */
++class QgsPointLocatorSource
++{
++  public:
++    virtual ~QgsPointLocatorSource() = default;
++
++    //! A single snappable geometry, identified by a (possibly synthetic) feature id.
++    struct Geometry
++    {
++        QgsFeatureId id = 0;
++        QgsGeometry geometry;
++    };
++
++    /**
++     * Produces all snappable geometries, already transformed into the locator's destination CRS
++     * via \a transform, optionally restricted to \a extent (destination CRS) and to at most
++     * \a maxFeaturesToIndex geometries (-1 for no limit).
++     *
++     * Sets \a ok to FALSE if the maximum feature count was exceeded, or if \a feedback was canceled,
++     * and indexing must be aborted.
++     *
++     * This may be called on a worker thread, so it must not read the live layer. It may only use
++     * state snapshotted on the main thread at construction.
++     */
++    virtual QVector<Geometry> snappableGeometries( const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback = nullptr ) = 0;
++
++    //! The item id mapped to the synthetic feature \a id, or an empty string if this source has no item ids.
++    virtual QString itemId( QgsFeatureId ) const { return QString(); }
++
++    //! An identifier for the source, used e.g. as the background indexing task name.
++    virtual QString id() const = 0;
++
++    /**
++     * Releases resources only needed while (re)building the index (e.g. a cloned feature source),
++     * while keeping the lightweight identity data required to resolve matches at query time.
++     */
++    virtual void releaseIndexingResources() {}
++};
++
++/**
++ * \ingroup core
++ * \brief QgsPointLocatorSource backed by a vector layer.
++ * \note not available in Python bindings
++ * \since QGIS 4.4
++ */
++class QgsPointLocatorVectorSource : public QgsPointLocatorSource
++{
++  public:
++    /**
++     * Constructs a vector source for \a layer. Clones the feature source (and, if \a context is
++     * not NULLPTR, the render context and the layer renderer) on the main thread.
++     */
++    QgsPointLocatorVectorSource( QgsVectorLayer *layer, const QgsRenderContext *context );
++    ~QgsPointLocatorVectorSource() override;
++
++    QVector<Geometry> snappableGeometries( const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback = nullptr ) override;
++    QString id() const override;
++    void releaseIndexingResources() override;
++
++  private:
++    std::unique_ptr<QgsRenderContext> mContext;
++    std::unique_ptr<QgsFeatureRenderer> mRenderer;
++    std::unique_ptr<QgsVectorLayerFeatureSource> mSource;
++};
++
++/**
++ * \ingroup core
++ * \brief QgsPointLocatorSource backed by an annotation layer.
++ *
++ * Snapshots the enabled items' snap geometries (cloned) and their item ids on the main thread at
++ * construction, so snappableGeometries() only reprojects the snapshot and never touches the live
++ * layer.
++ *
++ * \note not available in Python bindings
++ * \since QGIS 4.4
++ */
++class QgsPointLocatorAnnotationSource : public QgsPointLocatorSource
++{
++  public:
++    //! Snapshots the snappable items of the annotation \a layer on the main thread.
++    explicit QgsPointLocatorAnnotationSource( QgsAnnotationLayer *layer );
++
++    QVector<Geometry> snappableGeometries( const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback = nullptr ) override;
++    QString itemId( QgsFeatureId id ) const override { return mItemIds.value( id ); }
++    QString id() const override { return mLayerId; }
++    void releaseIndexingResources() override;
++
++  private:
++    QString mLayerId;
++    //! Cloned snap geometries in the layer CRS, keyed by synthetic feature id. Freed after indexing.
++    QHash<QgsFeatureId, QgsGeometry> mSnapshot;
++    //! Maps each synthetic feature id to its annotation item id. Kept alive for query-time match stamping.
++    QHash<QgsFeatureId, QString> mItemIds;
++};
++
++/// @endcond
++
++#endif // QGSPOINTLOCATORSOURCE_H
+diff --git a/src/core/qgssnappingconfig.cpp b/src/core/qgssnappingconfig.cpp
+index 5ab5ab5df80..975b94e1362 100644
+--- a/src/core/qgssnappingconfig.cpp
++++ b/src/core/qgssnappingconfig.cpp
+@@ -223,14 +223,13 @@ void QgsSnappingConfig::reset()
+   // set advanced config
+   if ( mProject )
+   {
+-    mIndividualLayerSettings = QHash<QgsVectorLayer *, IndividualLayerSettings>();
++    mIndividualLayerSettings = QHash<QgsMapLayer *, IndividualLayerSettings>();
+     const auto constMapLayers = mProject->mapLayers();
+     for ( QgsMapLayer *ml : constMapLayers )
+     {
+-      QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
+-      if ( vl )
++      if ( ml && ml->supportsSnapping() )
+       {
+-        mIndividualLayerSettings.insert( vl, IndividualLayerSettings( enabled, type, tolerance, units, 0.0, 0.0 ) );
++        mIndividualLayerSettings.insert( ml, IndividualLayerSettings( enabled, type, tolerance, units, 0.0, 0.0 ) );
+       }
+     }
+   }
+@@ -398,16 +397,16 @@ void QgsSnappingConfig::setSelfSnapping( bool enabled )
+   mSelfSnapping = enabled;
+ }
+ 
+-QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> QgsSnappingConfig::individualLayerSettings() const
++QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> QgsSnappingConfig::individualLayerSettings() const
+ {
+   return mIndividualLayerSettings;
+ }
+ 
+-QgsSnappingConfig::IndividualLayerSettings QgsSnappingConfig::individualLayerSettings( QgsVectorLayer *vl ) const
++QgsSnappingConfig::IndividualLayerSettings QgsSnappingConfig::individualLayerSettings( QgsMapLayer *ml ) const
+ {
+-  if ( vl && mIndividualLayerSettings.contains( vl ) )
++  if ( ml && mIndividualLayerSettings.contains( ml ) )
+   {
+-    return mIndividualLayerSettings.value( vl );
++    return mIndividualLayerSettings.value( ml );
+   }
+   else
+   {
+@@ -421,13 +420,13 @@ void QgsSnappingConfig::clearIndividualLayerSettings()
+   mIndividualLayerSettings.clear();
+ }
+ 
+-void QgsSnappingConfig::setIndividualLayerSettings( QgsVectorLayer *vl, const IndividualLayerSettings &individualLayerSettings )
++void QgsSnappingConfig::setIndividualLayerSettings( QgsMapLayer *ml, const IndividualLayerSettings &individualLayerSettings )
+ {
+-  if ( !vl || !vl->isSpatial() || mIndividualLayerSettings.value( vl ) == individualLayerSettings )
++  if ( !ml || !ml->supportsSnapping() || mIndividualLayerSettings.value( ml ) == individualLayerSettings )
+   {
+     return;
+   }
+-  mIndividualLayerSettings.insert( vl, individualLayerSettings );
++  mIndividualLayerSettings.insert( ml, individualLayerSettings );
+ }
+ 
+ bool QgsSnappingConfig::operator!=( const QgsSnappingConfig &other ) const
+@@ -547,13 +546,11 @@ void QgsSnappingConfig::readProject( const QDomDocument &doc )
+       const double maxScale = settingElement.attribute( u"maxScale"_s ).toDouble();
+ 
+       QgsMapLayer *ml = mProject->mapLayer( layerId );
+-      if ( !ml || ml->type() != Qgis::LayerType::Vector )
++      if ( !ml || !ml->supportsSnapping() )
+         continue;
+ 
+-      QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
+-
+       const IndividualLayerSettings setting = IndividualLayerSettings( enabled, type, tolerance, units, minScale, maxScale );
+-      mIndividualLayerSettings.insert( vl, setting );
++      mIndividualLayerSettings.insert( ml, setting );
+     }
+   }
+ }
+@@ -573,9 +570,9 @@ void QgsSnappingConfig::writeProject( QDomDocument &doc )
+   snapSettingsElem.setAttribute( u"maxScale"_s, mMaximumScale );
+ 
+   QDomElement ilsElement = doc.createElement( u"individual-layer-settings"_s );
+-  QList<QgsVectorLayer *> sortedLayers = mIndividualLayerSettings.keys();
+-  std::sort( sortedLayers.begin(), sortedLayers.end(), []( QgsVectorLayer *a, QgsVectorLayer *b ) { return a->id() < b->id(); } );
+-  for ( QgsVectorLayer *layer : std::as_const( sortedLayers ) )
++  QList<QgsMapLayer *> sortedLayers = mIndividualLayerSettings.keys();
++  std::sort( sortedLayers.begin(), sortedLayers.end(), []( QgsMapLayer *a, QgsMapLayer *b ) { return a->id() < b->id(); } );
++  for ( QgsMapLayer *layer : std::as_const( sortedLayers ) )
+   {
+     const IndividualLayerSettings &setting = mIndividualLayerSettings.value( layer );
+ 
+@@ -605,10 +602,9 @@ bool QgsSnappingConfig::addLayers( const QList<QgsMapLayer *> &layers )
+   const auto constLayers = layers;
+   for ( QgsMapLayer *ml : constLayers )
+   {
+-    QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
+-    if ( vl && vl->isSpatial() )
++    if ( ml && ml->supportsSnapping() )
+     {
+-      mIndividualLayerSettings.insert( vl, IndividualLayerSettings( enabled, type, tolerance, units, 0.0, 0.0 ) );
++      mIndividualLayerSettings.insert( ml, IndividualLayerSettings( enabled, type, tolerance, units, 0.0, 0.0 ) );
+       changed = true;
+     }
+   }
+@@ -621,10 +617,8 @@ bool QgsSnappingConfig::removeLayers( const QList<QgsMapLayer *> &layers )
+   const auto constLayers = layers;
+   for ( QgsMapLayer *ml : constLayers )
+   {
+-    QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
+-    if ( vl )
++    if ( ml && mIndividualLayerSettings.remove( ml ) > 0 )
+     {
+-      mIndividualLayerSettings.remove( vl );
+       changed = true;
+     }
+   }
+@@ -670,8 +664,8 @@ void QgsSnappingConfig::readLegacySettings()
+   QStringList::const_iterator enabledIt( enabledList.constBegin() );
+   for ( ; layerIt != layerIdList.constEnd(); ++layerIt, ++tolIt, ++tolUnitIt, ++snapIt, ++enabledIt )
+   {
+-    QgsVectorLayer *vlayer = qobject_cast<QgsVectorLayer *>( mProject->mapLayer( *layerIt ) );
+-    if ( !vlayer || !vlayer->isSpatial() )
++    QgsMapLayer *mlayer = mProject->mapLayer( *layerIt );
++    if ( !mlayer || !mlayer->supportsSnapping() )
+       continue;
+ 
+     const Qgis::SnappingTypes t(
+@@ -679,7 +673,7 @@ void QgsSnappingConfig::readLegacySettings()
+                                 : ( *snapIt == "to_segment"_L1 ? Qgis::SnappingType::Segment : static_cast<Qgis::SnappingTypes>( Qgis::SnappingType::Vertex | Qgis::SnappingType::Segment ) )
+     );
+ 
+-    mIndividualLayerSettings.insert( vlayer, IndividualLayerSettings( *enabledIt == "enabled"_L1, t, tolIt->toDouble(), static_cast<Qgis::MapToolUnit>( tolUnitIt->toInt() ), 0.0, 0.0 ) );
++    mIndividualLayerSettings.insert( mlayer, IndividualLayerSettings( *enabledIt == "enabled"_L1, t, tolIt->toDouble(), static_cast<Qgis::MapToolUnit>( tolUnitIt->toInt() ), 0.0, 0.0 ) );
+   }
+ 
+   const QString snapType = mProject->readEntry( u"Digitizing"_s, u"/DefaultSnapType"_s, u"off"_s );
+diff --git a/src/core/qgssnappingconfig.h b/src/core/qgssnappingconfig.h
+index 29e65b83bbe..d0fb467820f 100644
+--- a/src/core/qgssnappingconfig.h
++++ b/src/core/qgssnappingconfig.h
+@@ -25,6 +25,7 @@
+ 
+ class QDomDocument;
+ class QgsProject;
++class QgsMapLayer;
+ class QgsVectorLayer;
+ 
+ 
+@@ -330,9 +331,13 @@ class CORE_EXPORT QgsSnappingConfig
+      */
+     void setSelfSnapping( bool enabled );
+ 
+-    //! Returns individual snapping settings for all layers
++    /**
++     * Returns individual snapping settings for all layers.
++     *
++     * \note Since QGIS 4.4 the hash is keyed by QgsMapLayer, including snappable non-vector layers.
++     */
+ #ifndef SIP_RUN
+-    QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> individualLayerSettings() const;
++    QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> individualLayerSettings() const;
+ #else
+     // clang-format off
+     SIP_PYDICT individualLayerSettings() const;
+@@ -342,22 +347,22 @@ class CORE_EXPORT QgsSnappingConfig
+     if ( !d )
+       return nullptr;
+     // Set the dictionary elements.
+-    QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> container = sipCpp->individualLayerSettings();
+-    QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings>::const_iterator i = container.constBegin();
++    QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> container = sipCpp->individualLayerSettings();
++    QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings>::const_iterator i = container.constBegin();
+     while ( i != container.constEnd() )
+     {
+-      QgsVectorLayer *vl = i.key();
++      QgsMapLayer *ml = i.key();
+       QgsSnappingConfig::IndividualLayerSettings *ils = new QgsSnappingConfig::IndividualLayerSettings( i.value() );
+ 
+-      PyObject *vlobj = sipConvertFromType( vl, sipType_QgsVectorLayer, nullptr );
++      PyObject *mlobj = sipConvertFromType( ml, sipType_QgsMapLayer, nullptr );
+       PyObject *ilsobj = sipConvertFromType( ils, sipType_QgsSnappingConfig_IndividualLayerSettings, Py_None );
+ 
+-      if ( !vlobj || !ilsobj || PyDict_SetItem( d, vlobj, ilsobj ) < 0 )
++      if ( !mlobj || !ilsobj || PyDict_SetItem( d, mlobj, ilsobj ) < 0 )
+       {
+         Py_DECREF( d );
+-        if ( vlobj )
++        if ( mlobj )
+         {
+-          Py_DECREF( vlobj );
++          Py_DECREF( mlobj );
+         }
+         if ( ilsobj )
+         {
+@@ -369,7 +374,7 @@ class CORE_EXPORT QgsSnappingConfig
+         }
+         PyErr_SetString( PyExc_StopIteration, "" );
+       }
+-      Py_DECREF( vlobj );
++      Py_DECREF( mlobj );
+       Py_DECREF( ilsobj );
+       ++i;
+     }
+@@ -378,11 +383,19 @@ class CORE_EXPORT QgsSnappingConfig
+ // clang-format on
+ #endif
+ 
+-    //! Returns individual layer snappings settings (applied if mode is AdvancedConfiguration)
+-    QgsSnappingConfig::IndividualLayerSettings individualLayerSettings( QgsVectorLayer *vl ) const;
++    /**
++     * Returns individual layer snappings settings (applied if mode is AdvancedConfiguration).
++     *
++     * \note Since QGIS 4.4 this accepts any QgsMapLayer, not only vector layers.
++     */
++    QgsSnappingConfig::IndividualLayerSettings individualLayerSettings( QgsMapLayer *ml ) const;
+ 
+-    //! Sets individual layer snappings settings (applied if mode is AdvancedConfiguration)
+-    void setIndividualLayerSettings( QgsVectorLayer *vl, const QgsSnappingConfig::IndividualLayerSettings &individualLayerSettings );
++    /**
++     * Sets individual layer snappings settings (applied if mode is AdvancedConfiguration).
++     *
++     * \note Since QGIS 4.4 this accepts any snappable QgsMapLayer, not only vector layers.
++     */
++    void setIndividualLayerSettings( QgsMapLayer *ml, const QgsSnappingConfig::IndividualLayerSettings &individualLayerSettings );
+ 
+     /**
+      * Removes all individual layer snapping settings
+@@ -455,7 +468,7 @@ class CORE_EXPORT QgsSnappingConfig
+     bool mIntersectionSnapping = false;
+     bool mSelfSnapping = false;
+ 
+-    QHash<QgsVectorLayer *, IndividualLayerSettings> mIndividualLayerSettings;
++    QHash<QgsMapLayer *, IndividualLayerSettings> mIndividualLayerSettings;
+ };
+ 
+ #endif // QGSPROJECTSNAPPINGSETTINGS_H
+diff --git a/src/core/qgssnappingutils.cpp b/src/core/qgssnappingutils.cpp
+index 84679c45e3a..fbdd5f77133 100644
+--- a/src/core/qgssnappingutils.cpp
++++ b/src/core/qgssnappingutils.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include "qgssnappingutils.h"
+ 
++#include "qgsannotationlayer.h"
+ #include "qgsgeometry.h"
+ #include "qgslogger.h"
+ #include "qgsproject.h"
+@@ -39,20 +40,31 @@ QgsSnappingUtils::~QgsSnappingUtils()
+ }
+ 
+ 
+-QgsPointLocator *QgsSnappingUtils::locatorForLayer( QgsVectorLayer *vl )
++QgsPointLocator *QgsSnappingUtils::newLocatorForLayer( QgsMapLayer *ml, const QgsRectangle *extent )
+ {
+-  if ( !vl )
++  if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml ) )
++    return new QgsPointLocator( vl, destinationCrs(), mMapSettings.transformContext(), extent );
++  if ( QgsAnnotationLayer *al = qobject_cast<QgsAnnotationLayer *>( ml ) )
++    return new QgsPointLocator( al, destinationCrs(), mMapSettings.transformContext(), extent );
++  return nullptr;
++}
++
++QgsPointLocator *QgsSnappingUtils::locatorForLayer( QgsMapLayer *ml )
++{
++  if ( !ml )
+     return nullptr;
+ 
+-  if ( !mLocators.contains( vl ) )
++  if ( !mLocators.contains( ml ) )
+   {
+-    QgsPointLocator *vlpl = new QgsPointLocator( vl, destinationCrs(), mMapSettings.transformContext(), nullptr );
+-    connect( vlpl, &QgsPointLocator::initFinished, this, &QgsSnappingUtils::onInitFinished );
+-    connect( vl, &QObject::destroyed, this, [this, vl]() { delete mLocators.take( vl ); } );
++    QgsPointLocator *loc = newLocatorForLayer( ml, nullptr );
++    if ( !loc )
++      return nullptr;
++    connect( loc, &QgsPointLocator::initFinished, this, &QgsSnappingUtils::onInitFinished );
++    connect( ml, &QObject::destroyed, this, [this, ml]() { delete mLocators.take( ml ); } );
+ 
+-    mLocators.insert( vl, vlpl );
++    mLocators.insert( ml, loc );
+   }
+-  return mLocators.value( vl );
++  return mLocators.value( ml );
+ }
+ 
+ void QgsSnappingUtils::clearAllLocators()
+@@ -65,33 +77,39 @@ void QgsSnappingUtils::clearAllLocators()
+ }
+ 
+ 
+-QgsPointLocator *QgsSnappingUtils::locatorForLayerUsingStrategy( QgsVectorLayer *vl, const QgsPointXY &pointMap, double tolerance )
++QgsPointLocator *QgsSnappingUtils::locatorForLayerUsingStrategy( QgsMapLayer *ml, const QgsPointXY &pointMap, double tolerance )
+ {
+-  if ( vl->geometryType() == Qgis::GeometryType::Null || mStrategy == IndexNeverFull )
++  // null-geometry vector layers aren't snappable
++  QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
++  if ( ( vl && vl->geometryType() == Qgis::GeometryType::Null ) || mStrategy == IndexNeverFull )
+     return nullptr;
+ 
+   QgsRectangle aoi( pointMap.x() - tolerance, pointMap.y() - tolerance, pointMap.x() + tolerance, pointMap.y() + tolerance );
+ 
+-  QgsPointLocator *loc = locatorForLayer( vl );
++  QgsPointLocator *loc = locatorForLayer( ml );
++  if ( !loc )
++    return nullptr;
+ 
+   if ( loc->isIndexing() || isIndexPrepared( loc, aoi ) )
+     return loc;
+   else
+-    return temporaryLocatorForLayer( vl, pointMap, tolerance );
++    return temporaryLocatorForLayer( ml, pointMap, tolerance );
+ }
+ 
+-QgsPointLocator *QgsSnappingUtils::temporaryLocatorForLayer( QgsVectorLayer *vl, const QgsPointXY &pointMap, double tolerance )
++QgsPointLocator *QgsSnappingUtils::temporaryLocatorForLayer( QgsMapLayer *ml, const QgsPointXY &pointMap, double tolerance )
+ {
+-  if ( mTemporaryLocators.contains( vl ) )
+-    delete mTemporaryLocators.take( vl );
++  if ( mTemporaryLocators.contains( ml ) )
++    delete mTemporaryLocators.take( ml );
+ 
+   QgsRectangle rect( pointMap.x() - tolerance, pointMap.y() - tolerance, pointMap.x() + tolerance, pointMap.y() + tolerance );
+ 
+-  QgsPointLocator *vlpl = new QgsPointLocator( vl, destinationCrs(), mMapSettings.transformContext(), &rect );
+-  connect( vlpl, &QgsPointLocator::initFinished, this, &QgsSnappingUtils::onInitFinished );
++  QgsPointLocator *loc = newLocatorForLayer( ml, &rect );
++  if ( !loc )
++    return nullptr;
++  connect( loc, &QgsPointLocator::initFinished, this, &QgsSnappingUtils::onInitFinished );
+ 
+-  mTemporaryLocators.insert( vl, vlpl );
+-  return mTemporaryLocators.value( vl );
++  mTemporaryLocators.insert( ml, loc );
++  return mTemporaryLocators.value( ml );
+ }
+ 
+ bool QgsSnappingUtils::isIndexPrepared( QgsPointLocator *loc, const QgsRectangle &areaOfInterest )
+@@ -391,8 +409,8 @@ QgsPointLocator::Match QgsSnappingUtils::snapToMap( const QgsPointXY &pointMap,
+     QList<LayerAndAreaOfInterest> layers;
+     const auto constLayers = mMapSettings.layers( true );
+     for ( QgsMapLayer *layer : constLayers )
+-      if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( layer ) )
+-        layers << qMakePair( vl, aoi );
++      if ( layer && layer->supportsSnapping() )
++        layers << qMakePair( layer, aoi );
+     prepareIndex( layers, relaxed );
+ 
+     QgsPointLocator::MatchList edges; // for snap on intersection
+@@ -400,8 +418,8 @@ QgsPointLocator::Match QgsSnappingUtils::snapToMap( const QgsPointXY &pointMap,
+ 
+     for ( const LayerAndAreaOfInterest &entry : std::as_const( layers ) )
+     {
+-      QgsVectorLayer *vl = entry.first;
+-      if ( QgsPointLocator *loc = locatorForLayerUsingStrategy( vl, pointMap, tolerance ) )
++      QgsMapLayer *ml = entry.first;
++      if ( QgsPointLocator *loc = locatorForLayerUsingStrategy( ml, pointMap, tolerance ) )
+       {
+         _updateBestMatch( bestMatch, pointMap, loc, type, tolerance, filter, relaxed );
+         if ( mSnappingConfig.intersectionSnapping() )
+@@ -432,7 +450,7 @@ void QgsSnappingUtils::onInitFinished( bool ok )
+ 
+   // point locator init didn't work out - too many features!
+   // let's make the allowed area smaller for the next time
+-  if ( !ok )
++  if ( !ok && loc->layer() )
+   {
+     mHybridMaxAreaPerLayer[loc->layer()->id()] /= 4;
+   }
+@@ -445,12 +463,15 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
+   const auto constLayers = layers;
+   for ( const LayerAndAreaOfInterest &entry : constLayers )
+   {
+-    QgsVectorLayer *vl = entry.first;
++    QgsMapLayer *ml = entry.first;
++    QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
+ 
+-    if ( vl->geometryType() == Qgis::GeometryType::Null || mStrategy == IndexNeverFull )
++    if ( ( vl && vl->geometryType() == Qgis::GeometryType::Null ) || mStrategy == IndexNeverFull )
+       continue;
+ 
+-    QgsPointLocator *loc = locatorForLayer( vl );
++    QgsPointLocator *loc = locatorForLayer( ml );
++    if ( !loc )
++      continue;
+ 
+     if ( !loc->isIndexing() && !isIndexPrepared( loc, entry.second ) )
+       layersToIndex << entry;
+@@ -469,8 +490,11 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
+ 
+     for ( const LayerAndAreaOfInterest &entry : layersToIndex )
+     {
+-      QgsVectorLayer *vl = entry.first;
+-      QgsPointLocator *loc = locatorForLayer( vl );
++      QgsMapLayer *ml = entry.first;
++      QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( ml );
++      QgsPointLocator *loc = locatorForLayer( ml );
++      if ( !loc )
++        continue;
+ 
+       if ( loc->isIndexing() && !relaxed )
+       {
+@@ -490,7 +514,7 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
+         loc->setExtent( &rect );
+         loc->init( -1, relaxed );
+       }
+-      else if ( mStrategy == IndexHybrid )
++      else if ( mStrategy == IndexHybrid && vl )
+       {
+         // first time the layer is used? - let's set an initial guess about indexing
+         if ( !mHybridMaxAreaPerLayer.contains( vl->id() ) )
+@@ -529,6 +553,9 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
+           loc->init( mHybridPerLayerFeatureLimit, relaxed );
+         }
+       }
++      else if ( !vl )
++        // non-vector (e.g. annotation) layer, index the whole layer
++        loc->init( -1, relaxed );
+       else // full index strategy
+         loc->init( relaxed );
+ 
+@@ -599,7 +626,7 @@ void QgsSnappingUtils::setMapSettings( const QgsMapSettings &settings )
+     clearAllLocators();
+ }
+ 
+-void QgsSnappingUtils::setCurrentLayer( QgsVectorLayer *layer )
++void QgsSnappingUtils::setCurrentLayer( QgsMapLayer *layer )
+ {
+   mCurrentLayer = layer;
+ }
+@@ -631,8 +658,8 @@ QString QgsSnappingUtils::dump()
+     const auto constLayers = mMapSettings.layers( true );
+     for ( QgsMapLayer *layer : constLayers )
+     {
+-      if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( layer ) )
+-        layers << LayerConfig( vl, _snappingTypeToPointLocatorType( mSnappingConfig.typeFlag() ), mSnappingConfig.tolerance(), mSnappingConfig.units() );
++      if ( layer && layer->supportsSnapping() )
++        layers << LayerConfig( layer, _snappingTypeToPointLocatorType( mSnappingConfig.typeFlag() ), mSnappingConfig.tolerance(), mSnappingConfig.units() );
+     }
+   }
+   else if ( mSnappingConfig.mode() == Qgis::SnappingMode::AdvancedConfiguration )
+@@ -696,11 +723,11 @@ QgsCoordinateReferenceSystem QgsSnappingUtils::destinationCrs() const
+   return mMapSettings.destinationCrs();
+ }
+ 
+-void QgsSnappingUtils::onIndividualLayerSettingsChanged( const QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> &layerSettings )
++void QgsSnappingUtils::onIndividualLayerSettingsChanged( const QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> &layerSettings )
+ {
+   mLayers.clear();
+ 
+-  QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings>::const_iterator i;
++  QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings>::const_iterator i;
+ 
+   for ( i = layerSettings.constBegin(); i != layerSettings.constEnd(); ++i )
+   {
+diff --git a/src/core/qgssnappingutils.h b/src/core/qgssnappingutils.h
+index 5e6cb794486..c6ba08b0a2a 100644
+--- a/src/core/qgssnappingutils.h
++++ b/src/core/qgssnappingutils.h
+@@ -25,6 +25,7 @@
+ #include "qgstolerance.h"
+ 
+ class QgsSnappingConfig;
++class QgsMapLayer;
+ 
+ /**
+  * \ingroup core
+@@ -64,10 +65,10 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+     // main actions
+ 
+     /**
+-     * Gets a point locator for the given layer. If such locator does not exist, it will be created
+-     * \param vl the vector layer
++     * Gets a point locator for the given layer. If such locator does not exist, it will be created.
++     * \param ml the map layer (vector, or since QGIS 4.4 a snappable non-vector layer)
+      */
+-    QgsPointLocator *locatorForLayer( QgsVectorLayer *vl );
++    QgsPointLocator *locatorForLayer( QgsMapLayer *ml );
+ 
+     /**
+      * Snap to map according to the current configuration.
+@@ -95,9 +96,9 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+     QgsMapSettings mapSettings() const { return mMapSettings; }
+ 
+     //! Sets current layer so that if mode is SnapCurrentLayer we know which layer to use
+-    void setCurrentLayer( QgsVectorLayer *layer );
++    void setCurrentLayer( QgsMapLayer *layer );
+     //! The current layer used if mode is SnapCurrentLayer
+-    QgsVectorLayer *currentLayer() const { return mCurrentLayer; }
++    QgsMapLayer *currentLayer() const { return mCurrentLayer; }
+ 
+     // configuration
+ 
+@@ -131,12 +132,12 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+        * snapper.setLayers([snapping_layer1, snapping_layer2])
+        * \endcode
+        *
+-       * \param l   The vector layer for which this configuration is
++       * \param l   The map layer this configuration is for (vector, or since QGIS 4.4 a snappable non-vector layer)
+        * \param t   Which parts of the geometry should be snappable
+        * \param tol The tolerance radius in which the snapping will trigger
+        * \param u   The unit in which the tolerance is specified
+        */
+-        LayerConfig( QgsVectorLayer *l, QgsPointLocator::Types t, double tol, Qgis::MapToolUnit u )
++        LayerConfig( QgsMapLayer *l, QgsPointLocator::Types t, double tol, Qgis::MapToolUnit u )
+           : layer( l )
+           , type( t )
+           , tolerance( tol )
+@@ -148,7 +149,7 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+         bool operator!=( const QgsSnappingUtils::LayerConfig &other ) const { return !operator==( other ); }
+ 
+         //! The layer to configure.
+-        QgsVectorLayer *layer = nullptr;
++        QgsMapLayer *layer = nullptr;
+         //! To which geometry properties of this layers a snapping should happen.
+         QgsPointLocator::Types type;
+         //! The range around snapping targets in which snapping should occur.
+@@ -247,16 +248,19 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+     void onInitFinished( bool ok );
+ 
+   private:
+-    void onIndividualLayerSettingsChanged( const QHash<QgsVectorLayer *, QgsSnappingConfig::IndividualLayerSettings> &layerSettings );
++    void onIndividualLayerSettingsChanged( const QHash<QgsMapLayer *, QgsSnappingConfig::IndividualLayerSettings> &layerSettings );
+     //! Gets destination CRS from map settings, or an invalid CRS if projections are disabled
+     QgsCoordinateReferenceSystem destinationCrs() const;
+ 
++    //! Creates a point locator for \a ml (vector or annotation), or NULLPTR if it is not snappable
++    QgsPointLocator *newLocatorForLayer( QgsMapLayer *ml, const QgsRectangle *extent );
++
+     //! Returns a locator (temporary or not) according to the indexing strategy
+-    QgsPointLocator *locatorForLayerUsingStrategy( QgsVectorLayer *vl, const QgsPointXY &pointMap, double tolerance );
++    QgsPointLocator *locatorForLayerUsingStrategy( QgsMapLayer *ml, const QgsPointXY &pointMap, double tolerance );
+     //! Returns a temporary locator with index only for a small area (will be replaced by another one on next request)
+-    QgsPointLocator *temporaryLocatorForLayer( QgsVectorLayer *vl, const QgsPointXY &pointMap, double tolerance );
++    QgsPointLocator *temporaryLocatorForLayer( QgsMapLayer *ml, const QgsPointXY &pointMap, double tolerance );
+ 
+-    typedef QPair< QgsVectorLayer *, QgsRectangle > LayerAndAreaOfInterest;
++    typedef QPair< QgsMapLayer *, QgsRectangle > LayerAndAreaOfInterest;
+ 
+     //! Returns TRUE if \a loc index is ready to be used in the area of interest \a areaOfInterest
+     bool isIndexPrepared( QgsPointLocator *loc, const QgsRectangle &areaOfInterest );
+@@ -266,7 +270,7 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+   private:
+     // environment
+     QgsMapSettings mMapSettings;
+-    QgsVectorLayer *mCurrentLayer = nullptr;
++    QgsMapLayer *mCurrentLayer = nullptr;
+ 
+     QgsSnappingConfig mSnappingConfig;
+ 
+@@ -275,7 +279,7 @@ class CORE_EXPORT QgsSnappingUtils : public QObject
+     QList<LayerConfig> mLayers;
+ 
+     // internal data
+-    typedef QMap<QgsVectorLayer *, QgsPointLocator *> LocatorsMap;
++    typedef QMap<QgsMapLayer *, QgsPointLocator *> LocatorsMap;
+     //! on-demand locators used (locators are owned)
+     LocatorsMap mLocators;
+     //! temporary locators (indexing just a part of layers). owned by the instance
+diff --git a/src/core/vector/qgsvectorlayer.cpp b/src/core/vector/qgsvectorlayer.cpp
+index f510213c79a..c5376394f87 100644
+--- a/src/core/vector/qgsvectorlayer.cpp
++++ b/src/core/vector/qgsvectorlayer.cpp
+@@ -4498,6 +4498,13 @@ bool QgsVectorLayer::supportsEditing() const
+   return mDataProvider->capabilities() & QgsVectorDataProvider::EditingCapabilities && !mReadOnly;
+ }
+ 
++bool QgsVectorLayer::supportsSnapping() const
++{
++  QGIS_PROTECT_QOBJECT_THREAD_ACCESS
++
++  return isSpatial();
++}
++
+ bool QgsVectorLayer::isModified() const
+ {
+   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
+diff --git a/src/core/vector/qgsvectorlayer.h b/src/core/vector/qgsvectorlayer.h
+index 9498afcc9ae..8d5303dffb0 100644
+--- a/src/core/vector/qgsvectorlayer.h
++++ b/src/core/vector/qgsvectorlayer.h
+@@ -1715,6 +1715,8 @@ class CORE_EXPORT QgsVectorLayer : public QgsMapLayer,
+      */
+     Q_INVOKABLE bool supportsEditing() const override;
+ 
++    bool supportsSnapping() const override;
++
+     /**
+      * Changes a feature's \a geometry within the layer's edit buffer
+      * (but does not immediately commit the changes). The \a fid argument
+diff --git a/src/gui/maptools/qgsmaptoolcapture.cpp b/src/gui/maptools/qgsmaptoolcapture.cpp
+index 13ab34ffe26..cf52c4af480 100644
+--- a/src/gui/maptools/qgsmaptoolcapture.cpp
++++ b/src/gui/maptools/qgsmaptoolcapture.cpp
+@@ -904,7 +904,7 @@ int QgsMapToolCapture::nextPoint( QPoint p, QgsPoint &layerPoint, QgsPoint &mapP
+ int QgsMapToolCapture::fetchLayerPoint( const QgsPointLocator::Match &match, QgsPoint &layerPoint )
+ {
+   QgsVectorLayer *vlayer = qobject_cast<QgsVectorLayer *>( layer() );
+-  QgsVectorLayer *sourceLayer = match.layer();
++  QgsVectorLayer *sourceLayer = qobject_cast<QgsVectorLayer *>( match.layer() );
+   if ( mCadDockWidget && mCadDockWidget->cadEnabled() )
+   {
+     layerPoint = mCadDockWidget->currentPointLayerCoordinates( layer() );
+@@ -927,7 +927,7 @@ int QgsMapToolCapture::fetchLayerPoint( const QgsPointLocator::Match &match, Qgs
+       QgsFeature f;
+       QgsFeatureRequest request;
+       request.setFilterFid( match.featureId() );
+-      const bool fetched = match.layer()->getFeatures( request ).nextFeature( f );
++      const bool fetched = sourceLayer->getFeatures( request ).nextFeature( f );
+       if ( fetched )
+       {
+         QgsVertexId vId;
+@@ -1671,14 +1671,14 @@ QgsPoint QgsMapToolCapture::mapPoint( const QgsMapMouseEvent &e ) const
+     {
+       const QgsPointLocator::Match match = e.mapPointMatch();
+ 
+-      if ( match.layer() )
++      if ( QgsVectorLayer *matchLayer = qobject_cast<QgsVectorLayer *>( match.layer() ) )
+       {
+-        const QgsFeature ft = match.layer()->getFeature( match.featureId() );
+-        if ( QgsWkbTypes::hasZ( match.layer()->wkbType() ) )
++        const QgsFeature ft = matchLayer->getFeature( match.featureId() );
++        if ( QgsWkbTypes::hasZ( matchLayer->wkbType() ) )
+         {
+           newPoint.setZ( ft.geometry().vertexAt( match.vertexIndex() ).z() );
+         }
+-        if ( QgsWkbTypes::hasM( match.layer()->wkbType() ) )
++        if ( QgsWkbTypes::hasM( matchLayer->wkbType() ) )
+         {
+           newPoint.setM( ft.geometry().vertexAt( match.vertexIndex() ).m() );
+         }
+diff --git a/src/gui/qgsadvanceddigitizingcanvasitem.cpp b/src/gui/qgsadvanceddigitizingcanvasitem.cpp
+index 151c4f3db77..9c22af21a1e 100644
+--- a/src/gui/qgsadvanceddigitizingcanvasitem.cpp
++++ b/src/gui/qgsadvanceddigitizingcanvasitem.cpp
+@@ -285,7 +285,7 @@ void QgsAdvancedDigitizingCanvasItem::paint( QPainter *painter )
+     req.setFilterFid( snap.featureId() );
+     req.setNoAttributes();
+     req.setDestinationCrs( mMapCanvas->mapSettings().destinationCrs(), mMapCanvas->mapSettings().transformContext() );
+-    QgsFeatureIterator featureIt = snap.layer()->getFeatures( req );
++    QgsFeatureIterator featureIt = qobject_cast<QgsVectorLayer *>( snap.layer() )->getFeatures( req );
+ 
+     QgsFeature feature;
+     featureIt.nextFeature( feature );
+diff --git a/src/gui/qgsadvanceddigitizingdockwidget.cpp b/src/gui/qgsadvanceddigitizingdockwidget.cpp
+index 2a0866dca3d..8755c952f1a 100644
+--- a/src/gui/qgsadvanceddigitizingdockwidget.cpp
++++ b/src/gui/qgsadvanceddigitizingdockwidget.cpp
+@@ -1532,7 +1532,8 @@ bool QgsAdvancedDigitizingDockWidget::applyConstraints( QgsMapMouseEvent *e )
+   e->setMapPoint( point );
+ 
+   mSnapMatch = context.snappingUtils->snapToMap( point, nullptr, true );
+-  if ( mSnapMatch.layer() )
++  // interpolatedPoint() needs the snapped feature geometry, which only vector layers provide
++  if ( qobject_cast<QgsVectorLayer *>( mSnapMatch.layer() ) )
+   {
+     // note ND: I'm not 100% sure if the point == mSnapMatch.point() comparison was intended be done using QgsPointXY or QgsPoint objects here!
+     // I'm using QgsPointXY here to keep the behavior the same from before a duplicate QgsPointXY == operator was removed...
+diff --git a/src/gui/qgsmapcanvassnappingutils.cpp b/src/gui/qgsmapcanvassnappingutils.cpp
+index 5d972d6efc1..a1c2b033d9a 100644
+--- a/src/gui/qgsmapcanvassnappingutils.cpp
++++ b/src/gui/qgsmapcanvassnappingutils.cpp
+@@ -54,7 +54,8 @@ void QgsMapCanvasSnappingUtils::canvasTransformContextChanged()
+ 
+ void QgsMapCanvasSnappingUtils::canvasCurrentLayerChanged()
+ {
+-  setCurrentLayer( qobject_cast<QgsVectorLayer *>( mCanvas->currentLayer() ) );
++  // any snappable layer (vector or annotation) can be the active-layer snap target
++  setCurrentLayer( mCanvas->currentLayer() );
+ }
+ 
+ void QgsMapCanvasSnappingUtils::canvasMapToolChanged()
+diff --git a/src/gui/qgsmapcanvastracer.cpp b/src/gui/qgsmapcanvastracer.cpp
+index e40977b8627..215ff60e567 100644
+--- a/src/gui/qgsmapcanvastracer.cpp
++++ b/src/gui/qgsmapcanvastracer.cpp
+@@ -134,8 +134,11 @@ void QgsMapCanvasTracer::configure()
+       const auto constLayers = mCanvas->snappingUtils()->layers();
+       for ( const QgsSnappingUtils::LayerConfig &cfg : constLayers )
+       {
+-        if ( visibleLayers.contains( cfg.layer ) )
+-          layers << cfg.layer;
++        if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( cfg.layer ) )
++        {
++          if ( visibleLayers.contains( vl ) )
++            layers << vl;
++        }
+       }
+     }
+     break;
+diff --git a/src/gui/qgssnapindicator.cpp b/src/gui/qgssnapindicator.cpp
+index 248b7ae2da3..15b89eb3330 100644
+--- a/src/gui/qgssnapindicator.cpp
++++ b/src/gui/qgssnapindicator.cpp
+@@ -65,9 +65,9 @@ void QgsSnapIndicator::setMatch( const QgsPointLocator::Match &match )
+     else if ( match.hasVertex() )
+     {
+       if ( match.layer() )
+-        iconType = QgsVertexMarker::ICON_BOX; // vertex snap
++        iconType = QgsVertexMarker::ICON_BOX; // vertex snap (any snappable layer, incl. annotation)
+       else
+-        iconType = QgsVertexMarker::ICON_X; // intersection snap
++        iconType = QgsVertexMarker::ICON_X; // intersection snap (no layer)
+     }
+     else if ( match.hasMiddleSegment() )
+     {
+diff --git a/src/gui/qgsvertexmarker.h b/src/gui/qgsvertexmarker.h
+index 833271a24b1..21767425a3a 100644
+--- a/src/gui/qgsvertexmarker.h
++++ b/src/gui/qgsvertexmarker.h
+@@ -77,6 +77,14 @@ class GUI_EXPORT QgsVertexMarker : public QgsMapCanvasItem
+ 
+     void setIconType( int iconType );
+ 
++    /**
++     * Returns the icon type of the marker.
++     *
++     * \see setIconType()
++     * \since QGIS 4.4
++     */
++    int iconType() const { return mIconType; }
++
+     void setIconSize( int iconSize );
+ 
+     /**
+diff --git a/src/gui/symbology/qgssymbolselectordialog.cpp b/src/gui/symbology/qgssymbolselectordialog.cpp
+index 1a6d52c2023..579db0a3be7 100644
+--- a/src/gui/symbology/qgssymbolselectordialog.cpp
++++ b/src/gui/symbology/qgssymbolselectordialog.cpp
+@@ -431,15 +431,19 @@ void QgsSymbolSelectorWidget::layerChanged()
+   {
+     // then it must be a symbol
+     mDataDefineRestorer.reset();
+-    Q_NOWARN_DEPRECATED_PUSH
+-    node->symbol()->setLayer( mVectorLayer );
+-    Q_NOWARN_DEPRECATED_POP
+-    // Now populate symbols of that type using the symbols list widget:
+-    QgsSymbolsListWidget *symbolsList = new QgsSymbolsListWidget( node->symbol(), mStyle, mAdvancedMenu, this, mVectorLayer );
+-    symbolsList->setContext( mContext );
+-
+-    setWidget( symbolsList );
+-    connect( symbolsList, &QgsSymbolsListWidget::changed, this, &QgsSymbolSelectorWidget::symbolChanged );
++    // a new annotation item has no symbol yet
++    if ( node->symbol() )
++    {
++      Q_NOWARN_DEPRECATED_PUSH
++      node->symbol()->setLayer( mVectorLayer );
++      Q_NOWARN_DEPRECATED_POP
++      // Now populate symbols of that type using the symbols list widget:
++      QgsSymbolsListWidget *symbolsList = new QgsSymbolsListWidget( node->symbol(), mStyle, mAdvancedMenu, this, mVectorLayer );
++      symbolsList->setContext( mContext );
++
++      setWidget( symbolsList );
++      connect( symbolsList, &QgsSymbolsListWidget::changed, this, &QgsSymbolSelectorWidget::symbolChanged );
++    }
+   }
+   updateLockButton();
+ }
