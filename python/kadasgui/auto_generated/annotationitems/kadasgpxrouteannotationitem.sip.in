@@ -21,7 +21,7 @@ Annotation item for a GPX route (type id \c "kadas:gpxroute").
 #include "kadas/gui/annotationitems/kadasgpxrouteannotationitem.h"
 %End
   public:
-    explicit KadasGpxRouteAnnotationItem( QgsCurve *curve );
+    explicit KadasGpxRouteAnnotationItem( QgsCurve *curve /Transfer/ );
     KadasGpxRouteAnnotationItem();
 
     static QString itemTypeId();
