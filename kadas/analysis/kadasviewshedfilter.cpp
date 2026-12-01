@@ -176,8 +176,11 @@ bool KadasViewshedFilter::computeViewshed(
     return false;
   }
 
-  progress->setLabelText( QApplication::translate( "KadasViewshedFilter", "Loading elevation data..." ) );
-  progress->setRange( 0, hmapHeight );
+  if ( progress )
+  {
+    progress->setLabelText( QApplication::translate( "KadasViewshedFilter", "Loading elevation data..." ) );
+    progress->setRange( 0, hmapHeight );
+  }
 
   // Read in lines of 4096 pixels max
   CPLErr err = CE_None;
@@ -185,13 +188,16 @@ bool KadasViewshedFilter::computeViewshed(
   int maxLineSize = std::min( 4096, hmapWidth );
   for ( int y = 0; y < hmapHeight; ++y )
   {
-    if ( progress->wasCanceled() )
+    if ( progress )
     {
-      GDALClose( inputDataset );
-      return false;
+      if ( progress->wasCanceled() )
+      {
+        GDALClose( inputDataset );
+        return false;
+      }
+      progress->setValue( y );
+      QApplication::processEvents();
     }
-    progress->setValue( y );
-    QApplication::processEvents();
 
     for ( int x = 0; x < hmapWidth; x += maxLineSize )
     {
@@ -317,20 +323,26 @@ bool KadasViewshedFilter::computeViewshed(
 
   // Compute viewshed
   int roi = std::sqrt( std::pow( hmapWidth, 2 ) + std::pow( hmapHeight, 2 ) );
-  progress->setLabelText( QApplication::translate( "KadasViewshedFilter", "Computing viewshed..." ) );
-  progress->setRange( 0, 8 * roi );
+  if ( progress )
+  {
+    progress->setLabelText( QApplication::translate( "KadasViewshedFilter", "Computing viewshed..." ) );
+    progress->setRange( 0, 8 * roi );
+  }
 
   QVector<unsigned char> viewshed( hmapWidth * hmapHeight, 127 );
   for ( int radiusNumber = 0; radiusNumber < 8 * roi; ++radiusNumber )
   {
-    if ( progress->wasCanceled() )
+    if ( progress )
     {
-      GDALClose( inputDataset );
-      GDALClose( outputDataset );
-      return false;
+      if ( progress->wasCanceled() )
+      {
+        GDALClose( inputDataset );
+        GDALClose( outputDataset );
+        return false;
+      }
+      progress->setValue( radiusNumber );
+      QApplication::processEvents();
     }
-    progress->setValue( radiusNumber );
-    QApplication::processEvents();
 
     int target[2];
     if ( radiusNumber <= roi )
