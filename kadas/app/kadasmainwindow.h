@@ -140,6 +140,7 @@ class KadasMainWindow : public QMainWindow, private Ui::KadasWindowBase, private
     void onLanguageChanged( int idx );
     void onNumericInputCheckboxToggled( bool checked );
     void onSnappingChanged( bool enabled );
+    void onSnappingToleranceChanged( int tolerance );
     void setMapScale();
     void setMapMagnifier( double val );
     void toggleScaleLock( bool active );
