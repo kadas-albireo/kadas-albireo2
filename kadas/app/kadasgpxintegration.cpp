@@ -165,9 +165,10 @@ bool KadasGpxIntegration::importGpx( const QString &filename, QString &errorMsg 
     waypoint->setName( name );
     layer->addItem( waypoint );
   }
-  const auto readRouteParts = []( const QDomElement &el, const QString &tagName ) {
+  // Adds one route item from the points under ptsParent, named after el (the <rte> or <trk>).
+  const auto addRoute = [layer]( const QDomElement &el, const QDomElement &ptsParent, const QString &ptTagName ) {
     auto *line = new QgsLineString();
-    const QDomNodeList pts = ( tagName == QStringLiteral( "trk" ) ) ? el.firstChildElement( "trkseg" ).elementsByTagName( "trkpt" ) : el.elementsByTagName( "rtept" );
+    const QDomNodeList pts = ptsParent.elementsByTagName( ptTagName );
     for ( int j = 0, m = pts.size(); j < m; ++j )
     {
       const QDomElement ptEl = pts.at( j ).toElement();
@@ -175,29 +176,26 @@ bool KadasGpxIntegration::importGpx( const QString &filename, QString &errorMsg 
       const double lon = ptEl.attribute( "lon" ).toDouble();
       line->addVertex( QgsPoint( lon, lat ) );
     }
-    return line;
+    auto *route = new KadasGpxRouteAnnotationItem( line );
+    route->setName( el.firstChildElement( "name" ).text() );
+    route->setNumber( el.firstChildElement( "number" ).text() );
+    layer->addItem( route );
   };
   const QDomNodeList rtes = doc.elementsByTagName( "rte" );
   for ( int i = 0, n = rtes.size(); i < n; ++i )
   {
     const QDomElement rteEl = rtes.at( i ).toElement();
-    const QString name = rteEl.firstChildElement( "name" ).text();
-    const QString number = rteEl.firstChildElement( "number" ).text();
-    auto *route = new KadasGpxRouteAnnotationItem( readRouteParts( rteEl, QStringLiteral( "rte" ) ) );
-    route->setName( name );
-    route->setNumber( number );
-    layer->addItem( route );
+    addRoute( rteEl, rteEl, QStringLiteral( "rtept" ) );
   }
+  // A track is broken into segments wherever the recording paused; each becomes its own route rather than being joined across the gap.
   const QDomNodeList trks = doc.elementsByTagName( "trk" );
   for ( int i = 0, n = trks.size(); i < n; ++i )
   {
     const QDomElement trkEl = trks.at( i ).toElement();
-    const QString name = trkEl.firstChildElement( "name" ).text();
-    const QString number = trkEl.firstChildElement( "number" ).text();
-    auto *route = new KadasGpxRouteAnnotationItem( readRouteParts( trkEl, QStringLiteral( "trk" ) ) );
-    route->setName( name );
-    route->setNumber( number );
-    layer->addItem( route );
+    for ( QDomElement segEl = trkEl.firstChildElement( "trkseg" ); !segEl.isNull(); segEl = segEl.nextSiblingElement( "trkseg" ) )
+    {
+      addRoute( trkEl, segEl, QStringLiteral( "trkpt" ) );
+    }
   }
   return true;
 }
