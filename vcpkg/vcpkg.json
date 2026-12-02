@@ -127,6 +127,11 @@
     {
       "name": "libspatialindex",
       "version": "2.0.0"
+    },
+    {
+      "name": "pcre2",
+      "version": "10.49",
+      "port-version": 3
     }
   ]
 }
