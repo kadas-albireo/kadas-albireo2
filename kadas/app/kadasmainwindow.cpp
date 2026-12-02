@@ -1372,6 +1372,10 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
     return;
   }
   QgsAbstractDataSourceWidget *dialog = provider->createDataSourceWidget( this, QgsGuiUtils::ModalDialogFlags, QgsProviderRegistry::WidgetMode::Standalone );
+  if ( !dialog )
+  {
+    return;
+  }
   dialog->setMapCanvas( mMapCanvas );
   dialog->setAttribute( Qt::WA_DeleteOnClose );
   // Source select widgets are designed to be embedded in QGIS' data source manager, which provides the
@@ -1396,7 +1400,11 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
       case Qgis::LayerType::VectorTile:
         kApp->addVectorTileLayer( uri, baseName );
         break;
+      case Qgis::LayerType::TiledScene:
+        kApp->addTiledSceneLayer( uri, baseName, providerKey );
+        break;
       default:
+        kApp->mainWindow()->messageBar()->pushWarning( tr( "Add layer" ), tr( "Layer type not supported" ) );
         break;
     }
   } );

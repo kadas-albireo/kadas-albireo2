@@ -38,6 +38,7 @@
 #include <qgis/qgsmbtiles.h>
 #include <qgis/qgsmessagelog.h>
 #include <qgis/qgsvectortilelayer.h>
+#include <qgis/qgstiledscenelayer.h>
 #include <qgis/qgsprojectstorageregistry.h>
 #include <qgis/qgsprojectstorage.h>
 #include <qgis/qgsmaplayerfactory.h>
@@ -1096,6 +1097,11 @@ QgsRasterLayer *KadasAppLayerHandling::addRasterLayer( const QString &uri, const
 QgsMeshLayer *KadasAppLayerHandling::addMeshLayer( const QString &uri, const QString &baseName, const QString &provider )
 {
   return addLayerPrivate<QgsMeshLayer>( Qgis::LayerType::Mesh, uri, baseName, provider, true );
+}
+
+QgsTiledSceneLayer *KadasAppLayerHandling::addTiledSceneLayer( const QString &uri, const QString &baseName, const QString &provider, bool showWarningOnInvalid )
+{
+  return addLayerPrivate<QgsTiledSceneLayer>( Qgis::LayerType::TiledScene, uri, baseName, provider, showWarningOnInvalid );
 }
 
 QList<QgsMapLayer *> KadasAppLayerHandling::addGdalRasterLayers( const QStringList &uris, bool &ok, bool showWarningOnInvalid )
