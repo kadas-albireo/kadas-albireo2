@@ -224,14 +224,7 @@ void KadasCatalogProvider::parseWMTSLayerCapabilities(
                       "&layers=%1&crs=%2&format=%3&tileMatrixSet=%4"
                       "&styles=%5&url=%6%7"
   )
-                      .arg( layerid )
-                      .arg( supportedCrs )
-                      .arg( imgFormat )
-                      .arg( tileMatrixSet )
-                      .arg( styleId )
-                      .arg( url )
-                      .arg( extraParams )
-                      .arg( authCfg );
+                      .arg( layerid, supportedCrs, imgFormat, tileMatrixSet, styleId, url, extraParams, authCfg );
   mimeDataUri.uri += "&tileDimensions=" + dimensionParams; // Add this last because it contains % (from %3D) which confuses .arg
   mimeData = QgsMimeDataUtils::encodeUriList( QgsMimeDataUtils::UriList() << mimeDataUri );
   mimeData->setProperty( "metadataUrl", layerInfoUrl );
@@ -300,8 +293,8 @@ bool KadasCatalogProvider::parseWMSLayerCapabilities(
     return false;
   }
 
-  QString imgFormat = imgFormats[0];
-  // Prefer png or jpeg
+  // Prefer png or jpeg. Without any GetMap format in the capabilities (i.e. partially parsed)
+  QString imgFormat = imgFormats.value( 0, QStringLiteral( "image/png" ) );
   if ( imgFormats.contains( "image/png" ) )
   {
     imgFormat = "image/png";
@@ -323,11 +316,7 @@ bool KadasCatalogProvider::parseWMSLayerCapabilities(
                       "&IgnoreReportedLayerExtents=1&crs=%1&format=%2"
                       "%3&url=%4"
   )
-                      .arg( supportedCrs[0] )
-                      .arg( imgFormat )
-                      .arg( subLayerParams )
-                      .arg( url )
-                      .arg( authCfg );
+                      .arg( supportedCrs[0], imgFormat, subLayerParams, url, authCfg );
   mimeData = QgsMimeDataUtils::encodeUriList( QgsMimeDataUtils::UriList() << mimeDataUri );
   mimeData->setProperty( "metadataUrl", layerInfoUrl );
   return true;

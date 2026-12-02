@@ -186,6 +186,8 @@ class ParsingProvider : public KadasCatalogProvider
     using KadasCatalogProvider::parseWMSFormats;
     using KadasCatalogProvider::parseWMSLayerCapabilities;
     using KadasCatalogProvider::parseWMSLayerCrs;
+    using KadasCatalogProvider::parseWMTSLayerCapabilities;
+    using KadasCatalogProvider::parseWMTSTileMatrixSets;
 };
 
 //! Provider without network, which adds the given leaves and reports the given errors once loaded
@@ -266,6 +268,8 @@ class TestKadasCatalogProviders : public QObject
     void wmsLayerInheritsCrsOfNearestAncestor();
     void wmsLayerWithoutAnyCrsIsSkipped();
     void wmsLayerUsesSrsOfWms111();
+    void wmsLayerWithoutFormatsUsesPng();
+    void layerUriKeepsPercentEncodedUrl();
 
     // Browser
     void reloadCountsEachProviderOnce();
@@ -637,6 +641,48 @@ void TestKadasCatalogProviders::wmsLayerUsesSrsOfWms111()
   mimeData = nullptr;
   QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "inheriting" ), "Inheriting", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
   QCOMPARE( decodedUri( mimeData ).supportedCrs, QStringList() << "EPSG:2056" );
+}
+
+void TestKadasCatalogProviders::wmsLayerWithoutFormatsUsesPng()
+{
+  QDomDocument doc;
+  QVERIFY( doc.setContent( QByteArrayLiteral(
+    "<WMS_Capabilities><Capability>"
+    "<Layer><Title>Root</Title><CRS>EPSG:2056</CRS><Layer><Name>plain</Name><Title>Plain</Title></Layer></Layer>"
+    "</Capability></WMS_Capabilities>"
+  ) ) );
+  ParsingProvider provider( mBrowser.get() );
+  QVERIFY( provider.parseWMSFormats( doc ).isEmpty() );
+
+  QMimeData *mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "plain" ), "Plain", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  const QString uri = decodedUri( mimeData ).uri;
+  QVERIFY2( uri.contains( "format=image/png" ), qPrintable( uri ) );
+}
+
+void TestKadasCatalogProviders::layerUriKeepsPercentEncodedUrl()
+{
+  const QString url = QStringLiteral( "http://example.com/wms?map=%2Fdata%2Fx.map" );
+  ParsingProvider provider( mBrowser.get() );
+
+  QDomDocument wms;
+  QVERIFY( wms.setContent( mServer->fixtureContent( QStringLiteral( "common/wms_nested.xml" ) ) ) );
+  QMimeData *mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( wms, "plain" ), "Plain", provider.parseWMSFormats( wms ), QStringList(), url, QString(), QStringLiteral( "authcfg1" ), mimeData ) );
+  QString uri = decodedUri( mimeData ).uri;
+  QVERIFY2( uri.contains( "url=" + url ), qPrintable( uri ) );
+  QVERIFY2( uri.contains( "authCfg=authcfg1" ), qPrintable( uri ) );
+
+  QDomDocument wmts;
+  QVERIFY( wmts.setContent( mServer->fixtureContent( QStringLiteral( "common/wmts.xml" ) ) ) );
+  const QDomElement layerItem = wmts.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ).firstChildElement( "Layer" );
+  QString title = QStringLiteral( "Tiles" );
+  QString layerid;
+  mimeData = nullptr;
+  provider.parseWMTSLayerCapabilities( layerItem, provider.parseWMTSTileMatrixSets( wmts ), url, QString(), QStringLiteral( "&referer=x" ), title, layerid, QStringLiteral( "authcfg1" ), mimeData );
+  uri = decodedUri( mimeData ).uri;
+  QVERIFY2( uri.contains( "url=" + url + "&referer=x" ), qPrintable( uri ) );
+  QVERIFY2( uri.contains( "authCfg=authcfg1" ), qPrintable( uri ) );
 }
 
 void TestKadasCatalogProviders::wmsLayerWithoutAnyCrsIsSkipped()
