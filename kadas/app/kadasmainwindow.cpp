@@ -1374,6 +1374,12 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
   QgsAbstractDataSourceWidget *dialog = provider->createDataSourceWidget( this, QgsGuiUtils::ModalDialogFlags, QgsProviderRegistry::WidgetMode::Standalone );
   dialog->setMapCanvas( mMapCanvas );
   dialog->setAttribute( Qt::WA_DeleteOnClose );
+  // Source select widgets are designed to be embedded in QGIS' data source manager, which provides the
+  // outer padding, so their top-level layout has zero margins. Restore the style's dialog margins when standalone.
+  if ( QLayout *layout = dialog->layout() )
+  {
+    layout->unsetContentsMargins();
+  }
   QString sourceProvider = provider->providerKey();
   // TODO
   //  connect(dialog, &QgsAbstractDataSourceWidget::addDatabaseLayers, kApp, &KadasApplication::addDatabaseLayers);
