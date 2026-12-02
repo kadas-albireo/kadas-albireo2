@@ -177,7 +177,12 @@ void KadasArcGisRestCatalogProvider::parseWMTSDo()
       // Layers
       for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ), "Layer" ) )
       {
-        QString title, layerid;
+        QString layerid;
+        QString title = layerItem.firstChildElement( "ows:Title" ).text();
+        if ( title.isEmpty() )
+        {
+          title = layerItem.firstChildElement( "ows:Identifier" ).text();
+        }
         QMimeData *mimeData;
         parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, url, "", "", title, layerid, QString(), mimeData );
         mBrowser->addItem( getCategoryItem( catTitles, QStringList() ), title, -1, true, mimeData );

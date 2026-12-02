@@ -307,6 +307,8 @@ class TestKadasCatalogProviders : public QObject
     {
         QString title;
         QString uri;
+        //! Name of the layer once added to the map
+        QString layerName;
     };
 
     struct LoadResult
@@ -331,6 +333,16 @@ class TestKadasCatalogProviders : public QObject
           {
             if ( leaf.title == title )
               return leaf.uri;
+          }
+          return QString();
+        }
+
+        QString layerName( const QString &title ) const
+        {
+          for ( const Leaf &leaf : leaves )
+          {
+            if ( leaf.title == title )
+              return leaf.layerName;
           }
           return QString();
         }
@@ -376,7 +388,8 @@ void TestKadasCatalogProviders::collectLeaves( const QAbstractItemModel *model, 
     if ( !encodedUri.isEmpty() )
     {
       // Decode it to compare against the plain data source uri (the encoding escapes colons)
-      leaves.append( { model->data( index, Qt::DisplayRole ).toString(), QgsMimeDataUtils::Uri( encodedUri ).uri } );
+      const QgsMimeDataUtils::Uri uri( encodedUri );
+      leaves.append( { model->data( index, Qt::DisplayRole ).toString(), uri.uri, uri.name } );
     }
     collectLeaves( model, index, leaves );
   }
@@ -947,6 +960,8 @@ void TestKadasCatalogProviders::vbsListsWmsAndWmtsLayers()
   QCOMPARE( result.titles(), QStringList() << "VBS nested" << "VBS plain" << "VBS tiles" );
   QVERIFY2( result.uri( "VBS nested" ).contains( "crs=EPSG:2056" ), qPrintable( result.uri( "VBS nested" ) ) );
   QVERIFY2( result.uri( "VBS plain" ).contains( "crs=EPSG:21781" ), qPrintable( result.uri( "VBS plain" ) ) );
+  // The added WMTS layer is named with the title of the capabilities
+  QCOMPARE( result.layerName( "VBS tiles" ), QStringLiteral( "Tiles" ) );
 }
 
 void TestKadasCatalogProviders::vbsKeepsLayersOfCapabilitiesWithTrailingContent()
@@ -998,9 +1013,9 @@ void TestKadasCatalogProviders::arcGisRestListsWmsAndWmtsServices()
   LoadResult result;
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QCOMPARE( result.errorCount, 0 );
-  // The WMS service is listed with its root layer, the cached service with its WMTS layer (without title)
-  QCOMPARE( result.leaves.size(), 2 );
-  QVERIFY2( !result.uri( "Root layer" ).isEmpty(), qPrintable( result.titles().join( ", " ) ) );
+  // The WMS service is listed with its root layer, the cached service with its WMTS layer
+  QCOMPARE( result.titles(), QStringList() << "Root layer" << "Tiles" );
+  QCOMPARE( result.layerName( "Tiles" ), QStringLiteral( "Tiles" ) );
 }
 
 void TestKadasCatalogProviders::arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent()

@@ -156,9 +156,14 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
         QString layerid = layerItem.firstChildElement( "ows:Identifier" ).text();
         if ( entries->contains( layerid ) )
         {
-          QString title;
           QMimeData *mimeData;
           const ResultEntry &entry = ( *entries )[layerid];
+          // Like WMS layers, the layer is named with the title of the capabilities
+          QString title = layerItem.firstChildElement( "ows:Title" ).text();
+          if ( title.isEmpty() )
+          {
+            title = entry.title;
+          }
           parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, reply->request().url().toString(), entry.metadataUrl, QString( "&referer=%1" ).arg( referer ), title, layerid, QString(), mimeData );
           QStringList sortIndices = entry.sortIndices.split( "/" );
           mBrowser->addItem( getCategoryItem( entry.category.split( "/" ), sortIndices ), entry.title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
