@@ -14,9 +14,8 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <QHBoxLayout>
 #include <QLabel>
-#include <QVBoxLayout>
+#include <QMainWindow>
 #include <QWidget>
 #include <QtTest/QTest>
 
@@ -72,23 +71,15 @@ void TestKadasSidePanelReflow::settle()
 void TestKadasSidePanelReflow::showAndHideKeepsScale()
 {
   // Wire the canvas and the right-edge host like KadasMainWindow does.
-  QWidget window;
-  QVBoxLayout *outerLayout = new QVBoxLayout( &window );
-  outerLayout->setContentsMargins( 0, 0, 0, 0 );
-
-  QHBoxLayout *canvasRow = new QHBoxLayout();
-  canvasRow->setContentsMargins( 0, 0, 0, 0 );
-  canvasRow->setSpacing( 0 );
+  QMainWindow window;
 
   QgsMapCanvas *canvas = new QgsMapCanvas();
   canvas->setDestinationCrs( QgsCoordinateReferenceSystem( QStringLiteral( "EPSG:3857" ) ) );
-  canvasRow->addWidget( canvas, 1 );
+  window.setCentralWidget( canvas );
 
   KadasSidePanelHost *host = new KadasSidePanelHost( KadasSidePanelHost::Edge::Right );
   host->setMapCanvas( canvas );
-  canvasRow->addWidget( host, 0 );
-
-  outerLayout->addLayout( canvasRow );
+  window.addDockWidget( Qt::RightDockWidgetArea, host );
 
   window.resize( 900, 600 );
   window.show();
@@ -141,34 +132,23 @@ void TestKadasSidePanelReflow::showAndHideKeepsScale()
 }
 
 /**
- * Reproduces the compounding zoom-out seen when the catalog column inside the
- * layer tree panel is shown and hidden repeatedly. That toggle does not add or
- * remove a panel: it resizes the docked panel in place
- * (KadasMainWindow::setLayersWidgetWidth), bracketed by
- * beginPanelResize()/endPanelResize(). Every cycle that ends at the original
- * panel width must also end at the original scale and anchored edge.
+ * Reproduces in-place dock width changes. The left-edge host changes the
+ * panel width while the map canvas shares the remaining window width. Every
+ * intermediate state and the final round trip must retain scale and edge.
  */
 void TestKadasSidePanelReflow::togglingPanelWidthKeepsScale()
 {
-  QWidget window;
-  QVBoxLayout *outerLayout = new QVBoxLayout( &window );
-  outerLayout->setContentsMargins( 0, 0, 0, 0 );
-
-  QHBoxLayout *canvasRow = new QHBoxLayout();
-  canvasRow->setContentsMargins( 0, 0, 0, 0 );
-  canvasRow->setSpacing( 0 );
+  QMainWindow window;
 
   // The layer tree panel sits on the left edge, so the canvas' right edge is
   // the anchored one.
   KadasSidePanelHost *host = new KadasSidePanelHost( KadasSidePanelHost::Edge::Left );
-  canvasRow->addWidget( host, 0 );
 
   QgsMapCanvas *canvas = new QgsMapCanvas();
   canvas->setDestinationCrs( QgsCoordinateReferenceSystem( QStringLiteral( "EPSG:3857" ) ) );
-  canvasRow->addWidget( canvas, 1 );
+  window.setCentralWidget( canvas );
   host->setMapCanvas( canvas );
-
-  outerLayout->addLayout( canvasRow );
+  window.addDockWidget( Qt::LeftDockWidgetArea, host );
 
   window.resize( 900, 600 );
   window.show();
