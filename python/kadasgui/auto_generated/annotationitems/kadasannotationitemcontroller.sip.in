@@ -40,7 +40,7 @@ Human-readable name for the item kind (used by UI; tr-able).
 %End
 
 
-    virtual QgsAnnotationItem *createItem() const = 0;
+    virtual QgsAnnotationItem *createItem() const = 0 /Factory/;
 %Docstring
 Creates a fresh annotation item. Caller takes ownership.
 %End
@@ -173,14 +173,14 @@ Applies persisted style defaults to ``item`` on creation.
 Stores ``item``'s current style as the new persisted defaults.
 %End
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
 %Docstring
 Returns a style editor widget for this item type, or None if none.
 Caller takes ownership.
 %End
 
 
-    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
+    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const /Factory/;
 %Docstring
 Returns freshly allocated shadow items for QGIS compatibility; caller
 takes ownership.

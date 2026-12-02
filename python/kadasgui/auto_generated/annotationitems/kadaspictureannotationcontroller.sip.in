@@ -27,7 +27,7 @@ Controller for stock \c :py:class:`QgsAnnotationPictureItem` (type id \c
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
@@ -80,7 +80,7 @@ Re-render the layer live while dragging (the outline band is a poor
 stand-in for the image).
 %End
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
 
 
     virtual void populateContextMenu( QgsAnnotationItem *item, QMenu *menu, const KadasEditContext &editContext, const QgsPointXY &clickPos, const KadasAnnotationItemContext &ctx );

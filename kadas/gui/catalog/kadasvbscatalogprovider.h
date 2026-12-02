@@ -25,7 +25,7 @@ class KADAS_GUI_EXPORT KadasVBSCatalogProvider : public KadasCatalogProvider
 {
     Q_OBJECT
   public:
-    KadasVBSCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser, const QMap<QString, QString> &params );
+    KadasVBSCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser SIP_TRANSFERTHIS, const QMap<QString, QString> &params );
     void load() override;
 
   private slots:

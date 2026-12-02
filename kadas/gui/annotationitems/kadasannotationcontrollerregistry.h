@@ -20,6 +20,8 @@
 #include <QHash>
 #include <QString>
 
+#include <qgis/qgis_sip.h>
+
 #include "kadas/gui/kadas_gui.h"
 
 class KadasAnnotationItemController;
@@ -37,7 +39,7 @@ class KADAS_GUI_EXPORT KadasAnnotationControllerRegistry
     ~KadasAnnotationControllerRegistry();
 
     //! Registers \a controller under its itemType(); takes ownership and replaces any existing.
-    void addController( KadasAnnotationItemController *controller );
+    void addController( KadasAnnotationItemController *controller SIP_TRANSFER );
 
     //! Returns the controller for type id \a typeId, or nullptr.
     KadasAnnotationItemController *controllerFor( const QString &typeId ) const;

@@ -28,7 +28,7 @@ Controller for stock \c :py:class:`QgsAnnotationPolygonItem` (type id \c
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
@@ -81,7 +81,7 @@ Controller for stock \c :py:class:`QgsAnnotationPolygonItem` (type id \c
 
     virtual void persistStyle( const QgsAnnotationItem *item ) const;
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
 
 
 

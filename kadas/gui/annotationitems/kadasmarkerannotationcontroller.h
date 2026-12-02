@@ -30,7 +30,7 @@ class KADAS_GUI_EXPORT KadasMarkerAnnotationController : public KadasAnnotationI
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
     QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override;
 
@@ -66,7 +66,7 @@ class KADAS_GUI_EXPORT KadasMarkerAnnotationController : public KadasAnnotationI
 
     void applyPersistedStyle( QgsAnnotationItem *item ) const override;
     void persistStyle( const QgsAnnotationItem *item ) const override;
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY;
 
 #ifndef SIP_RUN
     static const QgsSettingsEntryInteger *settingsShape;

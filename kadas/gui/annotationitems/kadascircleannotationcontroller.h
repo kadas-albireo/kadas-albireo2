@@ -27,7 +27,7 @@ class KADAS_GUI_EXPORT KadasCircleAnnotationController : public KadasAnnotationI
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
     QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override;
 #ifndef SIP_RUN
@@ -59,9 +59,9 @@ class KADAS_GUI_EXPORT KadasCircleAnnotationController : public KadasAnnotationI
     QString asKml( const QgsAnnotationItem *item, const QgsCoordinateReferenceSystem &itemCrs, const QgsRenderContext &renderContext, QuaZip *kmzZip = nullptr ) const override;
 #endif
 
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY;
 
-    QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override;
+    QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override SIP_FACTORY;
     QStringList shadowIds( const QgsAnnotationItem *item ) const override;
     void setShadowIds( QgsAnnotationItem *item, const QStringList &ids ) const override;
 

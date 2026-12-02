@@ -55,7 +55,7 @@ default false.
 %End
 
 
-    void setExtraTopWidget( QWidget *widget );
+    void setExtraTopWidget( QWidget *widget /Transfer/ );
 %Docstring
 Inserts a custom widget into the bottom-bar top row; call before \c
 :py:func:`~KadasMapToolEditAnnotationItem.activate`, ownership

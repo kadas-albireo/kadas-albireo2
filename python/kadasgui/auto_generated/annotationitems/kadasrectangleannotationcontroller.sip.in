@@ -25,7 +25,7 @@ Controller for KadasRectangleAnnotationItem (type id "kadas:rectangle").
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
@@ -76,10 +76,10 @@ Controller for KadasRectangleAnnotationItem (type id "kadas:rectangle").
 
     virtual void persistStyle( const QgsAnnotationItem *item ) const;
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
 
 
-    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
+    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const /Factory/;
 
     virtual QStringList shadowIds( const QgsAnnotationItem *item ) const;
 

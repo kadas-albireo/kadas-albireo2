@@ -139,7 +139,7 @@ class KADAS_GUI_EXPORT KadasAnnotationItemController
     // ----- Factory ---------------------------------------------------------
 
     //! Creates a fresh annotation item. Caller takes ownership.
-    virtual QgsAnnotationItem *createItem() const = 0;
+    virtual QgsAnnotationItem *createItem() const = 0 SIP_FACTORY;
 
     // ----- Edit nodes (snap & vertex handles) ------------------------------
 
@@ -311,7 +311,7 @@ class KADAS_GUI_EXPORT KadasAnnotationItemController
     virtual void persistStyle( const QgsAnnotationItem *item ) const { Q_UNUSED( item ); }
 
     //! Returns a style editor widget for this item type, or nullptr if none. Caller takes ownership.
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const SIP_FACTORY
     {
       Q_UNUSED( parent );
       return nullptr;
@@ -320,7 +320,7 @@ class KADAS_GUI_EXPORT KadasAnnotationItemController
     // ----- QGIS-compat shadows --------------------------------------------
 
     //! Returns freshly allocated shadow items for QGIS compatibility; caller takes ownership.
-    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const
+    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const SIP_FACTORY
     {
       Q_UNUSED( item );
       Q_UNUSED( ctx );

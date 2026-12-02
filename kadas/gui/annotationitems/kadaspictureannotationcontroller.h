@@ -33,7 +33,7 @@ class KADAS_GUI_EXPORT KadasPictureAnnotationController : public KadasAnnotation
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
     QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override;
 
@@ -63,7 +63,7 @@ class KADAS_GUI_EXPORT KadasPictureAnnotationController : public KadasAnnotation
     //! Re-render the layer live while dragging (the outline band is a poor stand-in for the image).
     bool liveRepaintOnEdit() const override { return true; }
 
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY;
 
     void populateContextMenu( QgsAnnotationItem *item, QMenu *menu, const KadasEditContext &editContext, const QgsPointXY &clickPos, const KadasAnnotationItemContext &ctx ) override;
 

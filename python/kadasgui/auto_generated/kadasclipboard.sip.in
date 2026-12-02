@@ -48,7 +48,7 @@ class KadasClipboard : QObject
 
     bool hasFormat( const QString &format ) const;
 
-    void setMimeData( QMimeData *mimeData );
+    void setMimeData( QMimeData *mimeData /Transfer/ );
 
     const QMimeData *mimeData();
 

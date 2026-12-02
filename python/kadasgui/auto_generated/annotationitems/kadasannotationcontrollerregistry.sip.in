@@ -11,6 +11,7 @@
 
 
 
+
 class KadasAnnotationControllerRegistry
 {
 %Docstring(signature="appended")
@@ -29,7 +30,7 @@ Returns the process-wide registry instance.
 
     ~KadasAnnotationControllerRegistry();
 
-    void addController( KadasAnnotationItemController *controller );
+    void addController( KadasAnnotationItemController *controller /Transfer/ );
 %Docstring
 Registers ``controller`` under its
 :py:func:`~KadasAnnotationControllerRegistry.itemType`; takes ownership

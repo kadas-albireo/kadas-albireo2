@@ -31,10 +31,10 @@ class KadasPinAnnotationItem : QgsAnnotationMarkerItem
 
     virtual bool readXml( const QDomElement &element, const QgsReadWriteContext &context );
 
-    virtual KadasPinAnnotationItem *clone() const;
+    virtual KadasPinAnnotationItem *clone() const /Factory/;
 
 
-    static KadasPinAnnotationItem *create();
+    static KadasPinAnnotationItem *create() /Factory/;
 
     QString name() const;
     void setName( const QString &name );

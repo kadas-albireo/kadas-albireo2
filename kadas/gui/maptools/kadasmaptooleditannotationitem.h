@@ -69,7 +69,7 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     void setItemFactory( std::function<QgsAnnotationItem *()> factory ) SIP_SKIP { mItemFactory = std::move( factory ); }
 
     //! Inserts a custom widget into the bottom-bar top row; call before \c activate(), ownership transfers.
-    void setExtraTopWidget( QWidget *widget ) { mExtraTopWidget = widget; }
+    void setExtraTopWidget( QWidget *widget SIP_TRANSFER ) { mExtraTopWidget = widget; }
 
     //! The annotation item the tool is currently driving (may be null).
     QgsAnnotationItem *currentItem() const { return mItem; }
