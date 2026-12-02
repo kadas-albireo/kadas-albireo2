@@ -67,15 +67,16 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
   if ( !curve || curve->numPoints() < 2 )
     return;
 
+  const double dpiScale = KadasAnnotationItemController::outputDpiScale( context );
   QFont font = mLabelFont;
-  font.setPointSizeF( font.pointSizeF() * KadasAnnotationItemController::outputDpiScale( context ) );
+  font.setPointSizeF( font.pointSizeF() * dpiScale );
   QFontMetrics metrics( font );
   const QSize labelSize = metrics.size( 0, mName );
 
   QPainterPath path;
   path.addText( QPointF( 0, 0 ), font, mName );
 
-  const double interval = labelSize.width() + 150;
+  const double interval = labelSize.width() + 150 * dpiScale;
   double walkDist = 0;
 
   QColor labelColor = mLabelColor.isValid() ? mLabelColor : ( symbol() ? symbol()->color() : QColor( Qt::yellow ) );
@@ -126,7 +127,7 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
       painter->translate( pos );
       painter->rotate( angle );
       painter->setBrush( QBrush( strokeColor ) );
-      painter->setPen( QPen( bufferColor, 2 ) );
+      painter->setPen( QPen( bufferColor, 2 * dpiScale ) );
       painter->drawPath( path );
       painter->setBrush( QBrush( labelColor ) );
       painter->setPen( Qt::NoPen );
