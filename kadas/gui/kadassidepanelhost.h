@@ -18,6 +18,7 @@
 #define KADASSIDEPANELHOST_H
 
 #include <QPixmap>
+#include <QTimer>
 #include <QWidget>
 
 #include "kadas/gui/kadas_gui.h"
@@ -26,7 +27,6 @@
 
 class QEvent;
 class QLabel;
-class QTimer;
 class QVBoxLayout;
 class QgsMapCanvas;
 
