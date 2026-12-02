@@ -19,6 +19,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QVariantMap>
 
 #include "kadas/core/kadas.h"
 
@@ -53,6 +54,20 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
 
   protected:
     KadasCatalogBrowser *mBrowser;
+
+    /**
+     * Parses the body of \a reply as a JSON object into \a json.
+     * A body which is not a JSON object (i.e. an HTML login page of a proxy returned with HTTP status 200) is logged
+     * and, if \a reportError is set, reported to the browser. Returns false in that case.
+     */
+    bool parseJsonReply( QNetworkReply *reply, const QString &what, QVariantMap &json, bool reportError = true ) SIP_SKIP;
+    /**
+     * Parses the body of \a reply as XML into \a doc.
+     * Parse errors alone are only logged, since the partially parsed document still contains all layers i.e. if there is content after the root element.
+     * A document without the \a rootElement (i.e. an HTML login page of a proxy returned with HTTP status 200) is logged
+     * and, if \a reportError is set, reported to the browser. Returns false in that case.
+     */
+    bool parseCapabilitiesReply( QNetworkReply *reply, const QString &what, const QString &rootElement, QDomDocument &doc, bool reportError = true ) SIP_SKIP;
 
     QList<QDomNode> childrenByTagName( const QDomElement &element, const QString &tagName ) const;
     QMap<QString, QString> parseWMTSTileMatrixSets( const QDomDocument &doc ) const;

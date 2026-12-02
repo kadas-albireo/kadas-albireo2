@@ -14,7 +14,11 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <QDomDocument>
 #include <QDomElement>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
 #include <QNetworkReply>
 #include <QSet>
 #include <QUrl>
@@ -24,6 +28,7 @@
 #include <qgis/qgsmimedatautils.h>
 #include <qgis/qgslogger.h>
 
+#include "kadas/core/kadaslogger.h"
 #include "kadas/gui/kadascatalogbrowser.h"
 #include "kadas/gui/kadascatalogprovider.h"
 
@@ -69,6 +74,65 @@ QString KadasCatalogProvider::redactedText( QString text, const QList<QUrl> &url
 QString KadasCatalogProvider::redactedErrorString( QNetworkReply *reply )
 {
   return redactedText( reply->errorString(), { reply->request().url(), reply->url() } );
+}
+
+static QString replyStart( QNetworkReply *reply, const QByteArray &data )
+{
+  return KadasCatalogProvider::redactedText( QString::fromUtf8( data.left( 300 ) ).simplified(), { reply->request().url(), reply->url() } );
+}
+
+bool KadasCatalogProvider::parseJsonReply( QNetworkReply *reply, const QString &what, QVariantMap &json, bool reportError )
+{
+  const QByteArray data = reply->readAll();
+  QJsonParseError parseError;
+  const QJsonDocument doc = QJsonDocument::fromJson( data, &parseError );
+  QString error;
+  if ( parseError.error != QJsonParseError::NoError )
+  {
+    error = parseError.errorString();
+  }
+  else if ( !doc.isObject() )
+  {
+    error = QStringLiteral( "reply is not a JSON object" );
+  }
+  if ( !error.isEmpty() )
+  {
+    KadasDebugError( QString( "Error parsing %1 from %2: %3 (content type '%4', reply: '%5')" )
+                       .arg( what, redactedUrl( reply->request().url() ), error, reply->header( QNetworkRequest::ContentTypeHeader ).toString(), replyStart( reply, data ) ) );
+    if ( reportError )
+    {
+      mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( tr( "Invalid reply: %1" ).arg( error ), reply->request().url().host() ) );
+    }
+    json.clear();
+    return false;
+  }
+  json = doc.object().toVariantMap();
+  return true;
+}
+
+bool KadasCatalogProvider::parseCapabilitiesReply( QNetworkReply *reply, const QString &what, const QString &rootElement, QDomDocument &doc, bool reportError )
+{
+  const QByteArray data = reply->readAll();
+  const QDomDocument::ParseResult parseResult = doc.setContent( data );
+  if ( !parseResult )
+  {
+    // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
+    KadasDebugError(
+      QString( "Error parsing %1 from %2: %3 (line %4, column %5)" ).arg( what, redactedUrl( reply->request().url() ), parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn )
+    );
+  }
+  if ( doc.firstChildElement( rootElement ).isNull() )
+  {
+    const QString rootName = doc.documentElement().tagName();
+    KadasDebugError( QString( "Error parsing %1 from %2: expected root element '%3', got '%4' (content type '%5', reply: '%6')" )
+                       .arg( what, redactedUrl( reply->request().url() ), rootElement, rootName, reply->header( QNetworkRequest::ContentTypeHeader ).toString(), replyStart( reply, data ) ) );
+    if ( reportError )
+    {
+      mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( tr( "Invalid capabilities" ), reply->request().url().host() ) );
+    }
+    return false;
+  }
+  return true;
 }
 
 QList<QDomNode> KadasCatalogProvider::childrenByTagName( const QDomElement &element, const QString &tagName ) const

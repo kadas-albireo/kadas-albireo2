@@ -18,8 +18,6 @@
 #include <QDomDocument>
 #include <QDomNode>
 #include <QImageReader>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QUrlQuery>
@@ -145,16 +143,8 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
 
   if ( replySucceeded( reply, QStringLiteral( "catalog" ) ) )
   {
-    const QByteArray data = reply->readAll();
-    QJsonParseError parseError;
-    QVariantMap rootMap = QJsonDocument::fromJson( data, &parseError ).object().toVariantMap();
-    if ( parseError.error != QJsonParseError::NoError )
-    {
-      KadasDebugError( QString( "Error parsing catalog from %1: %2. Reply starts with: %3" )
-                         .arg( redactedUrl( reqUrl ), parseError.errorString(), redactedText( QString::fromUtf8( data.left( 500 ) ), { reqUrl, reply->url() } ) ) );
-      mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( parseError.errorString(), reqUrl.host() ) );
-    }
-    else if ( jsonReplySucceeded( rootMap, reply, QStringLiteral( "catalog" ) ) )
+    QVariantMap rootMap;
+    if ( parseJsonReply( reply, QStringLiteral( "catalog" ), rootMap ) && jsonReplySucceeded( rootMap, reply, QStringLiteral( "catalog" ) ) )
     {
       KadasDebugMsgLevel(
         QString( "Received %1 catalog entries from %2 (total %3)" ).arg( QString::number( rootMap["results"].toList().size() ), redactedUrl( reqUrl ), QString::number( rootMap["total"].toInt() ) ), 1
@@ -286,8 +276,8 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilities()
     endTask();
     return;
   }
-  const QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-  if ( !jsonReplySucceeded( rootMap, reply, what ) )
+  QVariantMap rootMap;
+  if ( !parseJsonReply( reply, what, rootMap ) || !jsonReplySucceeded( rootMap, reply, what ) )
   {
     delete entry;
     endTask();
@@ -313,18 +303,10 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
   QString layerIdentifier = reply->property( "layeridentifier" ).toString();
   QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
 
-  if ( replySucceeded( reply, QString( "WMTS capabilities of catalog entry '%1'" ).arg( entry->title ) ) )
+  const QString what = QString( "WMTS capabilities of catalog entry '%1'" ).arg( entry->title );
+  QDomDocument doc;
+  if ( replySucceeded( reply, what ) && parseCapabilitiesReply( reply, what, QStringLiteral( "Capabilities" ), doc ) )
   {
-    QDomDocument doc;
-    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-    if ( !parseResult )
-    {
-      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-      KadasDebugError( QString( "Error parsing WMTS capabilities from %1 for catalog entry '%2': %3 (line %4, column %5)" )
-                         .arg( redactedUrl( reply->request().url() ), entry->title, parseResult.errorMessage )
-                         .arg( parseResult.errorLine )
-                         .arg( parseResult.errorColumn ) );
-    }
     if ( !doc.isNull() )
     {
       QDomNodeList layerItems = doc.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ).elementsByTagName( "Layer" );
@@ -375,8 +357,8 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilities()
   QString layerName;
   if ( replySucceeded( reply, what, false ) )
   {
-    const QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-    if ( jsonReplySucceeded( rootMap, reply, what, false ) )
+    QVariantMap rootMap;
+    if ( parseJsonReply( reply, what, rootMap, false ) && jsonReplySucceeded( rootMap, reply, what, false ) )
     {
       const QVariantList layers = rootMap["layers"].toList();
       if ( !layers.isEmpty() )
@@ -407,18 +389,10 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo()
   QString layerName = reply->property( "layername" ).toString();
   QString url = entry->url;
 
-  if ( replySucceeded( reply, QString( "WMS capabilities of catalog entry '%1'" ).arg( entry->title ) ) )
+  const QString what = QString( "WMS capabilities of catalog entry '%1'" ).arg( entry->title );
+  QDomDocument doc;
+  if ( replySucceeded( reply, what ) && parseCapabilitiesReply( reply, what, QStringLiteral( "WMS_Capabilities" ), doc ) )
   {
-    QDomDocument doc;
-    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-    if ( !parseResult )
-    {
-      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-      KadasDebugError( QString( "Error parsing WMS capabilities from %1 for catalog entry '%2': %3 (line %4, column %5)" )
-                         .arg( redactedUrl( reply->request().url() ), entry->title, parseResult.errorMessage )
-                         .arg( parseResult.errorLine )
-                         .arg( parseResult.errorColumn ) );
-    }
     QStringList imgFormats = parseWMSFormats( doc );
     QStringList parentCrs;
 
@@ -495,11 +469,11 @@ void KadasArcGisPortalCatalogProvider::readAMSCapabilitiesDo()
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
   QString url = entry->url;
 
-  if ( replySucceeded( reply, QString( "map service capabilities of catalog entry '%1'" ).arg( entry->title ) ) )
+  const QString what = QString( "map service capabilities of catalog entry '%1'" ).arg( entry->title );
+  if ( replySucceeded( reply, what ) )
   {
-    QVariantMap serviceInfoMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-
-    if ( !jsonReplySucceeded( serviceInfoMap, reply, QString( "map service capabilities of catalog entry '%1'" ).arg( entry->title ) ) )
+    QVariantMap serviceInfoMap;
+    if ( !parseJsonReply( reply, what, serviceInfoMap ) || !jsonReplySucceeded( serviceInfoMap, reply, what ) )
     {
       delete entry;
       endTask();

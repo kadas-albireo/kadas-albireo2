@@ -16,8 +16,6 @@
 #include <QDomDocument>
 #include <QDomElement>
 #include <QDomNodeList>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkRequest>
 #include <QUrlQuery>
 #include <QNetworkReply>
@@ -60,9 +58,9 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
     emit finished();
     return;
   }
-  QJsonDocument doc;
-
-  QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+  // On failure the layers of the capabilities are still listed, as uncategorized
+  QVariantMap rootMap;
+  parseJsonReply( reply, QStringLiteral( "catalog" ), rootMap );
   QVariantList topCategories = rootMap.value( "results" ).toMap().value( "root" ).toMap().value( "children" ).toList();
   int topCategoriesIndice = 0;
 
@@ -125,16 +123,7 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   }
 
   QDomDocument doc;
-  const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-  if ( !parseResult )
-  {
-    // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-    KadasDebugError(
-      QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" ).arg( redactedUrl( QUrl( url ) ), parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn )
-    );
-  }
-
-  if ( doc.isNull() )
+  if ( !parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "WMS_Capabilities" ), doc ) )
   {
     emit finished();
     return;

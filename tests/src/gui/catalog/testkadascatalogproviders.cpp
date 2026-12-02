@@ -275,7 +275,8 @@ class TestKadasCatalogProviders : public QObject
     // geo.admin
     void geoAdminListsAllLeafLayers();
     void geoAdminKeepsLayersOfCapabilitiesWithTrailingContent();
-    void geoAdminHtmlCapabilitiesListNoLayer();
+    void geoAdminHtmlCapabilitiesAreReported_data();
+    void geoAdminHtmlCapabilitiesAreReported();
     void geoAdminCapabilitiesHttpErrorIsReported();
 
     // ArcGIS portal
@@ -284,14 +285,20 @@ class TestKadasCatalogProviders : public QObject
     void portalUsesRootLayerWhenWmsDetailsFail();
     void portalKeepsLayersOfCapabilitiesWithTrailingContent();
     void portalCatalogHttpErrorIsReported();
+    void portalHtmlCatalogIsReported();
+    void portalHtmlDetailsAreReported();
+    void portalHtmlWmsDetailsUseRootLayer();
 
     // VBS
     void vbsListsWmsAndWmtsLayers();
     void vbsKeepsLayersOfCapabilitiesWithTrailingContent();
+    void vbsHtmlCatalogIsReported();
+    void vbsHtmlCapabilitiesAreReported();
 
     // ArcGIS REST
     void arcGisRestListsWmsAndWmtsServices();
     void arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent();
+    void arcGisRestHtmlFolderIsReported();
 
   private:
     struct Leaf
@@ -329,6 +336,14 @@ class TestKadasCatalogProviders : public QObject
 
     //! Appended to capabilities to make them invalid XML while every layer is still parsed, like a server appending a warning
     inline static const QByteArray sTrailingContent = QByteArrayLiteral( "\n<br/><b>Warning</b>: something went wrong" );
+    //! Login page of a proxy or SSO answering with HTTP 200 in place of the requested resource
+    static CannedHttpServer::Response loginPage()
+    {
+      CannedHttpServer::Response response;
+      response.contentType = "text/html";
+      response.body = "<html><body>Please log in</body></html>";
+      return response;
+    }
 
     static void collectLeaves( const QAbstractItemModel *model, const QModelIndex &parent, QList<Leaf> &leaves );
     static QList<Leaf> catalogLeaves( KadasCatalogBrowser &browser );
@@ -707,18 +722,26 @@ void TestKadasCatalogProviders::geoAdminKeepsLayersOfCapabilitiesWithTrailingCon
   QCOMPARE( result.leaves.size(), 4 );
 }
 
-void TestKadasCatalogProviders::geoAdminHtmlCapabilitiesListNoLayer()
+void TestKadasCatalogProviders::geoAdminHtmlCapabilitiesAreReported_data()
 {
-  // i.e. a captive portal answering with HTTP 200
-  CannedHttpServer::Response wms;
-  wms.contentType = "text/html";
-  wms.body = "<html><body>Please log in</body></html";
+  QTest::addColumn<QByteArray>( "body" );
+  QTest::newRow( "well-formed" ) << QByteArrayLiteral( "<html><body>Please log in</body></html>" );
+  QTest::newRow( "malformed" ) << QByteArrayLiteral( "<html><body>Please log in</body></html" );
+}
+
+void TestKadasCatalogProviders::geoAdminHtmlCapabilitiesAreReported()
+{
+  // Not capabilities: the empty catalog must not look like "Offline" without a warning
+  QFETCH( QByteArray, body );
+  CannedHttpServer::Response wms = loginPage();
+  wms.body = body;
   addGeoAdminRoutes( wms );
 
   LoadResult result;
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QVERIFY( result.empty );
-  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.errorCount, 1 );
+  QVERIFY2( result.firstError.contains( "127.0.0.1" ), qPrintable( result.firstError ) );
 }
 
 void TestKadasCatalogProviders::geoAdminCapabilitiesHttpErrorIsReported()
@@ -820,6 +843,42 @@ void TestKadasCatalogProviders::portalCatalogHttpErrorIsReported()
   QCOMPARE( mServer->requestCount( "/portal/sharing/rest/search" ), 1 );
 }
 
+void TestKadasCatalogProviders::portalHtmlCatalogIsReported()
+{
+  addPortalRoutes();
+  mServer->addRoute( "/portal/sharing/rest/search", loginPage() );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( mServer->requestCount( "/portal/sharing/rest/search" ), 1 );
+}
+
+void TestKadasCatalogProviders::portalHtmlDetailsAreReported()
+{
+  addPortalRoutes();
+  mServer->addRoute( "/portal/sharing/rest/content/items/wmts1/data", loginPage() );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  // The layer can't be listed without its details, which must not go unnoticed
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Vector tiles" );
+}
+
+void TestKadasCatalogProviders::portalHtmlWmsDetailsUseRootLayer()
+{
+  addPortalRoutes();
+  mServer->addRoute( "/portal/sharing/rest/content/items/wms1/data", loginPage() );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  // Like a failed request: only logged, the entry is still listed with the root layer of the service
+  QCOMPARE( result.errorCount, 0 );
+  QVERIFY2( result.uri( "Nested WMS" ).contains( "layers=root" ), qPrintable( result.uri( "Nested WMS" ) ) );
+}
+
 void TestKadasCatalogProviders::addVbsRoutes( const QByteArray &capabilitiesAppended )
 {
   mServer->addFixtureRoute( "/vbs/catalog.json", "vbs/catalog.json" );
@@ -848,6 +907,28 @@ void TestKadasCatalogProviders::vbsKeepsLayersOfCapabilitiesWithTrailingContent(
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QCOMPARE( result.errorCount, 0 );
   QCOMPARE( result.titles(), QStringList() << "VBS nested" << "VBS plain" << "VBS tiles" );
+}
+
+void TestKadasCatalogProviders::vbsHtmlCatalogIsReported()
+{
+  addVbsRoutes();
+  mServer->addRoute( "/vbs/catalog.json", loginPage() );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
+}
+
+void TestKadasCatalogProviders::vbsHtmlCapabilitiesAreReported()
+{
+  addVbsRoutes();
+  mServer->addRoute( "/vbs/wmts", loginPage() );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( result.titles(), QStringList() << "VBS nested" << "VBS plain" );
 }
 
 void TestKadasCatalogProviders::addArcGisRestRoutes( const QByteArray &capabilitiesAppended )
@@ -880,6 +961,17 @@ void TestKadasCatalogProviders::arcGisRestKeepsLayersOfCapabilitiesWithTrailingC
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QCOMPARE( result.errorCount, 0 );
   QCOMPARE( result.leaves.size(), 2 );
+}
+
+void TestKadasCatalogProviders::arcGisRestHtmlFolderIsReported()
+{
+  addArcGisRestRoutes();
+  mServer->addRoute( "/arcgis/rest/services", loginPage() );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
 }
 
 QTEST_MAIN( TestKadasCatalogProviders )

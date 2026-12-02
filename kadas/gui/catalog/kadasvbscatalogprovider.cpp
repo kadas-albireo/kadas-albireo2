@@ -19,8 +19,6 @@
 #include <QDomNode>
 #include <QFileInfo>
 #include <QImageReader>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QUrlQuery>
@@ -72,7 +70,8 @@ void KadasVBSCatalogProvider::replyFinished()
   }
   else
   {
-    QVariantMap listData = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    QVariantMap listData;
+    parseJsonReply( reply, QStringLiteral( "catalog" ), listData );
     KadasDebugMsgLevel( QString( "Received %1 catalog entries from %2" ).arg( QString::number( listData["results"].toList().size() ), redactedUrl( reply->request().url() ) ), 1 );
     QMap<QString, EntryMap> wmtsLayers;
     QMap<QString, EntryMap> wmsLayers;
@@ -149,16 +148,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
   else
   {
     QDomDocument doc;
-    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-    if ( !parseResult )
-    {
-      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-      KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
-                         .arg( parseResult.errorLine )
-                         .arg( parseResult.errorColumn ) );
-    }
-    if ( !doc.isNull() )
+    if ( parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "Capabilities" ), doc ) )
     {
       QMap<QString, QString> tileMatrixSetMap = parseWMTSTileMatrixSets( doc );
       for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ), "Layer" ) )
@@ -206,20 +196,14 @@ void KadasVBSCatalogProvider::readWMSCapabilitiesDo()
   else
   {
     QDomDocument doc;
-    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-    if ( !parseResult )
+    if ( parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "WMS_Capabilities" ), doc ) )
     {
-      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-      KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
-                         .arg( parseResult.errorLine )
-                         .arg( parseResult.errorColumn ) );
-    }
-    QStringList imgFormats = parseWMSFormats( doc );
-    QStringList parentCrs;
-    for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
-    {
-      searchMatchingWMSLayer( layerItem, *entries, url, imgFormats, parentCrs );
+      QStringList imgFormats = parseWMSFormats( doc );
+      QStringList parentCrs;
+      for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
+      {
+        searchMatchingWMSLayer( layerItem, *entries, url, imgFormats, parentCrs );
+      }
     }
   }
 
@@ -254,7 +238,13 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
   }
   else
   {
-    QVariantMap serviceInfoMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    QVariantMap serviceInfoMap;
+    if ( !parseJsonReply( reply, QStringLiteral( "catalog map service capabilities" ), serviceInfoMap ) )
+    {
+      delete entries;
+      endTask();
+      return;
+    }
 
     if ( !serviceInfoMap["error"].isNull() )
     {

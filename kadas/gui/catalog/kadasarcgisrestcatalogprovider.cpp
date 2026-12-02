@@ -17,8 +17,6 @@
 #include <QDomDocument>
 #include <QDomNode>
 #include <QFileInfo>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 
@@ -74,7 +72,8 @@ void KadasArcGisRestCatalogProvider::parseFolderDo()
   }
   else
   {
-    QVariantMap folderData = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    QVariantMap folderData;
+    parseJsonReply( reply, QStringLiteral( "catalog folder" ), folderData );
     QString catName = QFileInfo( path ).baseName();
     if ( !catName.isEmpty() )
     {
@@ -117,7 +116,8 @@ void KadasArcGisRestCatalogProvider::parseServiceDo()
   }
   else
   {
-    QVariantMap serviceData = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    QVariantMap serviceData;
+    parseJsonReply( reply, QStringLiteral( "catalog service" ), serviceData );
     if ( serviceData.contains( "singleFusedMapCache" ) )
     {
       QString catName = serviceData["documentInfo"].toMap()["Title"].toString();
@@ -170,16 +170,7 @@ void KadasArcGisRestCatalogProvider::parseWMTSDo()
   else
   {
     QDomDocument doc;
-    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-    if ( !parseResult )
-    {
-      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-      KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
-                         .arg( parseResult.errorLine )
-                         .arg( parseResult.errorColumn ) );
-    }
-    if ( !doc.isNull() )
+    if ( parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "Capabilities" ), doc ) )
     {
       QMap<QString, QString> tileMatrixSetMap = parseWMTSTileMatrixSets( doc );
 
@@ -224,24 +215,18 @@ void KadasArcGisRestCatalogProvider::parseWMSDo()
   else
   {
     QDomDocument doc;
-    const QDomDocument::ParseResult parseResult = doc.setContent( reply->readAll() );
-    if ( !parseResult )
+    if ( parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "WMS_Capabilities" ), doc ) )
     {
-      // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-      KadasDebugError( QString( "Error parsing catalog capabilities from %1: %2 (line %3, column %4)" )
-                         .arg( redactedUrl( reply->request().url() ), parseResult.errorMessage )
-                         .arg( parseResult.errorLine )
-                         .arg( parseResult.errorColumn ) );
-    }
-    QStringList imgFormats = parseWMSFormats( doc );
-    QStringList parentCrs;
-    for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
-    {
-      QMimeData *mimeData = nullptr;
-      QString title = layerItem.firstChildElement( "Title" ).text();
-      if ( parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData ) )
+      QStringList imgFormats = parseWMSFormats( doc );
+      QStringList parentCrs;
+      for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
       {
-        mBrowser->addItem( getCategoryItem( catTitles, QStringList() ), title, -1, true, mimeData );
+        QMimeData *mimeData = nullptr;
+        QString title = layerItem.firstChildElement( "Title" ).text();
+        if ( parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData ) )
+        {
+          mBrowser->addItem( getCategoryItem( catTitles, QStringList() ), title, -1, true, mimeData );
+        }
       }
     }
   }
