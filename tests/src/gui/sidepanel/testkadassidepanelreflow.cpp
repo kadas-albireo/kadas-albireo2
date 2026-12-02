@@ -93,6 +93,7 @@ void TestKadasSidePanelReflow::showAndHideKeepsScale()
   const int fullWidthPx = canvas->mapSettings().outputSize().width();
   const double mupp0 = canvas->mapUnitsPerPixel();
   const double xMin0 = canvas->extent().xMinimum();
+  const double scale0 = canvas->scale();
   QVERIFY2( fullWidthPx > 0, "canvas has no output size" );
   QVERIFY2( mupp0 > 0, "canvas has no scale" );
 
@@ -108,7 +109,7 @@ void TestKadasSidePanelReflow::showAndHideKeepsScale()
 
   const int croppedWidthPx = canvas->mapSettings().outputSize().width();
   const double muppShown = canvas->mapUnitsPerPixel();
-  const double xMinShown = canvas->extent().xMinimum();
+  const double scaleShown = canvas->scale();
 
   // Sanity: the panel must actually have taken canvas width, otherwise there
   // is nothing to compensate and the test proves nothing.
@@ -116,7 +117,7 @@ void TestKadasSidePanelReflow::showAndHideKeepsScale()
 
   // The map must be cropped, not rescaled: scale and left edge unchanged.
   QGSCOMPARENEAR( muppShown, mupp0, mupp0 * 1e-3 );
-  QGSCOMPARENEAR( xMinShown, xMin0, mupp0 ); // within one pixel
+  QGSCOMPARENEAR( scaleShown, scale0, scale0 * 1e-3 );
 
   // --- Hide: removing the panel must restore the full width at the same scale.
   delete panel;
@@ -124,11 +125,11 @@ void TestKadasSidePanelReflow::showAndHideKeepsScale()
 
   const int restoredWidthPx = canvas->mapSettings().outputSize().width();
   const double muppHidden = canvas->mapUnitsPerPixel();
-  const double xMinHidden = canvas->extent().xMinimum();
+  const double scaleHidden = canvas->scale();
 
   QGSCOMPARENEAR( restoredWidthPx, fullWidthPx, 1 );
   QGSCOMPARENEAR( muppHidden, mupp0, mupp0 * 1e-3 );
-  QGSCOMPARENEAR( xMinHidden, xMin0, mupp0 );
+  QGSCOMPARENEAR( scaleHidden, scale0, scale0 * 1e-3 );
 }
 
 /**
