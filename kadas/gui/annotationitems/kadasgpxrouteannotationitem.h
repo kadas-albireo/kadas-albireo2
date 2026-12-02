@@ -32,7 +32,7 @@
 class KADAS_GUI_EXPORT KadasGpxRouteAnnotationItem : public QgsAnnotationLineItem
 {
   public:
-    explicit KadasGpxRouteAnnotationItem( QgsCurve *curve );
+    explicit KadasGpxRouteAnnotationItem( QgsCurve *curve SIP_TRANSFER );
     KadasGpxRouteAnnotationItem();
 
     static QString itemTypeId() { return QStringLiteral( "kadas:gpxroute" ); }
