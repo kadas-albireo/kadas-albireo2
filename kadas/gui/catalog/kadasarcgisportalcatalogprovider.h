@@ -77,6 +77,8 @@ class KADAS_GUI_EXPORT KadasArcGisPortalCatalogProvider : public KadasCatalogPro
 
   private:
     QString mAuthId;
+    //! TRUE if mAuthId exists, checked once per load
+    bool mAuthConfigExists = false;
 };
 
 #endif // KADASARCGISPORTALCATALOGPROVIDER_H

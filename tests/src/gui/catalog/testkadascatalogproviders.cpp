@@ -32,6 +32,7 @@
 #include <QtTest/QTest>
 
 #include <qgis/qgsapplication.h>
+#include <qgis/qgsauthmanager.h>
 #include <qgis/qgsmessagelog.h>
 #include <qgis/qgsmimedatautils.h>
 #include <qgis/qgsnetworkaccessmanager.h>
@@ -293,6 +294,7 @@ class TestKadasCatalogProviders : public QObject
     void portalUsesRootLayerWhenWmsDetailsFail();
     void portalKeepsLayersOfCapabilitiesWithTrailingContent();
     void portalCatalogHttpErrorIsReported();
+    void portalMissingAuthConfigIsNotWarned();
     void portalHtmlCatalogIsReported();
     void portalHtmlDetailsAreReported();
     void portalHtmlWmsDetailsUseRootLayer();
@@ -979,6 +981,36 @@ void TestKadasCatalogProviders::portalCatalogHttpErrorIsReported()
   QVERIFY( result.empty );
   QCOMPARE( result.errorCount, 1 );
   QCOMPARE( mServer->requestCount( "/portal/sharing/rest/search" ), 1 );
+}
+
+void TestKadasCatalogProviders::portalMissingAuthConfigIsNotWarned()
+{
+  // The application always passes its portal auth config, which doesn't exist without token url or OAuth2 (i.e. agstoken cookie authentication)
+  mServer->addFixtureRoute( "/portal/sharing/rest/search", "portal/search_page1.json" );
+  mServer->addFixtureRoute( "/portal/sharing/rest/search", "portal/search_page2.json", QByteArray(), "start", "3" );
+  mServer->addFixtureRoute( "/portal/sharing/rest/content/items/wms1/data", "portal/wms1_data.json" );
+  mServer->addFixtureRoute( "/portal/sharing/rest/content/items/wmts1/data", "portal/wmts1_data.json" );
+  mServer->addFixtureRoute( "/arcgis/services/Svc/MapServer/WMSServer", "common/wms_nested.xml" );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Tiles/MapServer/WMTS/WMTSCapabilities.xml", "common/wmts.xml" );
+  const QString missingAuthId = QStringLiteral( "missing" );
+  QVERIFY( !QgsApplication::authManager()->configIds().contains( missingAuthId ) );
+  mBrowser->addProvider( new KadasArcGisPortalCatalogProvider( mServer->baseUrl() + "/portal/sharing/rest/search?q=tags:milcatalog", mBrowser.get(), {}, missingAuthId ) );
+
+  QStringList warnings;
+  QMetaObject::Connection connection
+    = connect( QgsApplication::messageLog(), qOverload<const QString &, const QString &, Qgis::MessageLevel>( &QgsMessageLog::messageReceived ), this, [&warnings]( const QString &message, const QString &, Qgis::MessageLevel level ) {
+        if ( level >= Qgis::MessageLevel::Warning )
+          warnings.append( message );
+      } );
+  LoadResult result;
+  const bool loaded = loadCatalog( *mBrowser, result );
+  disconnect( connection );
+  QVERIFY( loaded );
+
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Tiles" << "Vector tiles" );
+  // Not a warning for each request
+  QVERIFY2( warnings.isEmpty(), qPrintable( warnings.join( "\n" ) ) );
 }
 
 void TestKadasCatalogProviders::portalHtmlCatalogIsReported()

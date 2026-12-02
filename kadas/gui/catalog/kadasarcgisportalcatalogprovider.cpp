@@ -66,6 +66,13 @@ void KadasArcGisPortalCatalogProvider::load()
 {
   mLayers.clear();
 
+  // The config only exists once a token url or OAuth2 was set up, i.e. not with agstoken cookie authentication
+  mAuthConfigExists = !mAuthId.isEmpty() && QgsApplication::authManager()->configIds().contains( mAuthId );
+  if ( !mAuthId.isEmpty() && !mAuthConfigExists )
+  {
+    KadasDebugMsgLevel( QString( "Auth config %1 does not exist, the catalog requests are sent without it" ).arg( mAuthId ), 1 );
+  }
+
   mPendingTasks = 1;
   QUrl url( mBaseUrl );
   QString lang = Kadas::locale( true ).toUpper();
@@ -83,7 +90,7 @@ void KadasArcGisPortalCatalogProvider::load()
 
 void KadasArcGisPortalCatalogProvider::updateNetworkRequest( QNetworkRequest &req ) const
 {
-  if ( !mAuthId.isEmpty() && !QgsApplication::authManager()->updateNetworkRequest( req, mAuthId ) )
+  if ( mAuthConfigExists && !QgsApplication::authManager()->updateNetworkRequest( req, mAuthId ) )
   {
     KadasDebugError( QString( "Could not add the authentication of auth config %1 to the request to %2, the request is sent unauthenticated" ).arg( mAuthId, redactedUrl( req.url() ) ) );
   }
