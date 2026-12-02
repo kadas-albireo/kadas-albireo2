@@ -117,9 +117,8 @@ bool KadasCatalogProvider::parseCapabilitiesReply( QNetworkReply *reply, const Q
   if ( !parseResult )
   {
     // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
-    KadasDebugError(
-      QString( "Error parsing %1 from %2: %3 (line %4, column %5)" ).arg( what, redactedUrl( reply->request().url() ), parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn )
-    );
+    KadasDebugError( QString( "Error parsing %1 from %2: %3 (line %4, column %5)" )
+                       .arg( what, redactedUrl( reply->request().url() ), parseResult.errorMessage, QString::number( parseResult.errorLine ), QString::number( parseResult.errorColumn ) ) );
   }
   if ( doc.firstChildElement( rootElement ).isNull() )
   {
