@@ -68,7 +68,7 @@ void KadasArcGisRestCatalogProvider::parseFolderDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog folder from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {
@@ -112,7 +112,7 @@ void KadasArcGisRestCatalogProvider::parseServiceDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog service from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {
@@ -165,7 +165,7 @@ void KadasArcGisRestCatalogProvider::parseWMTSDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {
@@ -210,7 +210,7 @@ void KadasArcGisRestCatalogProvider::parseWMSDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {

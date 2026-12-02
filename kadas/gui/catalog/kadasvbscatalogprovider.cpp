@@ -66,7 +66,7 @@ void KadasVBSCatalogProvider::replyFinished()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {
@@ -143,7 +143,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {
@@ -191,7 +191,7 @@ void KadasVBSCatalogProvider::readWMSCapabilitiesDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {
@@ -234,7 +234,7 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   else
   {

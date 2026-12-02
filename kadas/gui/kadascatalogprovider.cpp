@@ -76,6 +76,32 @@ QString KadasCatalogProvider::redactedErrorString( QNetworkReply *reply )
   return redactedText( reply->errorString(), { reply->request().url(), reply->url() } );
 }
 
+bool KadasCatalogProvider::isHostUnreachable( QNetworkReply *reply )
+{
+  switch ( reply->error() )
+  {
+    case QNetworkReply::HostNotFoundError:
+    case QNetworkReply::ConnectionRefusedError:
+    case QNetworkReply::TimeoutError:
+    // QgsNetworkAccessManager aborts requests on timeout
+    case QNetworkReply::OperationCanceledError:
+    case QNetworkReply::TemporaryNetworkFailureError:
+    case QNetworkReply::NetworkSessionFailedError:
+    case QNetworkReply::UnknownNetworkError:
+    case QNetworkReply::ProxyConnectionRefusedError:
+    case QNetworkReply::ProxyNotFoundError:
+    case QNetworkReply::ProxyTimeoutError:
+      return true;
+    default:
+      return false;
+  }
+}
+
+void KadasCatalogProvider::reportReplyError( QNetworkReply *reply )
+{
+  mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ), isHostUnreachable( reply ) );
+}
+
 static QString replyStart( QNetworkReply *reply, const QByteArray &data )
 {
   return KadasCatalogProvider::redactedText( QString::fromUtf8( data.left( 300 ) ).simplified(), { reply->request().url(), reply->url() } );

@@ -110,7 +110,7 @@ bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, con
   );
   if ( reportError )
   {
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( errorString, reply->request().url().host() ) );
+    reportReplyError( reply );
   }
   return false;
 }

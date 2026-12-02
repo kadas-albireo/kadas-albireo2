@@ -54,7 +54,7 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
     emit finished();
     return;
   }
@@ -117,7 +117,7 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   if ( reply->error() != QNetworkReply::NoError )
   {
     KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
-    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ) );
+    reportReplyError( reply );
     emit finished();
     return;
   }

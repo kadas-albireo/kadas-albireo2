@@ -69,6 +69,11 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
      */
     bool parseCapabilitiesReply( QNetworkReply *reply, const QString &what, const QString &rootElement, QDomDocument &doc, bool reportError = true ) SIP_SKIP;
 
+    //! Reports the network error of \a reply to the browser, telling apart a server which could not be reached
+    void reportReplyError( QNetworkReply *reply ) SIP_SKIP;
+    //! Returns TRUE if \a reply failed because its server could not be reached, i.e. without network
+    static bool isHostUnreachable( QNetworkReply *reply ) SIP_SKIP;
+
     QList<QDomNode> childrenByTagName( const QDomElement &element, const QString &tagName ) const;
     QMap<QString, QString> parseWMTSTileMatrixSets( const QDomDocument &doc ) const;
     void parseWMTSLayerCapabilities(

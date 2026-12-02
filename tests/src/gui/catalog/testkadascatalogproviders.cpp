@@ -271,6 +271,8 @@ class TestKadasCatalogProviders : public QObject
     void emptyCatalogWithErrorsIsReported();
     void catalogWithOnlyCategoriesIsEmpty();
     void incompleteCatalogIsReported();
+    void unreachableCatalogIsOffline();
+    void unreachableProviderMakesCatalogIncomplete();
 
     // geo.admin
     void geoAdminListsAllLeafLayers();
@@ -351,6 +353,8 @@ class TestKadasCatalogProviders : public QObject
     static bool loadCatalog( KadasCatalogBrowser &browser, LoadResult &result );
     static QDomElement layerNamed( const QDomDocument &doc, const QString &name );
     static QgsMimeDataUtils::Uri decodedUri( QMimeData *mimeData );
+    //! Returns the base url of a local port nobody listens on, requests to it fail with connection refused like without network
+    static QString closedPortUrl();
 
     void addPortalRoutes( const QByteArray &wmsCapabilitiesAppended = QByteArray() );
     void addVbsRoutes( const QByteArray &capabilitiesAppended = QByteArray() );
@@ -428,6 +432,18 @@ QgsMimeDataUtils::Uri TestKadasCatalogProviders::decodedUri( QMimeData *mimeData
 {
   std::unique_ptr<QMimeData> owner( mimeData );
   return QgsMimeDataUtils::decodeUriList( mimeData ).value( 0 );
+}
+
+QString TestKadasCatalogProviders::closedPortUrl()
+{
+  QTcpServer server;
+  if ( !server.listen( QHostAddress::LocalHost ) )
+  {
+    return QString();
+  }
+  const quint16 port = server.serverPort();
+  server.close();
+  return QStringLiteral( "http://127.0.0.1:%1" ).arg( port );
 }
 
 void TestKadasCatalogProviders::initTestCase()
@@ -672,6 +688,40 @@ void TestKadasCatalogProviders::incompleteCatalogIsReported()
 {
   mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList() << "a" ) );
   mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList(), QStringList() << "failed" ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( !result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( result.titles(), QStringList() << "a" );
+}
+
+void TestKadasCatalogProviders::unreachableCatalogIsOffline()
+{
+  // Without network every provider fails to reach its server: offline, not a failure to warn about
+  const QString url = closedPortUrl();
+  QVERIFY( !url.isEmpty() );
+  mBrowser->addProvider( new KadasVBSCatalogProvider( url + "/vbs/catalog.json", mBrowser.get(), {} ) );
+  mBrowser->addProvider( new KadasArcGisRestCatalogProvider( url + "/arcgis", mBrowser.get(), {} ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 0 );
+  // The cause is still available for the tooltip
+  QVERIFY2( result.firstError.contains( "127.0.0.1" ), qPrintable( result.firstError ) );
+  const QAbstractItemModel *model = mBrowser->findChild<QTreeView *>()->model();
+  QCOMPARE( model->rowCount(), 1 );
+  QCOMPARE( model->index( 0, 0 ).data().toString(), QStringLiteral( "Offline" ) );
+}
+
+void TestKadasCatalogProviders::unreachableProviderMakesCatalogIncomplete()
+{
+  // With other entries loaded, a server which can't be reached leaves the catalog incomplete
+  const QString url = closedPortUrl();
+  QVERIFY( !url.isEmpty() );
+  mBrowser->addProvider( new FakeProvider( mBrowser.get(), QStringList() << "a" ) );
+  mBrowser->addProvider( new KadasVBSCatalogProvider( url + "/vbs/catalog.json", mBrowser.get(), {} ) );
 
   LoadResult result;
   QVERIFY( loadCatalog( *mBrowser, result ) );
