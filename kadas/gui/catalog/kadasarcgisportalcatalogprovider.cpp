@@ -14,10 +14,14 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
+
 #include <QDir>
 #include <QDomDocument>
 #include <QDomNode>
 #include <QImageReader>
+#include <QNetworkCookie>
+#include <QNetworkCookieJar>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QUrlQuery>
@@ -85,6 +89,29 @@ void KadasArcGisPortalCatalogProvider::updateNetworkRequest( QNetworkRequest &re
   }
 }
 
+QString KadasArcGisPortalCatalogProvider::sentAuthentication( QNetworkReply *reply )
+{
+  // Only the scheme of an authorization header is logged, a header without scheme is the credential itself
+  const auto headerScheme = [reply]( const QByteArray &name ) {
+    const QByteArray value = reply->request().rawHeader( name ).trimmed();
+    const int schemeEnd = value.indexOf( ' ' );
+    return value.isEmpty() ? QStringLiteral( "none" ) : schemeEnd > 0 ? QString::fromLatin1( value.left( schemeEnd ) ) : QStringLiteral( "present (no scheme)" );
+  };
+  // Set by the auth config of the EsriToken method
+  const QString esriAuth = headerScheme( "X-Esri-Authorization" );
+  const QString auth = headerScheme( "Authorization" );
+  const QString tokenParameter = QUrlQuery( reply->request().url() ).hasQueryItem( "token" ) ? QStringLiteral( "yes" ) : QStringLiteral( "no" );
+  // The cookie jar adds its cookies while sending, they are not part of reply->request(). The portal login stores the token as agstoken cookie
+  bool agsTokenCookie = false;
+  if ( QNetworkCookieJar *jar = reply->manager() ? reply->manager()->cookieJar() : nullptr )
+  {
+    const QList<QNetworkCookie> cookies = jar->cookiesForUrl( reply->request().url() );
+    agsTokenCookie = std::any_of( cookies.cbegin(), cookies.cend(), []( const QNetworkCookie &cookie ) { return cookie.name() == "agstoken"; } );
+  }
+  return QStringLiteral( "Authorization: %1, X-Esri-Authorization: %2, token parameter: %3, agstoken cookie for url: %4" )
+    .arg( auth, esriAuth, tokenParameter, agsTokenCookie ? QStringLiteral( "yes" ) : QStringLiteral( "no" ) );
+}
+
 bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, const QString &what, bool reportError )
 {
   if ( reply->error() == QNetworkReply::NoError )
@@ -93,21 +120,15 @@ bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, con
   }
 
   // Details needed to tell apart why a server refuses a request, never the credentials themselves
-  // Only the scheme of the Authorization header is logged, a header without scheme is the credential itself
-  const QByteArray authHeader = reply->request().rawHeader( "Authorization" );
-  const int authSchemeEnd = authHeader.indexOf( ' ' );
-  const QString sentAuth = authHeader.isEmpty() ? QStringLiteral( "none" ) : authSchemeEnd > 0 ? QString::fromLatin1( authHeader.left( authSchemeEnd ) ) : QStringLiteral( "present (no scheme)" );
-  const QString sentToken = QUrlQuery( reply->request().url() ).hasQueryItem( "token" ) ? QStringLiteral( "yes" ) : QStringLiteral( "no" );
+  const QString sentAuth = sentAuthentication( reply );
   const QString challenge = QString::fromLatin1( reply->rawHeader( "WWW-Authenticate" ) );
   const QString protocol = reply->attribute( QNetworkRequest::Http2WasUsedAttribute ).toBool() ? QStringLiteral( "HTTP/2" ) : QStringLiteral( "HTTP/1.1" );
   // Qt error strings embed the full request url (i.e. "Error transferring <url> - server replied: ..."), servers may echo it in the body
   const QList<QUrl> urls { reply->request().url(), reply->url() };
   const QString errorString = redactedText( reply->errorString(), urls );
   const QString body = redactedText( QString::fromUtf8( reply->readAll().left( 300 ) ).simplified(), urls );
-  KadasDebugError(
-    QString( "Error retrieving %1 from %2: %3 (HTTP status %4, %5, sent Authorization: %6, sent token parameter: %7, WWW-Authenticate: '%8', reply: '%9')" )
-      .arg( what, redactedUrl( reply->request().url() ), errorString, reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toString(), protocol, sentAuth, sentToken, challenge, body )
-  );
+  KadasDebugError( QString( "Error retrieving %1 from %2: %3 (HTTP status %4, %5, sent %6, WWW-Authenticate: '%7', reply: '%8')" )
+                     .arg( what, redactedUrl( reply->request().url() ), errorString, reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toString(), protocol, sentAuth, challenge, body ) );
   if ( reportError )
   {
     reportReplyError( reply );

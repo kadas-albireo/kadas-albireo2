@@ -56,6 +56,8 @@ class KADAS_GUI_EXPORT KadasArcGisPortalCatalogProvider : public KadasCatalogPro
     void updateNetworkRequest( QNetworkRequest &req ) const;
     //! Returns TRUE if the reply has no network error, logs the error otherwise and reports it to the browser if \a reportError is TRUE
     bool replySucceeded( QNetworkReply *reply, const QString &what, bool reportError = true );
+    //! Describes for logging which credentials were sent with the request of \a reply, without the credentials themselves
+    static QString sentAuthentication( QNetworkReply *reply );
     //! Returns TRUE if the ArcGIS json reply contains no error object, logs the error otherwise and reports it to the browser if \a reportError is TRUE
     bool jsonReplySucceeded( const QVariantMap &json, QNetworkReply *reply, const QString &what, bool reportError = true );
 
