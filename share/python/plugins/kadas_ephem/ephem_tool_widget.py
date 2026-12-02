@@ -86,32 +86,52 @@ class EphemToolWidget(KadasSidePanel):
         self.moonAzIcon.setSymbol(QgsMarkerSymbol([moonAzSymbolLayer]))
         self.moonAzIcon.setVisible(False)
 
+        # Only the result of the latest run is shown: results of superseded
+        # runs, or arriving after cleanup(), are still queued and get dropped.
+        self.runId = 0
+        self.busy = False
         self.ephemRecomputeTask = EphemComputeTask(self)
-        self.ephemRecomputeTask.finished.connect(self.recomputeFinished)
+        self.ephemRecomputeTask.resultReady.connect(self.recomputeFinished)
 
     def setPos(self, wgsPos, mrcPos):
         self.wgsPos = wgsPos
         self.mrcPos = mrcPos
 
+    def setBusy(self, busy):
+        if busy == self.busy:
+            return
+        self.busy = busy
+        if busy:
+            QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+        else:
+            self.busyOverlay.setVisible(False)
+            self.ui.tabWidgetOutput.setEnabled(True)
+            QApplication.restoreOverrideCursor()
+
     def cleanup(self):
+        self.runId += 1
         if self.ephemRecomputeTask.isRunning():
             self.ephemRecomputeTask.cancel()
             self.ephemRecomputeTask.wait()
-            QApplication.restoreOverrideCursor()
+        self.setBusy(False)
 
-        self.sunAzIcon.reset()
-        self.moonAzIcon.reset()
+        # The canvas owns the rubber bands: take them out of its scene so they
+        # are deleted along with this panel instead of piling up.
+        scene = self.iface.mapCanvas().scene()
+        scene.removeItem(self.sunAzIcon)
+        scene.removeItem(self.moonAzIcon)
 
         self.iface.mapCanvas().refresh()
 
     def recompute(self):
+        self.runId += 1
         self.sunAzIcon.setVisible(False)
         self.moonAzIcon.setVisible(False)
 
         if not self.wgsPos:
             return
 
-        QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+        self.setBusy(True)
 
         if self.ui.checkBoxRelief.isChecked():
             self.busyOverlay.setVisible(True)
@@ -141,6 +161,7 @@ class EphemToolWidget(KadasSidePanel):
             celestialBody = EphemComputeTask.CelestialBody.SUN
 
         self.ephemRecomputeTask.compute(
+            runId=self.runId,
             wgsPos=self.wgsPos,
             mrcPos=self.mrcPos,
             celestialBody=celestialBody,
@@ -149,8 +170,13 @@ class EphemToolWidget(KadasSidePanel):
             timezoneType=self.ui.timezoneCombo.currentData(),
         )
 
-    def recomputeFinished(self):
-        result = self.ephemRecomputeTask.getResult()
+    def recomputeFinished(self, runId, result):
+        if runId != self.runId:
+            return
+
+        self.setBusy(False)
+        if result is None:
+            return
 
         if result.celestialBody == EphemComputeTask.CelestialBody.SUN:
             azIcon = self.sunAzIcon
@@ -190,7 +216,3 @@ class EphemToolWidget(KadasSidePanel):
         azIcon.setVisible(result.azimuthVisible)
 
         self.iface.mapCanvas().refresh()
-
-        self.busyOverlay.setVisible(False)
-        self.ui.tabWidgetOutput.setEnabled(True)
-        QApplication.restoreOverrideCursor()

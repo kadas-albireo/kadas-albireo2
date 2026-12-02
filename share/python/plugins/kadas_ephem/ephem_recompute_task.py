@@ -6,7 +6,7 @@ import ephem
 from kadas.kadasanalysis import KadasLineOfSight
 from kadas.kadascore import KadasCoordinateUtils
 from qgis.core import QgsCoordinateReferenceSystem, QgsPoint
-from qgis.PyQt.QtCore import QDateTime, QThread, QTimeZone
+from qgis.PyQt.QtCore import QDateTime, QThread, QTimeZone, pyqtSignal
 
 
 class EphemComputeResult(object):
@@ -37,9 +37,14 @@ class EphemComputeTask(QThread):
         SUN = 1
         MOON = 2
 
+    # Emitted once per run that was not canceled, with the run id passed to
+    # compute() and the run's own result (None if the computation failed).
+    resultReady = pyqtSignal(int, object)
+
     def __init__(self, parent=None):
         QThread.__init__(self, parent)
 
+        self.runId = 0
         self.wgsPos = None
         self.mrcPos = None
         self.celestialBody = self.CelestialBody.SUN
@@ -49,7 +54,15 @@ class EphemComputeTask(QThread):
 
         self.result = EphemComputeResult()
 
-    def compute(self, wgsPos, mrcPos, celestialBody, considerRelief, dateTime, timezoneType):
+    def compute(
+        self, runId, wgsPos, mrcPos, celestialBody, considerRelief, dateTime, timezoneType
+    ):
+        # Stop the previous run before touching the inputs it reads.
+        if self.isRunning():
+            self.cancel()
+            self.wait()
+
+        self.runId = runId
         self.wgsPos = wgsPos
         self.mrcPos = mrcPos
         self.celestialBody = celestialBody
@@ -57,20 +70,16 @@ class EphemComputeTask(QThread):
         self.dateTime = dateTime
         self.timezoneType = timezoneType
 
-        if self.isRunning():
-            self.cancel()
-            self.wait()
-
         self.canceled = False
         self.start()
-
-    def getResult(self):
-        return self.result
 
     def cancel(self):
         self.canceled = True
 
     def run(self):
+        runId = self.runId
+        # A fresh object per run: the emitted result is never written again.
+        result = self.result = EphemComputeResult()
         try:
             ts = self.getTimestamp(self.dateTime)
 
@@ -245,6 +254,9 @@ class EphemComputeTask(QThread):
             return
         except Exception as exception:
             print("Ephem compute task error: " + str(exception))
+            result = None
+
+        self.resultReady.emit(runId, result)
 
     def timestampToHourString(self, timestamp):
         if self.timezoneType == self.TimezoneType.TIMEZONE_UTC:
