@@ -34,7 +34,7 @@
 
 
 KadasGpxRouteAnnotationItem::KadasGpxRouteAnnotationItem( QgsCurve *curve )
-  : QgsAnnotationLineItem( curve )
+  : QgsAnnotationLineItem( curve ? curve : new QgsLineString() )
 {
   setZIndex( KadasAnnotationZIndex::GpxRoute );
   mLabelFont.setPointSize( 10 );
