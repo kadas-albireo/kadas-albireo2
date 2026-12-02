@@ -373,18 +373,7 @@ void KadasVBSCatalogProvider::searchMatchingWMSLayer( const QDomNode &layerItem,
       mBrowser->addItem( getCategoryItem( entry.category.split( "/" ), sortIndices ), entries[layerid].title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
     }
   }
-  for ( const QDomNode &crsItem : childrenByTagName( layerItem.toElement(), "CRS" ) )
-  {
-    parentCrs.append( crsItem.toElement().text() );
-  }
-  QDomElement srsElement = layerItem.firstChildElement( "SRS" );
-  if ( !srsElement.isNull() )
-  {
-    for ( const QString &authId : srsElement.text().split( "", Qt::SkipEmptyParts ) )
-    {
-      parentCrs.append( authId );
-    }
-  }
+  parentCrs.append( parseWMSLayerCrs( layerItem.toElement() ) );
   for ( const QDomNode &subLayerItem : childrenByTagName( layerItem.toElement(), "Layer" ) )
   {
     searchMatchingWMSLayer( subLayerItem, entries, url, imgFormats, parentCrs );

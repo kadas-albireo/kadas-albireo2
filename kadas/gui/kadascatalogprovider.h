@@ -88,6 +88,8 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
       QMimeData *&mimeData
     ) const;
     QStringList parseWMSFormats( const QDomDocument &doc ) const;
+    //! Returns the CRS declared by the WMS \a layerItem itself, from its CRS (WMS 1.3.0) and SRS (WMS 1.1.1, possibly several separated by whitespace) elements
+    static QStringList parseWMSLayerCrs( const QDomElement &layerItem ) SIP_SKIP;
     QString parseWMSNestedLayer( const QDomNode &layerItem ) const;
     bool parseWMSLayerCapabilities(
       const QDomNode &layerItem, const QString &title, const QStringList &imgFormats, const QStringList &parentCrs, const QString &url, const QString &layerInfoUrl, const QString &authCfg, QMimeData *&mimeData

@@ -20,6 +20,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QNetworkReply>
+#include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
@@ -260,38 +261,36 @@ QString KadasCatalogProvider::parseWMSNestedLayer( const QDomNode &layerItem ) c
   return subLayerParams;
 }
 
+QStringList KadasCatalogProvider::parseWMSLayerCrs( const QDomElement &layerItem )
+{
+  QStringList crs;
+  for ( QDomElement element = layerItem.firstChildElement(); !element.isNull(); element = element.nextSiblingElement() )
+  {
+    if ( element.tagName() == QLatin1String( "CRS" ) || element.tagName() == QLatin1String( "SRS" ) )
+    {
+      crs.append( element.text().split( QRegularExpression( QStringLiteral( "\\s+" ) ), Qt::SkipEmptyParts ) );
+    }
+  }
+  return crs;
+}
+
 bool KadasCatalogProvider::parseWMSLayerCapabilities(
   const QDomNode &layerItem, const QString &title, const QStringList &imgFormats, const QStringList &parentCrs, const QString &url, const QString &layerInfoUrl, const QString &authCfg, QMimeData *&mimeData
 ) const
 {
   QString layerid = layerItem.firstChildElement( "Name" ).text();
   QString subLayerParams = QString( "&layers=%1&styles=" ).arg( layerid );
-  QStringList supportedCrs;
-  for ( const QDomNode &crsItem : childrenByTagName( layerItem.toElement(), "CRS" ) )
-  {
-    supportedCrs.append( crsItem.toElement().text() );
-  }
-  QDomElement srsElement = layerItem.firstChildElement( "SRS" );
-  if ( !srsElement.isNull() )
-  {
-    for ( const QString &authId : srsElement.text().split( "", Qt::SkipEmptyParts ) )
-    {
-      supportedCrs.append( authId );
-    }
-  }
+  QStringList supportedCrs = parseWMSLayerCrs( layerItem.toElement() );
   if ( supportedCrs.isEmpty() )
   {
     supportedCrs.append( parentCrs );
   }
   if ( supportedCrs.isEmpty() )
   {
-    // WMS 1.3.0 layers inherit the CRS of their ancestors, i.e. the coordinate grid layers of wms.geo.admin.ch only have the CRS of the root layer
+    // WMS layers inherit the CRS of their ancestors, i.e. the coordinate grid layers of wms.geo.admin.ch only have the CRS of the root layer
     for ( QDomElement ancestor = layerItem.parentNode().toElement(); ancestor.tagName() == QLatin1String( "Layer" ); ancestor = ancestor.parentNode().toElement() )
     {
-      for ( const QDomNode &crsItem : childrenByTagName( ancestor, "CRS" ) )
-      {
-        supportedCrs.append( crsItem.toElement().text() );
-      }
+      supportedCrs.append( parseWMSLayerCrs( ancestor ) );
     }
     supportedCrs.removeDuplicates();
   }

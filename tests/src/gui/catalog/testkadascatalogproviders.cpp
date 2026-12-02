@@ -185,6 +185,7 @@ class ParsingProvider : public KadasCatalogProvider
     void load() override {}
     using KadasCatalogProvider::parseWMSFormats;
     using KadasCatalogProvider::parseWMSLayerCapabilities;
+    using KadasCatalogProvider::parseWMSLayerCrs;
 };
 
 //! Provider without network, which adds the given leaves and reports the given errors once loaded
@@ -264,6 +265,7 @@ class TestKadasCatalogProviders : public QObject
     void wmsLayerUsesCrsPassedByCaller();
     void wmsLayerInheritsCrsOfNearestAncestor();
     void wmsLayerWithoutAnyCrsIsSkipped();
+    void wmsLayerUsesSrsOfWms111();
 
     // Browser
     void reloadCountsEachProviderOnce();
@@ -608,6 +610,33 @@ void TestKadasCatalogProviders::wmsLayerInheritsCrsOfNearestAncestor()
   uri = decodedUri( mimeData );
   QCOMPARE( uri.supportedCrs, QStringList() << "EPSG:21781" << "EPSG:2056" << "EPSG:4326" );
   QVERIFY( uri.uri.contains( "crs=EPSG:21781" ) );
+}
+
+void TestKadasCatalogProviders::wmsLayerUsesSrsOfWms111()
+{
+  // CRS declared WMS 1.1.1 style in SRS elements, older servers list several in one element
+  QDomDocument doc;
+  QVERIFY( doc.setContent( QByteArrayLiteral(
+    "<WMS_Capabilities><Capability><Request><GetMap><Format>image/png</Format></GetMap></Request>"
+    "<Layer><Title>Root</Title><SRS>EPSG:2056</SRS>"
+    "<Layer><Name>listed</Name><Title>Listed</Title><SRS>EPSG:21781  EPSG:4326\n</SRS><SRS>EPSG:3857</SRS></Layer>"
+    "<Layer><Name>inheriting</Name><Title>Inheriting</Title></Layer>"
+    "</Layer></Capability></WMS_Capabilities>"
+  ) ) );
+  ParsingProvider provider( mBrowser.get() );
+
+  QCOMPARE( ParsingProvider::parseWMSLayerCrs( layerNamed( doc, "listed" ) ), QStringList() << "EPSG:21781" << "EPSG:4326" << "EPSG:3857" );
+
+  QMimeData *mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "listed" ), "Listed", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  QgsMimeDataUtils::Uri uri = decodedUri( mimeData );
+  QCOMPARE( uri.supportedCrs, QStringList() << "EPSG:21781" << "EPSG:4326" << "EPSG:3857" );
+  QVERIFY2( uri.uri.contains( "crs=EPSG:21781" ), qPrintable( uri.uri ) );
+
+  // The SRS of the ancestors are inherited too
+  mimeData = nullptr;
+  QVERIFY( provider.parseWMSLayerCapabilities( layerNamed( doc, "inheriting" ), "Inheriting", provider.parseWMSFormats( doc ), QStringList(), "http://example.com/wms", QString(), QString(), mimeData ) );
+  QCOMPARE( decodedUri( mimeData ).supportedCrs, QStringList() << "EPSG:2056" );
 }
 
 void TestKadasCatalogProviders::wmsLayerWithoutAnyCrsIsSkipped()
