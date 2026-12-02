@@ -627,6 +627,11 @@ QgsPointCloudLayer *KadasApplication::addPointCloudLayer( const QString &uri, co
   return KadasAppLayerHandling::addPointCloudLayer( uri, baseName, providerKey, !quiet );
 }
 
+QgsTiledSceneLayer *KadasApplication::addTiledSceneLayer( const QString &uri, const QString &baseName, const QString &providerKey, bool quiet )
+{
+  return KadasAppLayerHandling::addTiledSceneLayer( uri, baseName, providerKey, !quiet );
+}
+
 QPair<QString, QgsAnnotationLayer *> KadasApplication::addImageItem( const QString &filename ) const
 {
   const QString attachedPath = QgsProject::instance()->createAttachedFile( QFileInfo( filename ).fileName() );
