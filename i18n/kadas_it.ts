@@ -1009,6 +1009,21 @@ Annullare queste attività e riprovare.</translation>
         <source>Offline</source>
         <translation>Disconnesso</translation>
     </message>
+    <message>
+        <source>Catalog could not be loaded</source>
+        <translation>Impossibile caricare il catalogo</translation>
+    </message>
+</context>
+<context>
+    <name>KadasCatalogProvider</name>
+    <message>
+        <source>Invalid reply: %1</source>
+        <translation>Risposta non valida: %1</translation>
+    </message>
+    <message>
+        <source>Invalid capabilities</source>
+        <translation>Capabilities non valide</translation>
+    </message>
 </context>
 <context>
     <name>KadasCircleItem</name>
@@ -4077,6 +4092,18 @@ Prova una risoluzione minore o una minor dimensione di pagina.</translation>
         <location filename="../kadas/app/kadasmainwindow.cpp" line="1640"/>
         <source>The font scaling change will be applied at the next program launch.</source>
         <translation>La modifica della scala dei caratteri verrà applicata al successivo avvio del programma.</translation>
+    </message>
+    <message>
+        <source>Catalog</source>
+        <translation>Catalogo</translation>
+    </message>
+    <message>
+        <source>The catalog could not be loaded: %1. See the message log for details.</source>
+        <translation>Impossibile caricare il catalogo: %1. Vedere il protocollo messaggi per i dettagli.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The catalog is incomplete, %n request(s) failed: %1. See the message log for details.</source>
+        <translation><numerusform>Il catalogo è incompleto, %n richiesta non è riuscita: %1. Vedere il protocollo messaggi per i dettagli.</numerusform><numerusform>Il catalogo è incompleto, %n richieste non sono riuscite: %1. Vedere il protocollo messaggi per i dettagli.</numerusform></translation>
     </message>
 </context>
 <context>
