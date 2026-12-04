@@ -27,7 +27,7 @@ class KADAS_GUI_EXPORT KadasSvgMarkerAnnotationController : public KadasMarkerAn
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
     KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
 

@@ -21,8 +21,9 @@
 #include <QMap>
 #include <QVariantMap>
 
-#include "kadas/core/kadas.h"
+#include <qgis/qgis_sip.h>
 
+#include "kadas/core/kadas.h"
 #include "kadas/gui/kadas_gui.h"
 
 class QDomDocument;
@@ -39,7 +40,7 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
 {
     Q_OBJECT
   public:
-    KadasCatalogProvider( KadasCatalogBrowser *browser );
+    KadasCatalogProvider( KadasCatalogBrowser *browser SIP_TRANSFERTHIS );
     virtual void load() = 0;
 
     //! Returns \a url as string for logging, without the token parameter and password

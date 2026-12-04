@@ -38,9 +38,9 @@ class KADAS_GUI_EXPORT KadasRectangleAnnotationItem : public QgsAnnotationPolygo
     QString type() const override;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
-    KadasRectangleAnnotationItem *clone() const override;
+    KadasRectangleAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasRectangleAnnotationItem *create();
+    static KadasRectangleAnnotationItem *create() SIP_FACTORY;
 
     QgsPointXY center() const { return mCenter; }
     QSizeF size() const { return mSize; }

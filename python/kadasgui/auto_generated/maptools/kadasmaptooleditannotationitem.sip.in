@@ -31,6 +31,7 @@ Edit an existing annotation item in place.
 %Docstring
 Create a new annotation item via ``controller``, then keep editing it.
 %End
+    ~KadasMapToolEditAnnotationItem();
 
     virtual void activate();
 
@@ -55,7 +56,7 @@ default false.
 %End
 
 
-    void setExtraTopWidget( QWidget *widget );
+    void setExtraTopWidget( QWidget *widget /Transfer/ );
 %Docstring
 Inserts a custom widget into the bottom-bar top row; call before \c
 :py:func:`~KadasMapToolEditAnnotationItem.activate`, ownership

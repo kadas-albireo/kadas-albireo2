@@ -36,9 +36,9 @@ class KADAS_GUI_EXPORT KadasPinAnnotationItem : public QgsAnnotationMarkerItem
     QString type() const override;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
-    KadasPinAnnotationItem *clone() const override;
+    KadasPinAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasPinAnnotationItem *create();
+    static KadasPinAnnotationItem *create() SIP_FACTORY;
 
     QString name() const { return mName; }
     void setName( const QString &name ) { mName = name; }

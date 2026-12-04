@@ -41,9 +41,9 @@ class KADAS_GUI_EXPORT KadasGpxRouteAnnotationItem : public QgsAnnotationLineIte
     void render( QgsRenderContext &context, QgsFeedback *feedback ) override;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
-    KadasGpxRouteAnnotationItem *clone() const override;
+    KadasGpxRouteAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasGpxRouteAnnotationItem *create();
+    static KadasGpxRouteAnnotationItem *create() SIP_FACTORY;
 
     QString name() const { return mName; }
     void setName( const QString &name ) { mName = name; }
