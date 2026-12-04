@@ -39,6 +39,7 @@
 #include <qgis/qgsrectangle.h>
 #include <qgis/qgsrendercontext.h>
 #include <qgis/qgsrubberband.h>
+#include <qgis/qgssnapindicator.h>
 #include <qgis/qgsfeedback.h>
 #include <qgis/qgssettings.h>
 
@@ -294,6 +295,8 @@ void KadasMapToolEditAnnotationItem::activate()
     mTooltipWidget->setInteractive( false );
     connect( canvas(), &QgsMapCanvas::extentsChanged, mTooltipWidget, &KadasMapItemTooltip::clear );
   }
+  if ( !mSnapIndicator )
+    mSnapIndicator = new QgsSnapIndicator( canvas() );
   if ( !mController || !mLayer )
   {
     canvas()->unsetMapTool( this );
@@ -549,7 +552,24 @@ void KadasMapToolEditAnnotationItem::deactivate()
   }
   delete mStateHistory;
   mStateHistory = nullptr;
+  delete mSnapIndicator;
+  mSnapIndicator = nullptr;
   clearNumericInput();
+}
+
+QgsPointXY KadasMapToolEditAnnotationItem::snapAndIndicate( const QgsPointXY &mapPoint )
+{
+  KadasSnapping snapping( canvas() );
+  const QgsPointLocator::Match match = snapping.snapToMap( mapPoint, mLayer, mItemId );
+  if ( mSnapIndicator )
+    mSnapIndicator->setMatch( match );
+  return match.isValid() ? match.point() : mapPoint;
+}
+
+void KadasMapToolEditAnnotationItem::clearSnapIndicator()
+{
+  if ( mSnapIndicator )
+    mSnapIndicator->setMatch( QgsPointLocator::Match() );
 }
 
 void KadasMapToolEditAnnotationItem::canvasPressEvent( QgsMapMouseEvent *e )
@@ -601,7 +621,7 @@ void KadasMapToolEditAnnotationItem::canvasPressEvent( QgsMapMouseEvent *e )
   if ( !mAllowCreate )
     return;
 
-  addPoint( e->mapPoint() );
+  addPoint( snapAndIndicate( e->mapPoint() ) );
 }
 
 void KadasMapToolEditAnnotationItem::addPoint( const QgsPointXY &pos )
@@ -685,7 +705,7 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
       setCursor( Qt::ArrowCursor );
       clearNumericInput();
     }
-    mController->setCurrentPoint( mItem, pos, ctx );
+    mController->setCurrentPoint( mItem, snapAndIndicate( pos ), ctx );
     updateDrawPreview();
     refreshHandles();
     return;
@@ -701,7 +721,9 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
     if ( mEditContext.isValid() )
     {
       mDragMoved = true;
-      const QgsPointXY adjusted( pos.x() - mMoveOffset.x(), pos.y() - mMoveOffset.y() );
+      // Snap the dragged vertex itself (offset-corrected), so it lands exactly
+      // on the target regardless of where on the handle the drag was grabbed.
+      const QgsPointXY adjusted = snapAndIndicate( QgsPointXY( pos.x() - mMoveOffset.x(), pos.y() - mMoveOffset.y() ) );
       mController->edit( mItem, mEditContext, adjusted, ctx );
       if ( mController->liveRepaintOnEdit() )
       {
@@ -726,6 +748,10 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
       updateTempRubberBand();
       refreshHandles();
     }
+    else
+    {
+      clearSnapIndicator();
+    }
   }
   else
   {
@@ -734,6 +760,7 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
     // changes here, so the measurement labels are reused rather than remeasured
     // on every pixel of pointer travel.
     repaintHandles();
+    clearSnapIndicator();
     KadasEditContext oldContext = mEditContext;
     mEditContext = mController->getEditContext( mItem, pos, ctx );
     mEditBegun = false;

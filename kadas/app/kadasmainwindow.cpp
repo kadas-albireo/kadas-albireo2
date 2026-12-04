@@ -48,7 +48,6 @@
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrasterlayer.h>
 #include <qgis/qgsscalecombobox.h>
-#include <qgis/qgssnappingutils.h>
 #include <qgis/qgssourceselectproviderregistry.h>
 #include <qgis/qgssourceselectprovider.h>
 #include <qgis/qgsvectortilelayer.h>
@@ -67,6 +66,7 @@
 #include "kadas/gui/kadasclipboard.h"
 #include "kadas/gui/kadascoordinatedisplayer.h"
 #include "kadas/gui/kadascrsselection.h"
+#include "kadas/gui/kadassnapping.h"
 #include "kadas/gui/kadassidepanelhost.h"
 #include "kadas/gui/annotationitems/kadasannotationcontrollerregistry.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontroller.h"
@@ -267,8 +267,10 @@ void KadasMainWindow::init()
   mSpinBoxDecimalPlaces->setValue( QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt() );
   connect( mSpinBoxDecimalPlaces, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onDecimalPlacesChanged );
 
-  mSnappingCheckbox->setChecked( QgsSettings().value( "/kadas/snapping_enabled", false ).toBool() );
-  connect( mSnappingCheckbox, &QCheckBox::toggled, this, &KadasMainWindow::onSnappingChanged );
+  mSnappingButton->setChecked( KadasSnapping::enabled() );
+  connect( mSnappingButton, &QAbstractButton::toggled, this, &KadasMainWindow::onSnappingChanged );
+  mSnappingToleranceSpin->setValue( KadasSnapping::tolerancePixels() );
+  connect( mSnappingToleranceSpin, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onSnappingToleranceChanged );
 
   mInfoBar = new QgsMessageBar( mMapCanvas );
   mInfoBar->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Minimum );
@@ -339,14 +341,7 @@ void KadasMainWindow::init()
   mLayerTreeView->setMenuProvider( new KadasLayerTreeViewMenuProvider( mLayerTreeView ) );
   connect( mLayerTreeView, &QAbstractItemView::doubleClicked, this, &KadasMainWindow::layerTreeViewDoubleClicked );
 
-  QgsSnappingConfig snappingConfig;
-  snappingConfig.setMode( Qgis::SnappingMode::AllLayers );
-  snappingConfig.setTypeFlag( Qgis::SnappingType::Vertex );
-  int snappingRadius = QgsSettings().value( "/kadas/snapping_radius", 10 ).toInt();
-  snappingConfig.setTolerance( snappingRadius );
-  snappingConfig.setUnits( Qgis::MapToolUnit::Pixels );
-  snappingConfig.setEnabled( true );
-  mMapCanvas->snappingUtils()->setConfig( snappingConfig );
+  KadasSnapping::applyCanvasConfig( mMapCanvas );
 
   // KML
   mKmlIntegration = new KadasKmlIntegration( mKMLButton, this );
@@ -1540,7 +1535,13 @@ void KadasMainWindow::onDecimalPlacesChanged( int places )
 
 void KadasMainWindow::onSnappingChanged( bool enabled )
 {
-  QgsSettings().setValue( "/kadas/snapping_enabled", enabled );
+  KadasSnapping::setEnabled( enabled );
+}
+
+void KadasMainWindow::onSnappingToleranceChanged( int tolerance )
+{
+  KadasSnapping::setTolerancePixels( tolerance );
+  KadasSnapping::applyCanvasConfig( mMapCanvas );
 }
 
 void KadasMainWindow::onNumericInputCheckboxToggled( bool checked )
