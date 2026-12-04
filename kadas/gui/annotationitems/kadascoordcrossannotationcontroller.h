@@ -38,7 +38,7 @@ class KADAS_GUI_EXPORT KadasCoordCrossAnnotationController : public KadasMarkerA
     void setShadowIds( QgsAnnotationItem *item, const QStringList &ids ) const override;
 
     //! Fixed visual drawn in render(); no style editor.
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY { return nullptr; }
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override { return nullptr; }
 
     //! The cross is drawn in render() over a hidden symbol; never adopt or write the shared point style.
     void applyPersistedStyle( QgsAnnotationItem * ) const override {}

@@ -59,7 +59,7 @@ class KADAS_GUI_EXPORT KadasCircleAnnotationController : public KadasAnnotationI
     QString asKml( const QgsAnnotationItem *item, const QgsCoordinateReferenceSystem &itemCrs, const QgsRenderContext &renderContext, QuaZip *kmzZip = nullptr ) const override;
 #endif
 
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY;
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
 
     QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override SIP_FACTORY;
     QStringList shadowIds( const QgsAnnotationItem *item ) const override;

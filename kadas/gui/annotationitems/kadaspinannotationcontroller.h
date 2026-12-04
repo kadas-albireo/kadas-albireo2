@@ -32,7 +32,7 @@ class KADAS_GUI_EXPORT KadasPinAnnotationController : public KadasMarkerAnnotati
     QString itemName() const override;
     QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY;
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
 
     QString tooltip( const QgsAnnotationItem *item, const QgsCoordinateReferenceSystem &itemCrs ) const override;
 

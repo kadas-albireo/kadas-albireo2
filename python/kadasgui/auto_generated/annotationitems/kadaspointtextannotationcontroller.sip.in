@@ -84,7 +84,7 @@ stand-in for the text).
 
     virtual void persistStyle( const QgsAnnotationItem *item ) const;
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
 
 
 

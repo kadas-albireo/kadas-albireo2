@@ -29,7 +29,7 @@ Controller for KadasPinAnnotationItem (type id "kadas:pin").
     virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
 
 
     virtual QString tooltip( const QgsAnnotationItem *item, const QgsCoordinateReferenceSystem &itemCrs ) const;

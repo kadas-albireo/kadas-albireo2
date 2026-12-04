@@ -43,7 +43,7 @@ Controller for KadasCoordCrossAnnotationItem (type id
     virtual void setShadowIds( QgsAnnotationItem *item, const QStringList &ids ) const;
 
 
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const /Factory/;
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
 %Docstring
 Fixed visual drawn in
 :py:func:`~KadasCoordCrossAnnotationController.render`; no style editor.

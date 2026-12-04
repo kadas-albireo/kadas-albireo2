@@ -311,11 +311,22 @@ class KADAS_GUI_EXPORT KadasAnnotationItemController
     virtual void persistStyle( const QgsAnnotationItem *item ) const { Q_UNUSED( item ); }
 
     //! Returns a style editor widget for this item type, or nullptr if none. Caller takes ownership.
-    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const SIP_FACTORY
+    virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const
     {
       Q_UNUSED( parent );
       return nullptr;
     }
+#ifdef SIP_RUN
+    // clang-format off
+    SIP_VIRTUAL_CATCHER_CODE
+    // Not SIP_FACTORY: that would make Python own (and delete) the editor it gets from this call even when parent holds it.
+    // Only the editor a Python reimplementation returns is handed to C++ (H2 = /Factory/ handling of the result).
+    PyObject *sipResObj = sipCallMethod( 0, sipMethod, "D", a0, sipType_QWidget, NULL );
+    sipIsErr = !sipResObj || sipParseResult( 0, sipMethod, sipResObj, "H2", sipType_KadasAnnotationStyleEditor, &sipRes ) < 0;
+    Py_XDECREF( sipResObj );
+    SIP_END
+    // clang-format on
+#endif
 
     // ----- QGIS-compat shadows --------------------------------------------
 
@@ -326,6 +337,29 @@ class KADAS_GUI_EXPORT KadasAnnotationItemController
       Q_UNUSED( ctx );
       return {};
     }
+#ifdef SIP_RUN
+    // clang-format off
+    SIP_VIRTUAL_CATCHER_CODE
+    // /Factory/ does not reach the items of a returned list, so they would die with the list: hand each one to C++ explicitly.
+    PyObject *sipResObj = sipCallMethod( 0, sipMethod, "DN", const_cast<QgsAnnotationItem *>( a0 ), sipType_QgsAnnotationItem, NULL, new KadasAnnotationItemContext( a1 ), sipType_KadasAnnotationItemContext, NULL );
+    // H5 = 1 (Py_None is not converted to NULL) + 4 (sipRes receives a copy of the list)
+    sipIsErr = !sipResObj || sipParseResult( 0, sipMethod, sipResObj, "H5", sipType_QList_0101QgsAnnotationItem, &sipRes ) < 0;
+    if ( !sipIsErr )
+    {
+      for ( QgsAnnotationItem *shadow : sipRes )
+      {
+        PyObject *pyShadow = sipGetPyObject( shadow, sipType_QgsAnnotationItem );
+        if ( pyShadow != NULL )
+        {
+          // The extra reference is dropped when the C++ item is destroyed.
+          sipTransferTo( pyShadow, Py_None );
+        }
+      }
+    }
+    Py_XDECREF( sipResObj );
+    SIP_END
+    // clang-format on
+#endif
 
     virtual QStringList shadowIds( const QgsAnnotationItem *item ) const
     {

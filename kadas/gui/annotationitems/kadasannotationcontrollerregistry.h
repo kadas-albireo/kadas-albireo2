@@ -39,7 +39,20 @@ class KADAS_GUI_EXPORT KadasAnnotationControllerRegistry
     ~KadasAnnotationControllerRegistry();
 
     //! Registers \a controller under its itemType(); takes ownership and replaces any existing.
-    void addController( KadasAnnotationItemController *controller SIP_TRANSFER );
+#ifndef SIP_RUN
+    void addController( KadasAnnotationItemController *controller );
+#else
+    // clang-format off
+    void addController( KadasAnnotationItemController *controller SIP_GETWRAPPER );
+    % MethodCode
+    // SIP_TRANSFER would parent the controller to the throwaway wrapper returned by instance(), so a Python
+    // subclass would lose its overrides once that wrapper is collected. Hold a reference from C++ instead;
+    // it is dropped when the registry deletes the controller.
+    sipTransferTo( a0Wrapper, Py_None );
+    sipCpp->addController( a0 );
+    % End
+    // clang-format on
+#endif
 
     //! Returns the controller for type id \a typeId, or nullptr.
     KadasAnnotationItemController *controllerFor( const QString &typeId ) const;

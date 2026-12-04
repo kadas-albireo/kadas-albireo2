@@ -62,7 +62,7 @@ class KADAS_GUI_EXPORT KadasRectangleAnnotationController : public KadasAnnotati
 
     void applyPersistedStyle( QgsAnnotationItem *item ) const override;
     void persistStyle( const QgsAnnotationItem *item ) const override;
-    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override SIP_FACTORY;
+    KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = nullptr ) const override;
 
     QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override SIP_FACTORY;
     QStringList shadowIds( const QgsAnnotationItem *item ) const override;
