@@ -1,0 +1,21 @@
+{
+  "results": {
+    "root": {
+      "children": [
+        {
+          "label": "Basemaps",
+          "children": [
+            {
+              "label": "Maps",
+              "children": [
+                { "layerBodId": "ch.swisstopo.pixelkarte-farbe" },
+                { "layerBodId": "ch.swisstopo.swissimage" },
+                { "layerBodId": "org.epsg.grid_2056" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
