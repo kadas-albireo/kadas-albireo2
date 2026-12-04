@@ -48,6 +48,7 @@ set(kadas_gui_SRC
     annotationitems/kadasmarkerannotationcontroller.cpp
     annotationitems/kadasmilxannotationcontroller.cpp
     annotationitems/kadasmilxannotationitem.cpp
+    annotationitems/kadasmilx3dbillboards.cpp
     annotationitems/kadasmilxlayersettings.cpp
     annotationitems/kadaspictureannotationcontroller.cpp
     annotationitems/kadaspinannotationcontroller.cpp
@@ -138,6 +139,7 @@ set(kadas_gui_HDR
     annotationitems/kadasmarkerannotationcontroller.h
     annotationitems/kadasmilxannotationcontroller.h
     annotationitems/kadasmilxannotationitem.h
+    annotationitems/kadasmilx3dbillboards.h
     annotationitems/kadasmilxlayersettings.h
     annotationitems/kadaspictureannotationcontroller.h
     annotationitems/kadaspinannotationcontroller.h
