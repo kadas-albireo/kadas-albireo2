@@ -34,6 +34,9 @@ KadasGeoAdminRestCatalogProvider::KadasGeoAdminRestCatalogProvider( const QStrin
 
 void KadasGeoAdminRestCatalogProvider::load()
 {
+  // The categories of a previous load must not be used if the catalog fails to load or has changed
+  mLayersEntriesMap.clear();
+
   QUrl url( mBaseUrl );
   QString lang = Kadas::locale( true );
   QUrlQuery query( url );

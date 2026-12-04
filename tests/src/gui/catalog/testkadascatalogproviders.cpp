@@ -20,6 +20,8 @@
 #include <QDomDocument>
 #include <QFile>
 #include <QMimeData>
+#include <QNetworkReply>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QSortFilterProxyModel>
 #include <QStandardPaths>
@@ -62,7 +64,7 @@ class CannedHttpServer : public QTcpServer
     void addRoute( const QString &path, const Response &response, const QString &queryItem = QString(), const QString &queryValue = QString() )
     {
       Route route;
-      route.path = normalizedPath( path );
+      route.path = path;
       route.queryItem = queryItem;
       route.queryValue = queryValue;
       route.response = response;
@@ -92,7 +94,7 @@ class CannedHttpServer : public QTcpServer
     QString baseUrl() const { return QStringLiteral( "http://127.0.0.1:%1" ).arg( serverPort() ); }
 
     //! Number of requests received for \a path
-    int requestCount( const QString &path ) const { return mRequests.count( normalizedPath( path ) ); }
+    int requestCount( const QString &path ) const { return mRequests.count( path ); }
 
     //! Paths of all received requests, for diagnostics
     QStringList requests() const { return mRequests; }
@@ -127,19 +129,10 @@ class CannedHttpServer : public QTcpServer
         Response response;
     };
 
-    static QString normalizedPath( QString path )
-    {
-      // The providers build some urls with double slashes and trailing slashes
-      while ( path.contains( QLatin1String( "//" ) ) )
-        path.replace( QLatin1String( "//" ), QLatin1String( "/" ) );
-      if ( path.size() > 1 && path.endsWith( '/' ) )
-        path.chop( 1 );
-      return path;
-    }
-
     void respond( QTcpSocket *socket, const QUrl &url )
     {
-      const QString path = normalizedPath( url.path() );
+      // Not normalized: servers don't necessarily accept double slashes
+      const QString path = url.path();
       mRequests.append( path );
       const QUrlQuery query( url );
       Response response;
@@ -184,11 +177,23 @@ class ParsingProvider : public KadasCatalogProvider
       : KadasCatalogProvider( browser )
     {}
     void load() override {}
+    using KadasCatalogProvider::isHostUnreachable;
     using KadasCatalogProvider::parseWMSFormats;
     using KadasCatalogProvider::parseWMSLayerCapabilities;
     using KadasCatalogProvider::parseWMSLayerCrs;
     using KadasCatalogProvider::parseWMTSLayerCapabilities;
     using KadasCatalogProvider::parseWMTSTileMatrixSets;
+};
+
+//! Reply which failed with the given network error
+class ErrorReply : public QNetworkReply
+{
+  public:
+    ErrorReply( QNetworkReply::NetworkError error ) { setError( error, QString() ); }
+    void abort() override {}
+
+  protected:
+    qint64 readData( char *, qint64 ) override { return -1; }
 };
 
 //! Provider without network, which adds the given leaves and reports the given errors once loaded
@@ -261,7 +266,10 @@ class TestKadasCatalogProviders : public QObject
     // Redaction of credentials in logs and errors
     void redactedUrlHidesTokenAndPassword();
     void redactedTextHidesTokenAndPasswordInAnyEncoding();
+    void redactionCoversOtherCredentialParameters();
     void failedRequestDoesNotLeakCredentials();
+    void errorObjectDoesNotLeakCredentials();
+    void injectedTokenIsNotStoredInLayerUri();
 
     // Shared WMS parsing
     void wmsLayerUsesOwnCrs();
@@ -278,12 +286,15 @@ class TestKadasCatalogProviders : public QObject
     void emptyCatalogWithErrorsIsReported();
     void catalogWithOnlyCategoriesIsEmpty();
     void incompleteCatalogIsReported();
+    void hostUnreachableIsToldApart_data();
+    void hostUnreachableIsToldApart();
     void unreachableCatalogIsOffline();
     void unreachableProviderMakesCatalogIncomplete();
 
     // geo.admin
     void geoAdminListsAllLeafLayers();
     void geoAdminKeepsLayersOfCapabilitiesWithTrailingContent();
+    void geoAdminReloadDropsCategoriesOfPreviousLoad();
     void geoAdminHtmlCapabilitiesAreReported_data();
     void geoAdminHtmlCapabilitiesAreReported();
     void geoAdminCapabilitiesHttpErrorIsReported();
@@ -302,13 +313,16 @@ class TestKadasCatalogProviders : public QObject
     // VBS
     void vbsListsWmsAndWmtsLayers();
     void vbsKeepsLayersOfCapabilitiesWithTrailingContent();
+    void vbsTruncatedCapabilitiesAreReported();
     void vbsHtmlCatalogIsReported();
     void vbsHtmlCapabilitiesAreReported();
 
     // ArcGIS REST
     void arcGisRestListsWmsAndWmtsServices();
+    void arcGisRestListsServicesOfFolders();
     void arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent();
     void arcGisRestHtmlFolderIsReported();
+    void arcGisRestErrorObjectIsReported();
 
   private:
     struct Leaf
@@ -317,6 +331,8 @@ class TestKadasCatalogProviders : public QObject
         QString uri;
         //! Name of the layer once added to the map
         QString layerName;
+        //! Title of the parent item
+        QString category;
     };
 
     struct LoadResult
@@ -375,6 +391,8 @@ class TestKadasCatalogProviders : public QObject
     static QgsMimeDataUtils::Uri decodedUri( QMimeData *mimeData );
     //! Returns the base url of a local port nobody listens on, requests to it fail with connection refused like without network
     static QString closedPortUrl();
+    //! Collects the messages of the message log until the returned connection is disconnected
+    QMetaObject::Connection collectMessages( QStringList &messages );
 
     void addPortalRoutes( const QByteArray &wmsCapabilitiesAppended = QByteArray() );
     void addVbsRoutes( const QByteArray &capabilitiesAppended = QByteArray() );
@@ -397,7 +415,7 @@ void TestKadasCatalogProviders::collectLeaves( const QAbstractItemModel *model, 
     {
       // Decode it to compare against the plain data source uri (the encoding escapes colons)
       const QgsMimeDataUtils::Uri uri( encodedUri );
-      leaves.append( { model->data( index, Qt::DisplayRole ).toString(), uri.uri, uri.name } );
+      leaves.append( { model->data( index, Qt::DisplayRole ).toString(), uri.uri, uri.name, model->data( parent, Qt::DisplayRole ).toString() } );
     }
     collectLeaves( model, index, leaves );
   }
@@ -457,14 +475,15 @@ QgsMimeDataUtils::Uri TestKadasCatalogProviders::decodedUri( QMimeData *mimeData
 
 QString TestKadasCatalogProviders::closedPortUrl()
 {
-  QTcpServer server;
-  if ( !server.listen( QHostAddress::LocalHost ) )
-  {
-    return QString();
-  }
-  const quint16 port = server.serverPort();
-  server.close();
-  return QStringLiteral( "http://127.0.0.1:%1" ).arg( port );
+  // A port freed after listening on it could be taken by another process meanwhile, port 1 (tcpmux) is practically never served
+  return QStringLiteral( "http://127.0.0.1:1" );
+}
+
+QMetaObject::Connection TestKadasCatalogProviders::collectMessages( QStringList &messages )
+{
+  return connect( QgsApplication::messageLog(), qOverload<const QString &, const QString &, Qgis::MessageLevel>( &QgsMessageLog::messageReceived ), this, [&messages]( const QString &message ) {
+    messages.append( message );
+  } );
 }
 
 void TestKadasCatalogProviders::initTestCase()
@@ -534,6 +553,21 @@ void TestKadasCatalogProviders::redactedTextHidesTokenAndPasswordInAnyEncoding()
   QCOMPARE( KadasCatalogProvider::redactedText( text, {} ), text );
 }
 
+void TestKadasCatalogProviders::redactionCoversOtherCredentialParameters()
+{
+  // Other names of credential parameters, in any case
+  const QUrl url( "https://example.com/catalog?f=json&access_token=a-secret&Token=b-secret&apikey=c-secret&KEY=d-secret" );
+  const QString redacted = KadasCatalogProvider::redactedUrl( url );
+  QVERIFY2( !redacted.contains( "secret" ), qPrintable( redacted ) );
+  QVERIFY2( redacted.contains( "access_token=xxx" ), qPrintable( redacted ) );
+  QVERIFY2( redacted.contains( "f=json" ), qPrintable( redacted ) );
+
+  const QString text = QStringLiteral( "Error transferring %1: a-secret b-secret c-secret d-secret" ).arg( url.toString() );
+  const QString redactedText = KadasCatalogProvider::redactedText( text, { url } );
+  QVERIFY2( !redactedText.contains( "secret" ), qPrintable( redactedText ) );
+  QVERIFY2( redactedText.contains( "f=json" ), qPrintable( redactedText ) );
+}
+
 void TestKadasCatalogProviders::failedRequestDoesNotLeakCredentials()
 {
   // The catalog route is missing: the request fails with 404 and Qt embeds the full request url in the error string
@@ -543,10 +577,7 @@ void TestKadasCatalogProviders::failedRequestDoesNotLeakCredentials()
   mBrowser->addProvider( new KadasVBSCatalogProvider( url.toString(), mBrowser.get(), {} ) );
 
   QStringList messages;
-  QMetaObject::Connection connection
-    = connect( QgsApplication::messageLog(), qOverload<const QString &, const QString &, Qgis::MessageLevel>( &QgsMessageLog::messageReceived ), this, [&messages]( const QString &message ) {
-        messages.append( message );
-      } );
+  QMetaObject::Connection connection = collectMessages( messages );
   LoadResult result;
   const bool loaded = loadCatalog( *mBrowser, result );
   disconnect( connection );
@@ -558,6 +589,59 @@ void TestKadasCatalogProviders::failedRequestDoesNotLeakCredentials()
   for ( const QString &message : std::as_const( messages ) )
   {
     QVERIFY2( !message.contains( "secret" ), qPrintable( message ) );
+  }
+}
+
+void TestKadasCatalogProviders::errorObjectDoesNotLeakCredentials()
+{
+  // ArcGIS error objects may echo the request url
+  CannedHttpServer::Response error;
+  error.body = R"({"error":{"code":400,"message":"Unable to complete operation with tok-secret","details":["Invalid URL ?token=tok-secret"]}})";
+  mServer->addRoute( "/portal/sharing/rest/search", error );
+  mBrowser->addProvider( new KadasArcGisPortalCatalogProvider( mServer->baseUrl() + "/portal/sharing/rest/search?q=tags:milcatalog&token=tok-secret", mBrowser.get(), {} ) );
+
+  QStringList messages;
+  QMetaObject::Connection connection = collectMessages( messages );
+  LoadResult result;
+  const bool loaded = loadCatalog( *mBrowser, result );
+  disconnect( connection );
+  QVERIFY( loaded );
+
+  QCOMPARE( result.errorCount, 1 );
+  QVERIFY2( result.firstError.contains( "400" ), qPrintable( result.firstError ) );
+  QVERIFY2( !result.firstError.contains( "secret" ), qPrintable( result.firstError ) );
+  QVERIFY( !messages.isEmpty() );
+  for ( const QString &message : std::as_const( messages ) )
+  {
+    QVERIFY2( !message.contains( "secret" ), qPrintable( message ) );
+  }
+}
+
+void TestKadasCatalogProviders::injectedTokenIsNotStoredInLayerUri()
+{
+  // Like KadasApplication with inject-auth-token, which alters the url of the requests
+  const QString preprocessorId = QgsNetworkAccessManager::setRequestPreprocessor( []( QNetworkRequest *request ) {
+    if ( request->url().host() == QLatin1String( "127.0.0.1" ) )
+    {
+      QUrl url = request->url();
+      QUrlQuery query( url );
+      query.addQueryItem( "token", "tok-secret" );
+      url.setQuery( query );
+      request->setUrl( url );
+    }
+  } );
+  const auto removePreprocessor = qScopeGuard( [preprocessorId] { QgsNetworkAccessManager::removeRequestPreprocessor( preprocessorId ); } );
+  addVbsRoutes();
+  addPortalRoutes();
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Nested WMS" << "Tiles" << "VBS nested" << "VBS plain" << "VBS tiles" << "Vector tiles" );
+  // The token would be saved with the project
+  for ( const Leaf &leaf : std::as_const( result.leaves ) )
+  {
+    QVERIFY2( !leaf.uri.contains( "secret" ), qPrintable( leaf.title + ": " + leaf.uri ) );
   }
 }
 
@@ -772,6 +856,10 @@ void TestKadasCatalogProviders::catalogWithOnlyCategoriesIsEmpty()
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QVERIFY( result.empty );
   QCOMPARE( result.errorCount, 0 );
+  // Every server answered, the catalog is not offline
+  const QAbstractItemModel *model = mBrowser->findChild<QTreeView *>()->model();
+  QCOMPARE( model->rowCount(), 1 );
+  QCOMPARE( model->index( 0, 0 ).data().toString(), QStringLiteral( "Catalog is empty" ) );
 }
 
 void TestKadasCatalogProviders::incompleteCatalogIsReported()
@@ -784,6 +872,27 @@ void TestKadasCatalogProviders::incompleteCatalogIsReported()
   QVERIFY( !result.empty );
   QCOMPARE( result.errorCount, 1 );
   QCOMPARE( result.titles(), QStringList() << "a" );
+}
+
+void TestKadasCatalogProviders::hostUnreachableIsToldApart_data()
+{
+  QTest::addColumn<int>( "error" );
+  QTest::addColumn<bool>( "unreachable" );
+  QTest::newRow( "host not found" ) << static_cast<int>( QNetworkReply::HostNotFoundError ) << true;
+  QTest::newRow( "connection refused" ) << static_cast<int>( QNetworkReply::ConnectionRefusedError ) << true;
+  QTest::newRow( "network unreachable" ) << static_cast<int>( QNetworkReply::UnknownNetworkError ) << true;
+  // A server which accepted the connection but didn't answer before QgsNetworkAccessManager aborted the request
+  QTest::newRow( "aborted on timeout" ) << static_cast<int>( QNetworkReply::OperationCanceledError ) << false;
+  QTest::newRow( "not found" ) << static_cast<int>( QNetworkReply::ContentNotFoundError ) << false;
+  QTest::newRow( "authentication" ) << static_cast<int>( QNetworkReply::AuthenticationRequiredError ) << false;
+}
+
+void TestKadasCatalogProviders::hostUnreachableIsToldApart()
+{
+  QFETCH( int, error );
+  QFETCH( bool, unreachable );
+  ErrorReply reply( static_cast<QNetworkReply::NetworkError>( error ) );
+  QCOMPARE( ParsingProvider::isHostUnreachable( &reply ), unreachable );
 }
 
 void TestKadasCatalogProviders::unreachableCatalogIsOffline()
@@ -860,6 +969,29 @@ void TestKadasCatalogProviders::geoAdminKeepsLayersOfCapabilitiesWithTrailingCon
   // Parse errors are only logged
   QCOMPARE( result.errorCount, 0 );
   QCOMPARE( result.leaves.size(), 4 );
+}
+
+void TestKadasCatalogProviders::geoAdminReloadDropsCategoriesOfPreviousLoad()
+{
+  CannedHttpServer::Response wms;
+  wms.contentType = "text/xml";
+  wms.body = mServer->fixtureContent( "geoadmin/wms.xml" );
+  addGeoAdminRoutes( wms );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.leaves.size(), 4 );
+
+  // Without the catalog, the layers of the capabilities are listed as uncategorized
+  mServer->addRoute( "/geoadmin/catalog", loginPage() );
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 1 );
+  QCOMPARE( result.leaves.size(), 4 );
+  for ( const Leaf &leaf : std::as_const( result.leaves ) )
+  {
+    QCOMPARE( leaf.category, QStringLiteral( "Uncategorized" ) );
+  }
 }
 
 void TestKadasCatalogProviders::geoAdminHtmlCapabilitiesAreReported_data()
@@ -1081,6 +1213,25 @@ void TestKadasCatalogProviders::vbsKeepsLayersOfCapabilitiesWithTrailingContent(
   QCOMPARE( result.titles(), QStringList() << "VBS nested" << "VBS plain" << "VBS tiles" );
 }
 
+void TestKadasCatalogProviders::vbsTruncatedCapabilitiesAreReported()
+{
+  addVbsRoutes();
+  // An unescaped ampersand between the layers "plain" and "group" cuts the document there
+  QByteArray capabilities = mServer->fixtureContent( "common/wms_nested.xml" );
+  QCOMPARE( capabilities.count( "</Layer>\n      <Layer>" ), 1 );
+  capabilities.replace( "</Layer>\n      <Layer>", "</Layer>\n      & <Layer>" );
+  CannedHttpServer::Response wms;
+  wms.contentType = "text/xml";
+  wms.body = capabilities;
+  mServer->addRoute( "/vbs/wms", wms );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  // The layer before the error is still listed, the missing one must not go unnoticed
+  QCOMPARE( result.titles(), QStringList() << "VBS plain" << "VBS tiles" );
+  QCOMPARE( result.errorCount, 1 );
+}
+
 void TestKadasCatalogProviders::vbsHtmlCatalogIsReported()
 {
   addVbsRoutes();
@@ -1120,9 +1271,32 @@ void TestKadasCatalogProviders::arcGisRestListsWmsAndWmtsServices()
   LoadResult result;
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QCOMPARE( result.errorCount, 0 );
-  // The WMS service is listed with its root layer, the cached service with its WMTS layer
+  // The WMS service is listed with its root layer, the cached service with its WMTS layer.
+  // Svc is listed as FeatureServer too and is still listed once, Tool is no map service.
   QCOMPARE( result.titles(), QStringList() << "Root layer" << "Tiles" );
   QCOMPARE( result.layerName( "Tiles" ), QStringLiteral( "Tiles" ) );
+  QCOMPARE( mServer->requestCount( "/arcgis/rest/services/Svc/MapServer" ), 1 );
+  QCOMPARE( mServer->requestCount( "/arcgis/rest/services/Tool/MapServer" ), 0 );
+}
+
+void TestKadasCatalogProviders::arcGisRestListsServicesOfFolders()
+{
+  // Services in folders are named with the folder
+  CannedHttpServer::Response root;
+  root.body = R"({ "folders": [ "Folder" ], "services": [] })";
+  mServer->addRoute( "/arcgis/rest/services", root );
+  CannedHttpServer::Response folder;
+  folder.body = R"({ "folders": [], "services": [ { "name": "Folder/Tiles", "type": "MapServer" } ] })";
+  mServer->addRoute( "/arcgis/rest/services/Folder", folder );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Folder/Tiles/MapServer", "arcgisrest/tiles_mapserver.json" );
+  mServer->addFixtureRoute( "/arcgis/rest/services/Folder/Tiles/MapServer/WMTS/1.0.0/WMTSCapabilities.xml", "common/wmts.xml" );
+  mBrowser->addProvider( new KadasArcGisRestCatalogProvider( mServer->baseUrl() + "/arcgis", mBrowser.get(), {} ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QCOMPARE( result.errorCount, 0 );
+  QCOMPARE( result.titles(), QStringList() << "Tiles" );
+  QCOMPARE( result.leaves.value( 0 ).category, QStringLiteral( "Cached service" ) );
 }
 
 void TestKadasCatalogProviders::arcGisRestKeepsLayersOfCapabilitiesWithTrailingContent()
@@ -1144,6 +1318,19 @@ void TestKadasCatalogProviders::arcGisRestHtmlFolderIsReported()
   QVERIFY( loadCatalog( *mBrowser, result ) );
   QVERIFY( result.empty );
   QCOMPARE( result.errorCount, 1 );
+}
+
+void TestKadasCatalogProviders::arcGisRestErrorObjectIsReported()
+{
+  // ArcGIS reports i.e. a missing token with HTTP 200 and an error object, the empty catalog must not look like "Offline"
+  addArcGisRestRoutes();
+  mServer->addFixtureRoute( "/arcgis/rest/services", "portal/error_invalid_token.json" );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  QVERIFY2( result.firstError.contains( "498" ), qPrintable( result.firstError ) );
 }
 
 QTEST_MAIN( TestKadasCatalogProviders )

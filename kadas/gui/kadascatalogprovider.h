@@ -42,11 +42,11 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
     KadasCatalogProvider( KadasCatalogBrowser *browser );
     virtual void load() = 0;
 
-    //! Returns \a url as string for logging, without the token parameter and password
+    //! Returns \a url as string for logging, without the credential parameters (i.e. token, access_token, apikey) and password
     static QString redactedUrl( const QUrl &url ) SIP_SKIP;
-    //! Returns \a text for logging, with the token parameter and password of \a urls replaced, i.e. in a Qt error string which embeds the request url
+    //! Returns \a text for logging, with the credential parameters and password of \a urls replaced, i.e. in a Qt error string which embeds the request url
     static QString redactedText( QString text, const QList<QUrl> &urls ) SIP_SKIP;
-    //! Returns the error string of \a reply, which embeds the request url, with the token parameter and password replaced
+    //! Returns the error string of \a reply, which embeds the request url, with the credential parameters and password replaced
     static QString redactedErrorString( QNetworkReply *reply ) SIP_SKIP;
 
   signals:
@@ -62,8 +62,16 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
      */
     bool parseJsonReply( QNetworkReply *reply, const QString &what, QVariantMap &json, bool reportError = true ) SIP_SKIP;
     /**
+     * Returns TRUE if the ArcGIS \a json reply contains no error object.
+     * ArcGIS reports errors (i.e. an invalid token) with HTTP status 200 and an error object in the body, which is logged
+     * and, if \a reportError is set, reported to the browser.
+     */
+    bool jsonReplySucceeded( const QVariantMap &json, QNetworkReply *reply, const QString &what, bool reportError = true ) SIP_SKIP;
+    /**
      * Parses the body of \a reply as XML into \a doc.
-     * Parse errors alone are only logged, since the partially parsed document still contains all layers i.e. if there is content after the root element.
+     * Content after the root element (i.e. a warning appended by the server) is only logged, the document still contains all layers.
+     * A parse error within the root element cuts the document there: the layers before it are still listed and, if \a reportError is set,
+     * the error is reported to the browser, since the layers after it are missing.
      * A document without the \a rootElement (i.e. an HTML login page of a proxy returned with HTTP status 200) is logged
      * and, if \a reportError is set, reported to the browser. Returns false in that case.
      */
@@ -71,7 +79,10 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
 
     //! Reports the network error of \a reply to the browser, telling apart a server which could not be reached
     void reportReplyError( QNetworkReply *reply ) SIP_SKIP;
-    //! Returns TRUE if \a reply failed because its server could not be reached, i.e. without network
+    /**
+     * Returns TRUE if \a reply failed because its server could not be reached, i.e. without network.
+     * A server which accepts the connection but doesn't answer in time is no such case, the request is aborted by QgsNetworkAccessManager.
+     */
     static bool isHostUnreachable( QNetworkReply *reply ) SIP_SKIP;
 
     QList<QDomNode> childrenByTagName( const QDomElement &element, const QString &tagName ) const;
@@ -141,6 +152,14 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
     };
     typedef QMap<QString, ResultEntry> EntryMap;
 #endif
+
+  private:
+    //! Returns TRUE if the query parameter \a key carries credentials, i.e. token, access_token or apikey
+    static bool isCredentialQueryKey( const QString &key );
+    //! Returns the start of the body \a data of \a reply for logging, with the credentials of its url replaced
+    static QString replyStart( QNetworkReply *reply, const QByteArray &data );
+    //! Returns TRUE if the root element of the XML \a data is closed, i.e. a parse error is only caused by content after it
+    static bool rootElementComplete( const QByteArray &data );
 };
 
 #endif // KADASCATALOGPROVIDER_H

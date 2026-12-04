@@ -143,23 +143,6 @@ bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, con
   return false;
 }
 
-bool KadasArcGisPortalCatalogProvider::jsonReplySucceeded( const QVariantMap &json, QNetworkReply *reply, const QString &what, bool reportError )
-{
-  // ArcGIS reports errors (i.e. invalid token) with HTTP status 200 and an error object in the body
-  if ( !json.value( "error" ).isNull() )
-  {
-    const QVariantMap error = json["error"].toMap();
-    KadasDebugError( QString( "Error retrieving %1 from %2: server replied with error %3: %4 %5" )
-                       .arg( what, redactedUrl( reply->request().url() ), error["code"].toString(), error["message"].toString(), error["details"].toStringList().join( ", " ) ) );
-    if ( reportError )
-    {
-      mBrowser->reportLoadError( QString( "%1 %2 (%3)" ).arg( error["code"].toString(), error["message"].toString(), reply->request().url().host() ) );
-    }
-    return false;
-  }
-  return true;
-}
-
 void KadasArcGisPortalCatalogProvider::replyFinished()
 {
   QNetworkReply *reply = qobject_cast<QNetworkReply *>( QObject::sender() );
@@ -319,6 +302,8 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilities()
   QNetworkReply *capReply = QgsNetworkAccessManager::instance()->get( req );
   capReply->setProperty( "entry", QVariant::fromValue<void *>( reinterpret_cast<void *>( entry ) ) );
   capReply->setProperty( "layeridentifier", layerIdentifier );
+  // The url of the request may have been altered, i.e. by the token injection of KadasApplication
+  capReply->setProperty( "url", WMTSCapUrl );
   KadasDebugMsgLevel( QString( "Reading WMTS capabilities %1 for layer %2" ).arg( redactedUrl( QUrl( WMTSCapUrl ) ), layerIdentifier ), 2 );
   connect( capReply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo );
 }
@@ -329,6 +314,7 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
   reply->deleteLater();
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
   QString layerIdentifier = reply->property( "layeridentifier" ).toString();
+  const QString url = reply->property( "url" ).toString();
   QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
 
   const QString what = QString( "WMTS capabilities of catalog entry '%1'" ).arg( entry->title );
@@ -350,7 +336,7 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
       {
         QMap<QString, QString> tileMatrixSetMap = parseWMTSTileMatrixSets( doc );
         QMimeData *mimeData = nullptr;
-        parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, reply->request().url().toString(), "", QString( "&referer=%1" ).arg( referer ), entry->title, layerIdentifier, mAuthId, mimeData );
+        parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, url, "", QString( "&referer=%1" ).arg( referer ), entry->title, layerIdentifier, mAuthId, mimeData );
         QStringList sortIndices = entry->sortIndices.split( "/" );
         mBrowser->addItem( getCategoryItem( entry->category.split( "/" ), sortIndices ), entry->title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
       }

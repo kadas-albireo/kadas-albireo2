@@ -36,7 +36,8 @@ void KadasArcGisRestCatalogProvider::load()
 {
   mPendingTasks = 0;
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( QUrl( mBaseUrl ) ) ), 1 );
-  parseFolder( "/" );
+  // Paths start with a slash, the root folder is the empty path
+  parseFolder( QString() );
 }
 
 void KadasArcGisRestCatalogProvider::endTask()
@@ -73,19 +74,27 @@ void KadasArcGisRestCatalogProvider::parseFolderDo()
   else
   {
     QVariantMap folderData;
-    parseJsonReply( reply, QStringLiteral( "catalog folder" ), folderData );
-    QString catName = QFileInfo( path ).baseName();
-    if ( !catName.isEmpty() )
+    const QString what = QStringLiteral( "catalog folder" );
+    if ( parseJsonReply( reply, what, folderData ) && jsonReplySucceeded( folderData, reply, what ) )
     {
-      catTitles.append( catName );
-    }
-    for ( const QVariant &folderName : folderData["folders"].toList() )
-    {
-      parseFolder( path + "/" + folderName.toString(), catTitles );
-    }
-    for ( const QVariant &serviceData : folderData["services"].toList() )
-    {
-      parseService( QString( "/" ) + serviceData.toMap()["name"].toString(), catTitles );
+      QString catName = QFileInfo( path ).baseName();
+      if ( !catName.isEmpty() )
+      {
+        catTitles.append( catName );
+      }
+      for ( const QVariant &folderName : folderData["folders"].toList() )
+      {
+        parseFolder( path + "/" + folderName.toString(), catTitles );
+      }
+      for ( const QVariant &serviceData : folderData["services"].toList() )
+      {
+        // Only map services offer the WMS and WMTS layers. A service is listed once per type, i.e. also as FeatureServer
+        const QVariantMap service = serviceData.toMap();
+        if ( service["type"].toString() == QLatin1String( "MapServer" ) )
+        {
+          parseService( QString( "/" ) + service["name"].toString(), catTitles );
+        }
+      }
     }
   }
 
@@ -117,8 +126,8 @@ void KadasArcGisRestCatalogProvider::parseServiceDo()
   else
   {
     QVariantMap serviceData;
-    parseJsonReply( reply, QStringLiteral( "catalog service" ), serviceData );
-    if ( serviceData.contains( "singleFusedMapCache" ) )
+    const QString what = QStringLiteral( "catalog service" );
+    if ( parseJsonReply( reply, what, serviceData ) && jsonReplySucceeded( serviceData, reply, what ) && serviceData.contains( "singleFusedMapCache" ) )
     {
       QString catName = serviceData["documentInfo"].toMap()["Title"].toString();
       if ( catName.isEmpty() )
@@ -145,7 +154,7 @@ void KadasArcGisRestCatalogProvider::parseServiceDo()
 void KadasArcGisRestCatalogProvider::parseWMTS( const QString &path, const QStringList &catTitles )
 {
   mPendingTasks += 1;
-  QString url = mBaseUrl + QString( "/rest/services/%1/MapServer/WMTS/1.0.0/WMTSCapabilities.xml" ).arg( path );
+  QString url = mBaseUrl + QString( "/rest/services%1/MapServer/WMTS/1.0.0/WMTSCapabilities.xml" ).arg( path );
   QNetworkRequest req = QNetworkRequest( QUrl( url ) );
   QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
   reply->setProperty( "path", path );
@@ -196,7 +205,7 @@ void KadasArcGisRestCatalogProvider::parseWMTSDo()
 void KadasArcGisRestCatalogProvider::parseWMS( const QString &path, const QStringList &catTitles )
 {
   mPendingTasks += 1;
-  QString url = mBaseUrl + QString( "/services/%1/MapServer/WMSServer?request=GetCapabilities&service=WMS" ).arg( path );
+  QString url = mBaseUrl + QString( "/services%1/MapServer/WMSServer?request=GetCapabilities&service=WMS" ).arg( path );
   QNetworkRequest req = QNetworkRequest( QUrl( url ) );
   QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
   reply->setProperty( "path", path );

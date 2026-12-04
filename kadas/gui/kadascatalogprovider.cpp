@@ -24,6 +24,7 @@
 #include <QSet>
 #include <QUrl>
 #include <QUrlQuery>
+#include <QXmlStreamReader>
 
 #include <qgis/qgscoordinatereferencesystem.h>
 #include <qgis/qgsmimedatautils.h>
@@ -39,14 +40,31 @@ KadasCatalogProvider::KadasCatalogProvider( KadasCatalogBrowser *browser )
   , mBrowser( browser )
 {}
 
+bool KadasCatalogProvider::isCredentialQueryKey( const QString &key )
+{
+  static const QStringList sCredentialKeys { "token", "access_token", "refresh_token", "apikey", "api_key", "key", "password", "pwd", "client_secret" };
+  return sCredentialKeys.contains( key, Qt::CaseInsensitive );
+}
+
 QString KadasCatalogProvider::redactedUrl( const QUrl &url )
 {
   QUrl redacted( url );
   QUrlQuery query( redacted );
-  if ( query.hasQueryItem( "token" ) )
+  QStringList credentialKeys;
+  for ( const QPair<QString, QString> &item : query.queryItems() )
   {
-    query.removeAllQueryItems( "token" );
-    query.addQueryItem( "token", "xxx" );
+    if ( isCredentialQueryKey( item.first ) && !credentialKeys.contains( item.first ) )
+    {
+      credentialKeys.append( item.first );
+    }
+  }
+  if ( !credentialKeys.isEmpty() )
+  {
+    for ( const QString &key : std::as_const( credentialKeys ) )
+    {
+      query.removeAllQueryItems( key );
+      query.addQueryItem( key, "xxx" );
+    }
     redacted.setQuery( query );
   }
   return redacted.toString( QUrl::RemovePassword );
@@ -60,7 +78,16 @@ QString KadasCatalogProvider::redactedText( QString text, const QList<QUrl> &url
     const QUrlQuery query( url );
     for ( QUrl::ComponentFormattingOptions format : { QUrl::FullyEncoded, QUrl::PrettyDecoded, QUrl::FullyDecoded } )
     {
-      secrets.insert( query.queryItemValue( "token", format ) );
+      for ( const QPair<QString, QString> &item : query.queryItems() )
+      {
+        if ( isCredentialQueryKey( item.first ) )
+        {
+          for ( const QString &value : query.allQueryItemValues( item.first, format ) )
+          {
+            secrets.insert( value );
+          }
+        }
+      }
       secrets.insert( url.password( format ) );
     }
   }
@@ -83,11 +110,11 @@ bool KadasCatalogProvider::isHostUnreachable( QNetworkReply *reply )
   {
     case QNetworkReply::HostNotFoundError:
     case QNetworkReply::ConnectionRefusedError:
+    // The connection could not be established in time
     case QNetworkReply::TimeoutError:
-    // QgsNetworkAccessManager aborts requests on timeout
-    case QNetworkReply::OperationCanceledError:
     case QNetworkReply::TemporaryNetworkFailureError:
     case QNetworkReply::NetworkSessionFailedError:
+    // i.e. network unreachable
     case QNetworkReply::UnknownNetworkError:
     case QNetworkReply::ProxyConnectionRefusedError:
     case QNetworkReply::ProxyNotFoundError:
@@ -103,9 +130,9 @@ void KadasCatalogProvider::reportReplyError( QNetworkReply *reply )
   mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( redactedErrorString( reply ), reply->request().url().host() ), isHostUnreachable( reply ) );
 }
 
-static QString replyStart( QNetworkReply *reply, const QByteArray &data )
+QString KadasCatalogProvider::replyStart( QNetworkReply *reply, const QByteArray &data )
 {
-  return KadasCatalogProvider::redactedText( QString::fromUtf8( data.left( 300 ) ).simplified(), { reply->request().url(), reply->url() } );
+  return redactedText( QString::fromUtf8( data.left( 300 ) ).simplified(), { reply->request().url(), reply->url() } );
 }
 
 bool KadasCatalogProvider::parseJsonReply( QNetworkReply *reply, const QString &what, QVariantMap &json, bool reportError )
@@ -137,13 +164,57 @@ bool KadasCatalogProvider::parseJsonReply( QNetworkReply *reply, const QString &
   return true;
 }
 
+bool KadasCatalogProvider::jsonReplySucceeded( const QVariantMap &json, QNetworkReply *reply, const QString &what, bool reportError )
+{
+  if ( json.value( "error" ).isNull() )
+  {
+    return true;
+  }
+  // The message and details may echo the request url
+  const QList<QUrl> urls { reply->request().url(), reply->url() };
+  const QVariantMap error = json["error"].toMap();
+  const QString code = error["code"].toString();
+  const QString message = redactedText( error["message"].toString(), urls );
+  const QString details = redactedText( error["details"].toStringList().join( ", " ), urls );
+  KadasDebugError( QString( "Error retrieving %1 from %2: server replied with error %3: %4 %5" ).arg( what, redactedUrl( reply->request().url() ), code, message, details ) );
+  if ( reportError )
+  {
+    mBrowser->reportLoadError( QString( "%1 %2 (%3)" ).arg( code, message, reply->request().url().host() ) );
+  }
+  return false;
+}
+
+bool KadasCatalogProvider::rootElementComplete( const QByteArray &data )
+{
+  QXmlStreamReader reader( data );
+  // Like QDomDocument::setContent without namespace processing
+  reader.setNamespaceProcessing( false );
+  int depth = 0;
+  while ( !reader.atEnd() )
+  {
+    const QXmlStreamReader::TokenType token = reader.readNext();
+    if ( token == QXmlStreamReader::StartElement )
+    {
+      depth += 1;
+    }
+    else if ( token == QXmlStreamReader::EndElement )
+    {
+      depth -= 1;
+      if ( depth == 0 )
+      {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 bool KadasCatalogProvider::parseCapabilitiesReply( QNetworkReply *reply, const QString &what, const QString &rootElement, QDomDocument &doc, bool reportError )
 {
   const QByteArray data = reply->readAll();
   const QDomDocument::ParseResult parseResult = doc.setContent( data );
   if ( !parseResult )
   {
-    // Only logged: the partially parsed document is still used, it contains all layers i.e. if there is content after the root element
     KadasDebugError( QString( "Error parsing %1 from %2: %3 (line %4, column %5)" )
                        .arg( what, redactedUrl( reply->request().url() ), parseResult.errorMessage, QString::number( parseResult.errorLine ), QString::number( parseResult.errorColumn ) ) );
   }
@@ -157,6 +228,12 @@ bool KadasCatalogProvider::parseCapabilitiesReply( QNetworkReply *reply, const Q
       mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( tr( "Invalid capabilities" ), reply->request().url().host() ) );
     }
     return false;
+  }
+  // Content after the root element (i.e. a warning appended by the server) leaves all layers parsed, it is only logged.
+  // An error within the root element cuts the document: the layers before it are still listed, the ones after it are missing.
+  if ( !parseResult && !rootElementComplete( data ) && reportError )
+  {
+    mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( tr( "Invalid capabilities" ), reply->request().url().host() ) );
   }
   return true;
 }

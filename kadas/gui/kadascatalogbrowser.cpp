@@ -337,7 +337,7 @@ void KadasCatalogBrowser::providerFinished()
     // Count the leaves, providers may have added category items before their entries failed to load
     const bool empty = mLoadedEntryCount == 0;
     // Without network every request fails as unreachable, that is no failure of the catalog
-    const bool offline = empty && mLoadErrorCount == mUnreachableErrorCount;
+    const bool offline = empty && mUnreachableErrorCount > 0 && mLoadErrorCount == mUnreachableErrorCount;
     const int errorCount = offline ? 0 : mLoadErrorCount;
     const QString firstError = mFirstLoadError.isEmpty() ? mFirstUnreachableError : mFirstLoadError;
     if ( !empty )
@@ -361,6 +361,15 @@ void KadasCatalogBrowser::providerFinished()
       QStandardItem *offlineItem = mOfflineModel->item( 0 );
       offlineItem->setText( tr( "Offline" ) );
       offlineItem->setToolTip( firstError );
+      setTreeModel( mOfflineModel );
+    }
+    else if ( mLoadErrorCount == 0 )
+    {
+      // Every server answered without any entry, i.e. a portal search without results for the user
+      KadasDebugError( QStringLiteral( "Catalog is empty, no provider returned any entry" ) );
+      QStandardItem *offlineItem = mOfflineModel->item( 0 );
+      offlineItem->setText( tr( "Catalog is empty" ) );
+      offlineItem->setToolTip( QString() );
       setTreeModel( mOfflineModel );
     }
     else
