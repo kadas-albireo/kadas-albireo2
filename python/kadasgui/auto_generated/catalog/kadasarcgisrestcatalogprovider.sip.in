@@ -28,7 +28,7 @@ your option) any later version. *
 #include "kadas/gui/catalog/kadasarcgisrestcatalogprovider.h"
 %End
   public:
-    KadasArcGisRestCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser, const QMap<QString, QString> &params );
+    KadasArcGisRestCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser /TransferThis/, const QMap<QString, QString> &params );
     virtual void load();
 
 

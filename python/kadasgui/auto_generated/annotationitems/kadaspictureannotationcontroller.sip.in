@@ -27,7 +27,7 @@ Controller for stock \c :py:class:`QgsAnnotationPictureItem` (type id \c
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;

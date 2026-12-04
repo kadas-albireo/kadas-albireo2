@@ -30,7 +30,7 @@ class KADAS_GUI_EXPORT KadasGpxRouteAnnotationController : public KadasLineAnnot
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 };
 
 #endif // KADASGPXROUTEANNOTATIONCONTROLLER_H

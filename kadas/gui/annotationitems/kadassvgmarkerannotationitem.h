@@ -35,9 +35,9 @@ class KADAS_GUI_EXPORT KadasSvgMarkerAnnotationItem : public QgsAnnotationMarker
     static QString placeholderIconPath();
 
     QString type() const override;
-    KadasSvgMarkerAnnotationItem *clone() const override;
+    KadasSvgMarkerAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasSvgMarkerAnnotationItem *create();
+    static KadasSvgMarkerAnnotationItem *create() SIP_FACTORY;
 
   private:
     void installDefaultSymbol();

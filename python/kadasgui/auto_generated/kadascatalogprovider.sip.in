@@ -30,7 +30,7 @@ your option) any later version. *
 #include "kadas/gui/kadascatalogprovider.h"
 %End
   public:
-    KadasCatalogProvider( KadasCatalogBrowser *browser );
+    KadasCatalogProvider( KadasCatalogBrowser *browser /TransferThis/ );
     virtual void load() = 0;
 
   signals:

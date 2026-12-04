@@ -590,157 +590,157 @@
         <translation type="vanished">Sélectionner la couche dans laquelle coller les éléments:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="694"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="706"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="719"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="699"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="711"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="724"/>
         <source>Error</source>
         <translation>Erreur</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="694"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="706"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="719"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="699"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="711"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="724"/>
         <source>Failed to read the project template.</source>
         <translation>Échec de la lecture du modèle de projet.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="748"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="933"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="753"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="938"/>
         <source>Choose a KADAS Project</source>
         <translation>Choisir un projet KADAS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="748"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="753"/>
         <source>KADAS project files</source>
         <translation>Fichier projet KADAS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="763"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="768"/>
         <source>Project recovery</source>
         <translation>Récupération de projet</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="763"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="768"/>
         <source>A more recent automatic backup of the project exists. Open the backup instead?</source>
         <translation>Une sauvegarde automatique plus récente du projet existe. Ouvrir la sauvegarde à la place?</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="799"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="804"/>
         <source>Project migrated</source>
         <translation>Projet migré</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="799"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="804"/>
         <source>The project was created with an older version of KADAS and automatically migrated.</source>
         <translation>Le projet a été créé avec une version précédente de KADAS et a été automatiquement migré.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="823"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="828"/>
         <source>Unable to open project</source>
         <translation>Impossible d&apos;ouvrir le projet</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="909"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="914"/>
         <source>Save Project</source>
         <translation>Enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="909"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="914"/>
         <source>Do you want to save the current project?</source>
         <translation>Enregistrer le projet courant?</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="933"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="938"/>
         <source>Kadas project files</source>
         <translation>Fichier projet Kadas</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="979"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="984"/>
         <source>Project saved</source>
         <translation>Projet sauvegardé</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="984"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="989"/>
         <source>Unable to save project %1</source>
         <translation>Impossible d&apos;enregistrer le projet %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1049"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1054"/>
         <source>Choose an Image File</source>
         <translation>Choisir une image</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1055"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1060"/>
         <source>Map image saved to %1</source>
         <translation>Carte sauvegardé sous %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1065"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1070"/>
         <source>Map image saved to clipboard</source>
         <translation>Carte sauvegardé dans le presse-papier</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1211"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1216"/>
         <source>No layer info</source>
         <translation>Aucune information couche</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1211"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1216"/>
         <source>No info available for this layer</source>
         <translation>Aucune information disponible pour cette couche</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1294"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1299"/>
         <source>Autosaving project...</source>
         <translation>Sauvegarde automatique...</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1308"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1313"/>
         <source>Unsaved project from template, autosave disabled</source>
         <translation>Projet non sauvegardé du modèle, autosave désactivée</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1515"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1520"/>
         <source>&lt;New Project&gt;</source>
         <translation>&lt;Nouveau Projet&gt;</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1522"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1527"/>
         <source>Offline</source>
         <translation>Hors ligne</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1522"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1527"/>
         <source>Online</source>
         <translation>En ligne</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1670"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1675"/>
         <source>Python unavailable</source>
         <translation>Python pas disponible</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1670"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1675"/>
         <source>Failed to load python support</source>
         <translation>Echec du chargement du support Python</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1863"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1868"/>
         <source>Select Transformation for %1</source>
         <translation>Sélectionner la transformation pour %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1883"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1888"/>
         <source> • %1</source>
         <translation> • %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1892"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1897"/>
         <source>Active Tasks</source>
         <translation>Tâches actives</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1893"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1898"/>
         <source>The following tasks are currently running which depend on layers in this project:
 
 %1
@@ -4358,7 +4358,17 @@ Veuillez essayer une résolution ou une taille de papier inférieure.</translati
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1835"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1407"/>
+        <source>Add layer</source>
+        <translation>Ajouter une couche</translation>
+    </message>
+    <message>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1407"/>
+        <source>Layer type not supported</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1849"/>
         <source>Unable to download image (%1).</source>
         <translation>Impossible de télécharger l&apos;image (%1).</translation>
     </message>
@@ -4371,47 +4381,47 @@ Veuillez essayer une résolution ou une taille de papier inférieure.</translati
         <translation type="vanished">Entrer l&apos;URL...</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1493"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1507"/>
         <source>Language Changed</source>
         <translation>La langue a changé</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1493"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1507"/>
         <source>The language will be changed at the next program launch.</source>
         <translation>La langue sera modifiée au prochain démarrage du programme.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1515"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1529"/>
         <source>Remove</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1519"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1533"/>
         <source>Favorite</source>
         <translation>Favori</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1686"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1700"/>
         <source>Manually set projection</source>
         <translation>Sélectionner manuellement la projection</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1689"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1703"/>
         <source>Unknown layer projection</source>
         <translation>Projection de la couche inconnue</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1689"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1703"/>
         <source>The projection of the layer %1 could not be recognized, its features might be misplaced.</source>
         <translation>La projection de la couche %1 ne peut pas être reconnue, les objets peuvent être placés incorrectement.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1785"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1799"/>
         <source>Select Image</source>
         <translation>Sélectionnez une image</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1825"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1839"/>
         <source>Downloading...</source>
         <translation>Chargement...</translation>
     </message>
@@ -4420,22 +4430,22 @@ Veuillez essayer une résolution ou une taille de papier inférieure.</translati
         <translation type="vanished">Impossible de télécharger l&apos;image</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1844"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1858"/>
         <source>Unable to save downloaded image</source>
         <translation>Impossible d&apos;enregistrer l&apos;image téléchargée</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1934"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1948"/>
         <source>Authenticated as:</source>
         <translation>Authentifié comme:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="2024"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="2038"/>
         <source>Font scaling setting changed</source>
         <translation>Configuration modifiée de l&apos;échelle des caractères</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="2024"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="2038"/>
         <source>The font scaling change will be applied at the next program launch.</source>
         <translation>La modification de l&apos;échelle des polices sera appliquée lors du prochain lancement du programme.</translation>
     </message>
@@ -7643,44 +7653,44 @@ avec géoloc.</translation>
         <translation>Besoin de mémoire trop élevé</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="179"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="181"/>
         <source>Loading elevation data...</source>
         <translation>Chargement des données d&apos;élévation...</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="204"/>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="230"/>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="246"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="210"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="236"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="252"/>
         <source>Failed to fetch raster pixels</source>
         <translation>Impossible de charger les données raster</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="273"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="279"/>
         <source>Failed to get driver for output</source>
         <translation>Le pilote de sortie n&apos;a pas pu être chargé</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="279"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="285"/>
         <source>Driver for output does not support creation</source>
         <translation>Le pilote de sortie ne peut pas créer de fichiers</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="287"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="293"/>
         <source>Failed to open output dataset</source>
         <translation>Impossible d&apos;ouvrir la sortie</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="306"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="312"/>
         <source>Failed to get output dataset band 1</source>
         <translation>Impossible d&apos;ouvrir la bande 1 de la sortie</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="320"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="328"/>
         <source>Computing viewshed...</source>
         <translation>Calcul du bassin visuel...</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="463"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="475"/>
         <source>Failed to write to output dataset</source>
         <translation>La sortie n&apos;a pas pu être écrit</translation>
     </message>
@@ -8082,113 +8092,113 @@ avec géoloc.</translation>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="213"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="214"/>
         <source>Error loading style</source>
         <translation>Erreur de chargement du style</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="216"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="217"/>
         <source>Error loading layer metadata</source>
         <translation>Erreur de chargement des métadonnées de la couche</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="351"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1139"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="352"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1145"/>
         <source>Remote layer</source>
         <translation>Couche distante</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="351"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1139"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="352"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1145"/>
         <source>loading %1, please wait …</source>
         <translation>Chargement de %1, veuillez patienter…</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="423"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="546"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1075"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1402"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="424"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="547"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1076"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1408"/>
         <source>%1 is not a valid or recognized data source.</source>
         <translation>%1 n&apos;est pas une source de données valide ou reconnue.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="427"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="437"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="492"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="547"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1076"/>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1403"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="428"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="438"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="493"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="548"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1077"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1409"/>
         <source>Invalid Data Source</source>
         <translation>Source de données non valide</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="427"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="428"/>
         <source>Download with &quot;Protocol&quot; source type has failed, do you want to try the &quot;File&quot; source type?</source>
         <translation>Le téléchargement avec le type de source &quot;Protocol&quot; a échoué, voulez-vous essayer le type de source &quot;File&quot; ?</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="491"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="492"/>
         <source>%1 is not a valid or recognized data source, error: &quot;%2&quot;</source>
         <translation>%1 n&apos;est pas une source de données valide ou reconnue, erreur: &quot;%2&quot;</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1073"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1074"/>
         <source>Unable to load %1</source>
         <translation>Impossible de charger %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1187"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1193"/>
         <source>%1 is not a supported raster data source</source>
         <translation>%1 n&apos;est pas une source de données raster supportée</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1191"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1197"/>
         <source>Unsupported Data Source</source>
         <translation>Source de données pas supportée</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1213"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1219"/>
         <source>The layer is not a valid layer and can not be added to the map</source>
         <translation>La couche n&apos;est pas une couche valide et ne peut être ajoutée à la carte.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1214"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1220"/>
         <source>Layer is not valid</source>
         <translation>Couche non valide</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1265"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1271"/>
         <source>Error loading layer definition</source>
         <translation>Erreur de chargement de la définition de la couche</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1328"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1334"/>
         <source>%1 is an invalid layer - not loaded</source>
         <translation>%1 est une couche invalide - non chargée</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1329"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1335"/>
         <source>%1 is an invalid layer and cannot be loaded.</source>
         <translation>%1 est un calque invalide et ne peut être chargé.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1672"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1678"/>
         <source>layer &apos;%1&apos; requires layer &apos;%2&apos; to be loaded but &apos;%2&apos; could not be found, please load it manually if possible.</source>
         <translation>Le calque &apos;%1&apos; nécessite le chargement du calque &apos;%2&apos; mais le calque &apos;%2&apos; n&apos;a pas pu être trouvé, veuillez le charger manuellement si possible.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1673"/>
         <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1679"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1685"/>
         <source>Missing layer form dependency</source>
         <translation>Formulaire manquant pour le niveau</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1679"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1685"/>
         <source>Layer dependency &apos;%2&apos; required by &apos;%1&apos; was automatically loaded.</source>
         <translation>La dépendance de couche &apos;%2&apos; requise par &apos;%1&apos; a été automatiquement chargée.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1710"/>
+        <location filename="../kadas/app/kadasapplayerhandling.cpp" line="1716"/>
         <source>Invalid relationship %1</source>
         <translation>Relation non valide %1</translation>
     </message>

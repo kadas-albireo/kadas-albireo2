@@ -19,13 +19,17 @@ class EphemTool(QgsMapTool):
         self.iface = iface
         self.setCursor(Qt.CursorShape.ArrowCursor)
         self.widget = None
+        self.pin = None
 
     def clean(self):
         self.iface.mapCanvas().unsetMapTool(self)
 
     def activate(self):
+        # Never leave a previous panel docked behind the new one.
+        self.removePanelAndPin()
+
         self.widget = EphemToolWidget(self.iface)
-        self.widget.close.connect(self.close)
+        self.widget.closeRequested.connect(self.close)
         self.widget.setVisible(True)
         self.pin = QgsRubberBand(self.iface.mapCanvas(), Qgis.GeometryType.Point)
         self.pin.setIcon(QgsRubberBand.IconType.ICON_SVG)
@@ -35,14 +39,25 @@ class EphemTool(QgsMapTool):
         QgsMapTool.activate(self)
 
     def deactivate(self):
-        if self.widget:
-            self.widget.cleanup()
-            self.widget = None
-
-        self.pin.reset()
+        self.removePanelAndPin()
 
         self.iface.mapCanvas().refresh()
         QgsMapTool.deactivate(self)
+
+    def removePanelAndPin(self):
+        if self.widget:
+            self.widget.cleanup()
+            # The side panel host owns the panel, so it has to be deleted
+            # explicitly. deleteLater, not delete: deactivate can run inside
+            # the panel's own closeRequested emission.
+            self.widget.deleteLater()
+            self.widget = None
+
+        if self.pin:
+            # The canvas owns the rubber band: removing it from the scene hands
+            # it back to Python, which deletes it with the last reference.
+            self.iface.mapCanvas().scene().removeItem(self.pin)
+            self.pin = None
 
     def close(self):
         self.iface.mapCanvas().unsetMapTool(self)

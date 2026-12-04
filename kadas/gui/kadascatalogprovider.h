@@ -19,16 +19,20 @@
 
 #include <QObject>
 #include <QMap>
+#include <QVariantMap>
+
+#include <qgis/qgis_sip.h>
 
 #include "kadas/core/kadas.h"
-
 #include "kadas/gui/kadas_gui.h"
 
 class QDomDocument;
 class QDomElement;
 class QDomNode;
 class QMimeData;
+class QNetworkReply;
 class QStandardItem;
+class QUrl;
 class KadasCatalogBrowser;
 
 
@@ -36,14 +40,40 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
 {
     Q_OBJECT
   public:
-    KadasCatalogProvider( KadasCatalogBrowser *browser );
+    KadasCatalogProvider( KadasCatalogBrowser *browser SIP_TRANSFERTHIS );
     virtual void load() = 0;
+
+    //! Returns \a url as string for logging, without the token parameter and password
+    static QString redactedUrl( const QUrl &url ) SIP_SKIP;
+    //! Returns \a text for logging, with the token parameter and password of \a urls replaced, i.e. in a Qt error string which embeds the request url
+    static QString redactedText( QString text, const QList<QUrl> &urls ) SIP_SKIP;
+    //! Returns the error string of \a reply, which embeds the request url, with the token parameter and password replaced
+    static QString redactedErrorString( QNetworkReply *reply ) SIP_SKIP;
 
   signals:
     void finished();
 
   protected:
     KadasCatalogBrowser *mBrowser;
+
+    /**
+     * Parses the body of \a reply as a JSON object into \a json.
+     * A body which is not a JSON object (i.e. an HTML login page of a proxy returned with HTTP status 200) is logged
+     * and, if \a reportError is set, reported to the browser. Returns false in that case.
+     */
+    bool parseJsonReply( QNetworkReply *reply, const QString &what, QVariantMap &json, bool reportError = true ) SIP_SKIP;
+    /**
+     * Parses the body of \a reply as XML into \a doc.
+     * Parse errors alone are only logged, since the partially parsed document still contains all layers i.e. if there is content after the root element.
+     * A document without the \a rootElement (i.e. an HTML login page of a proxy returned with HTTP status 200) is logged
+     * and, if \a reportError is set, reported to the browser. Returns false in that case.
+     */
+    bool parseCapabilitiesReply( QNetworkReply *reply, const QString &what, const QString &rootElement, QDomDocument &doc, bool reportError = true ) SIP_SKIP;
+
+    //! Reports the network error of \a reply to the browser, telling apart a server which could not be reached
+    void reportReplyError( QNetworkReply *reply ) SIP_SKIP;
+    //! Returns TRUE if \a reply failed because its server could not be reached, i.e. without network
+    static bool isHostUnreachable( QNetworkReply *reply ) SIP_SKIP;
 
     QList<QDomNode> childrenByTagName( const QDomElement &element, const QString &tagName ) const;
     QMap<QString, QString> parseWMTSTileMatrixSets( const QDomDocument &doc ) const;
@@ -59,6 +89,8 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
       QMimeData *&mimeData
     ) const;
     QStringList parseWMSFormats( const QDomDocument &doc ) const;
+    //! Returns the CRS declared by the WMS \a layerItem itself, from its CRS (WMS 1.3.0) and SRS (WMS 1.1.1, possibly several separated by whitespace) elements
+    static QStringList parseWMSLayerCrs( const QDomElement &layerItem ) SIP_SKIP;
     QString parseWMSNestedLayer( const QDomNode &layerItem ) const;
     bool parseWMSLayerCapabilities(
       const QDomNode &layerItem, const QString &title, const QStringList &imgFormats, const QStringList &parentCrs, const QString &url, const QString &layerInfoUrl, const QString &authCfg, QMimeData *&mimeData

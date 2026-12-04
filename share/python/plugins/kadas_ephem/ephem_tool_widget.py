@@ -2,7 +2,7 @@ import math
 import os
 
 from kadas.kadascore import KadasCoordinateUtils
-from kadas.kadasgui import KadasBottomBar
+from kadas.kadasgui import KadasSidePanel
 from qgis.core import (
     Qgis,
     QgsCoordinateFormatter,
@@ -14,9 +14,9 @@ from qgis.core import (
     QgsSvgMarkerSymbolLayer,
 )
 from qgis.gui import QgsRubberBand
-from qgis.PyQt.QtCore import QDateTime, QEventLoop, Qt, pyqtSignal
-from qgis.PyQt.QtGui import QIcon, QPixmap
-from qgis.PyQt.QtWidgets import QApplication, QLabel, QSizePolicy
+from qgis.PyQt.QtCore import QCoreApplication, QDateTime, QEventLoop, Qt
+from qgis.PyQt.QtGui import QPixmap
+from qgis.PyQt.QtWidgets import QApplication, QLabel, QWidget
 from qgis.PyQt.uic import loadUiType
 
 from .ephem_recompute_task import EphemComputeTask
@@ -24,24 +24,21 @@ from .ephem_recompute_task import EphemComputeTask
 Ui_EphemToolWidget, _ = loadUiType(os.path.join(os.path.dirname(__file__), "EphemToolWidget.ui"))
 
 
-class EphemToolWidget(KadasBottomBar):
-
-    close = pyqtSignal()
+class EphemToolWidget(KadasSidePanel):
 
     def __init__(self, iface):
-        KadasBottomBar.__init__(self, iface.mapCanvas())
+        KadasSidePanel.__init__(self, iface.mapCanvas())
 
         self.iface = iface
 
-        self.ui = Ui_EphemToolWidget()
-        self.ui.setupUi(self)
+        # Title row with close button (emits closeRequested); reuses the plugin's
+        # existing "Ephemeris" translation.
+        self.setTitle(QCoreApplication.translate("EphemPlugin", "Ephemeris"))
 
-        self.ui.closeButton.setSizePolicy(
-            QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred
-        )
-        self.ui.closeButton.setIcon(QIcon(":/kadas/icons/close"))
-        self.ui.closeButton.setToolTip(self.tr("Close"))
-        self.ui.closeButton.clicked.connect(self.close)
+        base = QWidget()
+        self.ui = Ui_EphemToolWidget()
+        self.ui.setupUi(base)
+        self.addRow(base)
 
         self.ui.dateTimeEdit.setDateTime(QDateTime.currentDateTime())
         self.ui.dateTimeEdit.editingFinished.connect(self.recompute)
@@ -58,13 +55,9 @@ class EphemToolWidget(KadasBottomBar):
         self.ui.tabWidgetOutput.currentChanged.connect(self.recompute)
 
         self.busyOverlay = QLabel(self.tr("Calculating..."))
-        self.busyOverlay.setStyleSheet("QLabel { background-color: white;}")
-        self.busyOverlay.setAlignment(
-            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
-        )
+        self.busyOverlay.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.busyOverlay.setVisible(False)
-        self.busyOverlay.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.ui.verticalLayout.addWidget(self.busyOverlay)
+        self.addRow(self.busyOverlay)
 
         self.wgsPos = None
         self.mrcPos = None
@@ -93,32 +86,52 @@ class EphemToolWidget(KadasBottomBar):
         self.moonAzIcon.setSymbol(QgsMarkerSymbol([moonAzSymbolLayer]))
         self.moonAzIcon.setVisible(False)
 
+        # Only the result of the latest run is shown: results of superseded
+        # runs, or arriving after cleanup(), are still queued and get dropped.
+        self.runId = 0
+        self.busy = False
         self.ephemRecomputeTask = EphemComputeTask(self)
-        self.ephemRecomputeTask.finished.connect(self.recomputeFinished)
+        self.ephemRecomputeTask.resultReady.connect(self.recomputeFinished)
 
     def setPos(self, wgsPos, mrcPos):
         self.wgsPos = wgsPos
         self.mrcPos = mrcPos
 
+    def setBusy(self, busy):
+        if busy == self.busy:
+            return
+        self.busy = busy
+        if busy:
+            QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+        else:
+            self.busyOverlay.setVisible(False)
+            self.ui.tabWidgetOutput.setEnabled(True)
+            QApplication.restoreOverrideCursor()
+
     def cleanup(self):
+        self.runId += 1
         if self.ephemRecomputeTask.isRunning():
             self.ephemRecomputeTask.cancel()
             self.ephemRecomputeTask.wait()
-            QApplication.restoreOverrideCursor()
+        self.setBusy(False)
 
-        self.sunAzIcon.reset()
-        self.moonAzIcon.reset()
+        # The canvas owns the rubber bands: take them out of its scene so they
+        # are deleted along with this panel instead of piling up.
+        scene = self.iface.mapCanvas().scene()
+        scene.removeItem(self.sunAzIcon)
+        scene.removeItem(self.moonAzIcon)
 
         self.iface.mapCanvas().refresh()
 
     def recompute(self):
+        self.runId += 1
         self.sunAzIcon.setVisible(False)
         self.moonAzIcon.setVisible(False)
 
         if not self.wgsPos:
             return
 
-        QApplication.setOverrideCursor(Qt.CursorShape.BusyCursor)
+        self.setBusy(True)
 
         if self.ui.checkBoxRelief.isChecked():
             self.busyOverlay.setVisible(True)
@@ -148,6 +161,7 @@ class EphemToolWidget(KadasBottomBar):
             celestialBody = EphemComputeTask.CelestialBody.SUN
 
         self.ephemRecomputeTask.compute(
+            runId=self.runId,
             wgsPos=self.wgsPos,
             mrcPos=self.mrcPos,
             celestialBody=celestialBody,
@@ -156,8 +170,13 @@ class EphemToolWidget(KadasBottomBar):
             timezoneType=self.ui.timezoneCombo.currentData(),
         )
 
-    def recomputeFinished(self):
-        result = self.ephemRecomputeTask.getResult()
+    def recomputeFinished(self, runId, result):
+        if runId != self.runId:
+            return
+
+        self.setBusy(False)
+        if result is None:
+            return
 
         if result.celestialBody == EphemComputeTask.CelestialBody.SUN:
             azIcon = self.sunAzIcon
@@ -172,7 +191,7 @@ class EphemToolWidget(KadasBottomBar):
 
             self.ui.labelMoonAzimuthElevationValue.setText(result.azimuthElevationValueText)
             self.ui.labelMoonRiseValue.setText(result.riseValueText)
-            self.ui.labelMoonSetValue
+            self.ui.labelMoonSetValue.setText(result.setValueText)
 
             # Moon phase
             moon_image_suffix = math.floor(round(result.moonPhase / 12.5) * 12.5)
@@ -197,7 +216,3 @@ class EphemToolWidget(KadasBottomBar):
         azIcon.setVisible(result.azimuthVisible)
 
         self.iface.mapCanvas().refresh()
-
-        self.busyOverlay.setVisible(False)
-        self.ui.tabWidgetOutput.setEnabled(True)
-        QApplication.restoreOverrideCursor()

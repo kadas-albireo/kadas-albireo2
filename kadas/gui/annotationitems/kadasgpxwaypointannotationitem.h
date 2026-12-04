@@ -40,9 +40,9 @@ class KADAS_GUI_EXPORT KadasGpxWaypointAnnotationItem : public QgsAnnotationMark
     void render( QgsRenderContext &context, QgsFeedback *feedback ) override;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
-    KadasGpxWaypointAnnotationItem *clone() const override;
+    KadasGpxWaypointAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasGpxWaypointAnnotationItem *create();
+    static KadasGpxWaypointAnnotationItem *create() SIP_FACTORY;
 
     QString name() const { return mName; }
     void setName( const QString &name ) { mName = name; }

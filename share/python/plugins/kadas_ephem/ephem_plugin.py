@@ -39,7 +39,7 @@ class EphemPlugin:
             QCoreApplication.installTranslator(self.translator)
 
     def tr(self, message):
-        return QCoreApplication.translate("Ephem", message)
+        return QCoreApplication.translate("EphemPlugin", message)
 
     def initGui(self):
         icon_path = os.path.join(os.path.dirname(__file__), "icons/icon.png")
@@ -70,12 +70,12 @@ class EphemPlugin:
             self.ephem_tool = None
 
     def canvasRightClickTriggered(self):
+        # setMapTool() activates the tool; an existing tool is already active.
         if self.ephem_tool is None:
             self.action.blockSignals(True)
             self.action.setChecked(True)
             self.toolToggled(True)
             self.action.blockSignals(False)
 
-        self.ephem_tool.activate()
         clickPosition = self.actionCanvasRightClick.property("MapPosition")
         self.ephem_tool.positionPicked(clickPosition)

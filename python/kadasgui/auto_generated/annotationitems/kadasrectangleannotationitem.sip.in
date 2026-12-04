@@ -31,10 +31,10 @@ Rotated rectangle annotation item (type id "kadas:rectangle").
 
     virtual bool readXml( const QDomElement &element, const QgsReadWriteContext &context );
 
-    virtual KadasRectangleAnnotationItem *clone() const;
+    virtual KadasRectangleAnnotationItem *clone() const /Factory/;
 
 
-    static KadasRectangleAnnotationItem *create();
+    static KadasRectangleAnnotationItem *create() /Factory/;
 
     QgsPointXY center() const;
     QSizeF size() const;

@@ -19,8 +19,6 @@
 #include <QDomNode>
 #include <QFileInfo>
 #include <QImageReader>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QUrlQuery>
@@ -30,6 +28,7 @@
 #include <qgis/qgsmimedatautils.h>
 #include <qgis/qgssettings.h>
 
+#include "kadas/core/kadaslogger.h"
 #include "kadas/core/kadas.h"
 #include "kadas/gui/kadascatalogbrowser.h"
 #include "kadas/gui/catalog/kadasvbscatalogprovider.h"
@@ -56,6 +55,7 @@ void KadasVBSCatalogProvider::load()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
   QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::replyFinished );
 }
@@ -63,9 +63,16 @@ void KadasVBSCatalogProvider::load()
 void KadasVBSCatalogProvider::replyFinished()
 {
   QNetworkReply *reply = qobject_cast<QNetworkReply *>( QObject::sender() );
-  if ( reply->error() == QNetworkReply::NoError )
+  if ( reply->error() != QNetworkReply::NoError )
   {
-    QVariantMap listData = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    reportReplyError( reply );
+  }
+  else
+  {
+    QVariantMap listData;
+    parseJsonReply( reply, QStringLiteral( "catalog" ), listData );
+    KadasDebugMsgLevel( QString( "Received %1 catalog entries from %2" ).arg( QString::number( listData["results"].toList().size() ), redactedUrl( reply->request().url() ) ), 1 );
     QMap<QString, EntryMap> wmtsLayers;
     QMap<QString, EntryMap> wmsLayers;
     QMap<QString, EntryMap> amsLayers;
@@ -133,11 +140,15 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
   EntryMap *entries = reinterpret_cast<EntryMap *>( reply->property( "entries" ).value<void *>() );
   QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
 
-  if ( reply->error() == QNetworkReply::NoError )
+  if ( reply->error() != QNetworkReply::NoError )
+  {
+    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    reportReplyError( reply );
+  }
+  else
   {
     QDomDocument doc;
-    doc.setContent( reply->readAll() );
-    if ( !doc.isNull() )
+    if ( parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "Capabilities" ), doc ) )
     {
       QMap<QString, QString> tileMatrixSetMap = parseWMTSTileMatrixSets( doc );
       for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ), "Layer" ) )
@@ -145,9 +156,14 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
         QString layerid = layerItem.firstChildElement( "ows:Identifier" ).text();
         if ( entries->contains( layerid ) )
         {
-          QString title;
           QMimeData *mimeData;
           const ResultEntry &entry = ( *entries )[layerid];
+          // Like WMS layers, the layer is named with the title of the capabilities
+          QString title = layerItem.firstChildElement( "ows:Title" ).text();
+          if ( title.isEmpty() )
+          {
+            title = entry.title;
+          }
           parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, reply->request().url().toString(), entry.metadataUrl, QString( "&referer=%1" ).arg( referer ), title, layerid, QString(), mimeData );
           QStringList sortIndices = entry.sortIndices.split( "/" );
           mBrowser->addItem( getCategoryItem( entry.category.split( "/" ), sortIndices ), entry.title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
@@ -177,15 +193,22 @@ void KadasVBSCatalogProvider::readWMSCapabilitiesDo()
   EntryMap *entries = reinterpret_cast<EntryMap *>( reply->property( "entries" ).value<void *>() );
   QString url = reply->property( "url" ).toString();
 
-  if ( reply->error() == QNetworkReply::NoError )
+  if ( reply->error() != QNetworkReply::NoError )
+  {
+    KadasDebugError( QString( "Error retrieving catalog capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    reportReplyError( reply );
+  }
+  else
   {
     QDomDocument doc;
-    doc.setContent( reply->readAll() );
-    QStringList imgFormats = parseWMSFormats( doc );
-    QStringList parentCrs;
-    for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
+    if ( parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "WMS_Capabilities" ), doc ) )
     {
-      searchMatchingWMSLayer( layerItem, *entries, url, imgFormats, parentCrs );
+      QStringList imgFormats = parseWMSFormats( doc );
+      QStringList parentCrs;
+      for ( const QDomNode &layerItem : childrenByTagName( doc.firstChildElement( "WMS_Capabilities" ).firstChildElement( "Capability" ), "Layer" ) )
+      {
+        searchMatchingWMSLayer( layerItem, *entries, url, imgFormats, parentCrs );
+      }
     }
   }
 
@@ -213,13 +236,25 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
   EntryMap *entries = reinterpret_cast<EntryMap *>( reply->property( "entries" ).value<void *>() );
   QString url = reply->property( "url" ).toString();
 
-  if ( reply->error() == QNetworkReply::NoError )
+  if ( reply->error() != QNetworkReply::NoError )
   {
-    QVariantMap serviceInfoMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    reportReplyError( reply );
+  }
+  else
+  {
+    QVariantMap serviceInfoMap;
+    if ( !parseJsonReply( reply, QStringLiteral( "catalog map service capabilities" ), serviceInfoMap ) )
+    {
+      delete entries;
+      endTask();
+      return;
+    }
 
     if ( !serviceInfoMap["error"].isNull() )
     {
-      // Something went wrong
+      KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), serviceInfoMap["error"].toMap()["message"].toString() ) );
+      mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( serviceInfoMap["error"].toMap()["message"].toString(), reply->request().url().host() ) );
       delete entries;
       endTask();
       return;
@@ -288,14 +323,14 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
       {
         mimeDataUri.layerType = "vector";
         mimeDataUri.providerKey = "arcgisfeatureserver";
-        mimeDataUri.uri = QString( "crs='%1' url='%2/0' layer='%3'" ).arg( crs.authid() ).arg( url ).arg( layerName );
+        mimeDataUri.uri = QString( "crs='%1' url='%2/0' layer='%3'" ).arg( crs.authid(), url, layerName );
       }
       else
       {
         mimeDataUri.layerType = "raster";
         mimeDataUri.providerKey = "arcgismapserver";
         QString format = filteredEncodings.isEmpty() || filteredEncodings.contains( "png" ) ? "png" : filteredEncodings.values().front();
-        mimeDataUri.uri = QString( "crs='%1' format='%2' url='%3' layer='%4'" ).arg( crs.authid() ).arg( format ).arg( url ).arg( layerName );
+        mimeDataUri.uri = QString( "crs='%1' format='%2' url='%3' layer='%4'" ).arg( crs.authid(), format, url, layerName );
       }
 
       const ResultEntry &entry = ( *entries )[layerName];
@@ -338,18 +373,7 @@ void KadasVBSCatalogProvider::searchMatchingWMSLayer( const QDomNode &layerItem,
       mBrowser->addItem( getCategoryItem( entry.category.split( "/" ), sortIndices ), entries[layerid].title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
     }
   }
-  for ( const QDomNode &crsItem : childrenByTagName( layerItem.toElement(), "CRS" ) )
-  {
-    parentCrs.append( crsItem.toElement().text() );
-  }
-  QDomElement srsElement = layerItem.firstChildElement( "SRS" );
-  if ( !srsElement.isNull() )
-  {
-    for ( const QString &authId : srsElement.text().split( "", Qt::SkipEmptyParts ) )
-    {
-      parentCrs.append( authId );
-    }
-  }
+  parentCrs.append( parseWMSLayerCrs( layerItem.toElement() ) );
   for ( const QDomNode &subLayerItem : childrenByTagName( layerItem.toElement(), "Layer" ) )
   {
     searchMatchingWMSLayer( subLayerItem, entries, url, imgFormats, parentCrs );
