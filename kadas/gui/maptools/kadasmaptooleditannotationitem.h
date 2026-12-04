@@ -52,6 +52,7 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     KadasMapToolEditAnnotationItem( QgsMapCanvas *canvas, QgsAnnotationLayer *layer, const QString &itemId );
     //! Create a new annotation item via \a controller, then keep editing it.
     KadasMapToolEditAnnotationItem( QgsMapCanvas *canvas, KadasAnnotationItemController *controller, QgsAnnotationLayer *layer );
+    ~KadasMapToolEditAnnotationItem() override;
 
     void activate() override;
     void deactivate() override;

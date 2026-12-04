@@ -274,6 +274,13 @@ KadasMapToolEditAnnotationItem::KadasMapToolEditAnnotationItem( QgsMapCanvas *ca
   mAllowCreate = true;
 }
 
+KadasMapToolEditAnnotationItem::~KadasMapToolEditAnnotationItem()
+{
+  // The bottom bar adopts the extra widget on activate() and deletes it with itself; free it here if that never happened.
+  if ( mExtraTopWidget && !mExtraTopWidget->parent() )
+    delete mExtraTopWidget;
+}
+
 void KadasMapToolEditAnnotationItem::activate()
 {
   QgsMapTool::activate();
