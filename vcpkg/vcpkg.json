@@ -2,13 +2,13 @@
   "vcpkg-configuration": {
     "default-registry": {
       "kind": "git",
-      "baseline": "44ccfd88b3eca6929d6d16398c7b19945c29a5f6",
+      "baseline": "177e8175121536d414f405ed8b3099b325a42638",
       "repository": "https://github.com/microsoft/vcpkg"
     },
     "registries": [
       {
         "kind": "git",
-        "baseline": "5746a3c67d28c7f6517663091e3c688733fa2c5c",
+        "baseline": "c990291f2c4a3040cd021a2763333d6bee8c88d3",
         "repository": "https://github.com/open-vcpkg/python-registry",
         "packages": [
           "python3",
@@ -120,8 +120,18 @@
   },
   "overrides": [
     {
+      "name": "kubazip",
+      "version": "0.3.15",
+      "port-version": 1
+    },
+    {
       "name": "libspatialindex",
       "version": "2.0.0"
+    },
+    {
+      "name": "pcre2",
+      "version": "10.49",
+      "port-version": 3
     }
   ]
 }
