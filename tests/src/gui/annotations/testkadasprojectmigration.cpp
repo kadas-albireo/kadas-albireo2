@@ -120,7 +120,7 @@ QString TestKadasProjectMigration::milxCorridorItemCdata()
   return QStringLiteral(
     "{\"props\":{\"authId\":\"EPSG:4326\",\"editor\":\"KadasMilxEditor\","
     "\"hasVariablePoints\":true,\"militaryName\":\"Corridor\",\"minNPoints\":2,"
-    "\"mssString\":\"<Symbol ID=\\\"G*GPOLAA-------X\\\"/>\","
+    "\"mssString\":\"<Symbol ID=\\\"GFGPOLAA-------\\\"/>\","
     "\"objectName\":\"\",\"symbolScale\":1,\"symbolType\":\"Corridor\","
     "\"tooltip\":\"\",\"zIndex\":0},\"state\":{"
     "\"attributePoints\":[[1,[8.310000,46.310000]]],"

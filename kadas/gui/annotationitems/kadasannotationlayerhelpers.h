@@ -23,6 +23,7 @@
 
 #include "kadas/gui/kadas_gui.h"
 
+class QgsAnnotationItem;
 class QgsAnnotationLayer;
 
 /**
@@ -45,11 +46,16 @@ class KADAS_GUI_EXPORT KadasAnnotationLayerHelpers
     static QgsAnnotationLayer *createLayer( const QString &name, const QgsCoordinateReferenceSystem &preferredCrs = QgsCoordinateReferenceSystem() );
 
     /**
-     * Gives \a layer a 3D renderer, so that its items (text, markers and pictures) show as
-     * billboards in 3D map views. Annotation layers render nothing in 3D without one.
+     * Gives \a layer the 3D representation its items show up in.
      *
-     * Does nothing for parametric layers, or when \a layer already carries a renderer, so a
-     * configuration restored from a project is never overwritten.
+     * Text, marker and picture items show as billboards, through an annotation 3D renderer.
+     * That renderer draws no other item type, and a layer carrying any 3D renderer is left out
+     * of the map draped onto the terrain, so lines, polygons and MilX symbols on such a layer
+     * vanish from 3D map views. A layer holding any of those gets no 3D renderer, and loses an
+     * annotation 3D renderer it had: the whole layer is draped onto the terrain instead.
+     *
+     * Does nothing for parametric layers. A layer that only holds billboard items and already
+     * carries a renderer keeps it, so a configuration restored from a project is not overwritten.
      */
     static void ensure3DRenderer( QgsAnnotationLayer *layer );
 
@@ -67,6 +73,9 @@ class KADAS_GUI_EXPORT KadasAnnotationLayerHelpers
 #ifdef SIP_RUN
     KadasAnnotationLayerHelpers();
 #endif
+
+    //! TRUE if the annotation 3D renderer draws \a item; it silently skips every other item type.
+    static bool rendersAsBillboard( const QgsAnnotationItem *item );
 };
 
 #endif // KADASANNOTATIONLAYERHELPERS_H

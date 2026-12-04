@@ -48,6 +48,7 @@ set(kadas_gui_SRC
     annotationitems/kadasmarkerannotationcontroller.cpp
     annotationitems/kadasmilxannotationcontroller.cpp
     annotationitems/kadasmilxannotationitem.cpp
+    annotationitems/kadasmilx3dbillboards.cpp
     annotationitems/kadasmilxlayersettings.cpp
     annotationitems/kadaspictureannotationcontroller.cpp
     annotationitems/kadaspinannotationcontroller.cpp
@@ -138,6 +139,7 @@ set(kadas_gui_HDR
     annotationitems/kadasmarkerannotationcontroller.h
     annotationitems/kadasmilxannotationcontroller.h
     annotationitems/kadasmilxannotationitem.h
+    annotationitems/kadasmilx3dbillboards.h
     annotationitems/kadasmilxlayersettings.h
     annotationitems/kadaspictureannotationcontroller.h
     annotationitems/kadaspinannotationcontroller.h
@@ -217,6 +219,13 @@ target_link_libraries(
 )
 
 target_include_directories(kadas_gui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+# QGIS installs qgsterraingenerator.h, included by qgs3dmapsettings.h, but not
+# the qgsmaterial3dhandler.h it includes: kadas/app carries a copy. Public, for
+# the tests.
+target_include_directories(
+  kadas_gui
+  PUBLIC $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/kadas/app/external/qgis/app/3d>
+)
 
 generate_export_header(
   kadas_gui BASE_NAME KADAS_GUI EXPORT_FILE_NAME kadas_gui.h

@@ -1,5 +1,7 @@
-set(TESTS testkadasannotationcontrollers.cpp testkadasannotationshadows.cpp
-          testkadasmapitemtooltip.cpp testkadasprojectmigration.cpp
+set(TESTS
+    testkadasannotation3drenderer.cpp testkadasannotationcontrollers.cpp
+    testkadasannotationshadows.cpp testkadasmapitemtooltip.cpp
+    testkadasmilx3dbillboards.cpp testkadasprojectmigration.cpp
 )
 
 foreach(TESTSRC ${TESTS})

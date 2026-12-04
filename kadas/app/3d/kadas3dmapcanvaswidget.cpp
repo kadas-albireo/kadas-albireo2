@@ -56,6 +56,7 @@
 #include "kadas/app/3d/kadas3dmapconfigwidget.h"
 #include "kadas/app/3d/kadas3dnavigationwidget.h"
 #include "kadas/app/3d/kadas3dlayertreemodel.h"
+#include "kadas/gui/annotationitems/kadasmilx3dbillboards.h"
 
 //#include "qgsmap3dexportwidget.h"
 //#include "qgs3dmapexportsettings.h"
@@ -403,6 +404,9 @@ void Kadas3DMapCanvasWidget::setMapSettings( Qgs3DMapSettings *map )
   whileBlocking( mActionSync3DNavTo2D )->setChecked( map->viewSyncMode().testFlag( Qgis::ViewSyncModeFlag::Sync3DTo2D ) );
   whileBlocking( mShowFrustumPolyogon )->setChecked( map->viewFrustumVisualizationEnabled() );
 
+  // Before the scene exists, so the scene only ever sees layer lists that include the layers
+  // showing MilX symbols as billboards.
+  new KadasMilx3DBillboards( map );
   mCanvas->setMapSettings( map );
 
   // Connect the camera to the navigation widget.
