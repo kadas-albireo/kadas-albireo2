@@ -1009,6 +1009,21 @@ Veuillez annuler ces tâches et réessayer.</translation>
         <source>Offline</source>
         <translation>Hors ligne</translation>
     </message>
+    <message>
+        <source>Catalog could not be loaded</source>
+        <translation>Le catalogue n&apos;a pas pu être chargé</translation>
+    </message>
+</context>
+<context>
+    <name>KadasCatalogProvider</name>
+    <message>
+        <source>Invalid reply: %1</source>
+        <translation>Réponse non valide : %1</translation>
+    </message>
+    <message>
+        <source>Invalid capabilities</source>
+        <translation>Capabilities non valides</translation>
+    </message>
 </context>
 <context>
     <name>KadasCircleItem</name>
@@ -4079,6 +4094,18 @@ Veuillez essayer une résolution ou une taille de papier inférieure.</translati
         <location filename="../kadas/app/kadasmainwindow.cpp" line="1640"/>
         <source>The font scaling change will be applied at the next program launch.</source>
         <translation>La modification de l&apos;échelle des polices sera appliquée lors du prochain lancement du programme.</translation>
+    </message>
+    <message>
+        <source>Catalog</source>
+        <translation>Catalogue</translation>
+    </message>
+    <message>
+        <source>The catalog could not be loaded: %1. See the message log for details.</source>
+        <translation>Le catalogue n&apos;a pas pu être chargé : %1. Voir le journal pour plus de détails.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The catalog is incomplete, %n request(s) failed: %1. See the message log for details.</source>
+        <translation><numerusform>Le catalogue est incomplet, %n requête a échoué : %1. Voir le journal pour plus de détails.</numerusform><numerusform>Le catalogue est incomplet, %n requêtes ont échoué : %1. Voir le journal pour plus de détails.</numerusform></translation>
     </message>
 </context>
 <context>

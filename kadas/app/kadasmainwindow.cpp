@@ -47,6 +47,7 @@
 #include <qgis/qgsvectortilelayer.h>
 
 #include "kadas/core/kadas.h"
+#include "kadas/core/kadaslogger.h"
 #include "kadas/gui/kadasclipboard.h"
 #include "kadas/gui/kadascoordinatedisplayer.h"
 #include "kadas/gui/kadasitemlayer.h"
@@ -377,10 +378,35 @@ void KadasMainWindow::init()
       KadasArcGisPortalCatalogProvider *portalprovider = new KadasArcGisPortalCatalogProvider( url, mCatalogBrowser, params, KadasPortalAuth::ESRI_AUTH_CFG_ID );
       mCatalogBrowser->addProvider( portalprovider );
     }
+    else
+    {
+      if ( !catalogUri.isEmpty() )
+      {
+        KadasDebugError(
+          QString( "Ignoring catalog with unknown type '%1': %2" ).arg( type, KadasCatalogProvider::redactedText( catalogUri, { QUrl( url ), QUrl::fromEncoded( "?" + catalogUri.toLocal8Bit() ) } ) )
+        );
+      }
+      continue;
+    }
+    KadasDebugMsgLevel( QString( "Added catalog provider of type %1 for %2" ).arg( type, KadasCatalogProvider::redactedUrl( QUrl( url ) ) ), 2 );
   }
 
   connect( mRefreshCatalogButton, &QToolButton::clicked, mCatalogBrowser, &KadasCatalogBrowser::reload );
   connect( mCatalogBrowser, &KadasCatalogBrowser::layerSelected, this, &KadasMainWindow::addCatalogLayer );
+  connect( mCatalogBrowser, &KadasCatalogBrowser::loadFinished, this, [this]( bool empty, int errorCount, const QString &firstError ) {
+    if ( errorCount == 0 )
+    {
+      return;
+    }
+    if ( empty )
+    {
+      mInfoBar->pushWarning( tr( "Catalog" ), tr( "The catalog could not be loaded: %1. See the message log for details." ).arg( firstError ) );
+    }
+    else
+    {
+      mInfoBar->pushWarning( tr( "Catalog" ), tr( "The catalog is incomplete, %n request(s) failed: %1. See the message log for details.", nullptr, errorCount ).arg( firstError ) );
+    }
+  } );
 
   const QList<QgsLocatorFilter *> filters = lw->locator()->filters();
   for ( QgsLocatorFilter *filter : filters )

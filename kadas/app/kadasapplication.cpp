@@ -67,6 +67,7 @@
 #include "kadas/core/kadaslogger.h"
 #include "kadas/app/auth/kadasportalauth.h"
 #include "kadas/core/kadas.h"
+#include "kadas/gui/kadascatalogprovider.h"
 #include "kadas/gui/kadasattributetabledialog.h"
 #include "kadas/gui/kadasclipboard.h"
 #include "kadas/gui/kadasitemlayer.h"
@@ -1662,12 +1663,10 @@ void KadasApplication::injectAuthToken( QNetworkRequest *request )
   {
     return;
   }
-  KadasDebugMsgLevel( QString( "injectAuthToken: got url %1" ).arg( url.url() ), 2 );
   // Extract the token from the esri_auth cookie, if such cookie exists in the pool
   QList<QNetworkCookie> cookies = nam->cookieJar()->cookiesForUrl( request->url() );
   for ( const QNetworkCookie &cookie : cookies )
   {
-    KadasDebugMsgLevel( QString( "injectAuthToken: got cookie %1 for url %2" ).arg( QString::fromUtf8( cookie.toRawForm() ) ).arg( url.url() ), 2 );
     QByteArray data = QUrl::fromPercentEncoding( cookie.toRawForm() ).toLocal8Bit();
     if ( data.startsWith( "agstoken=" ) )
     {
@@ -1677,7 +1676,7 @@ void KadasApplication::injectAuthToken( QNetworkRequest *request )
         query.addQueryItem( "token", tokenRe.cap( 1 ) );
         url.setQuery( query );
         request->setUrl( url );
-        KadasDebugMsgLevel( QString( "injectAuthToken: url altered to %1" ).arg( url.toString() ), 2 );
+        KadasDebugMsgLevel( QString( "injectAuthToken: url altered to %1" ).arg( KadasCatalogProvider::redactedUrl( url ) ), 2 );
         break;
       }
     }

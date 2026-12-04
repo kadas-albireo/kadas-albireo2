@@ -1010,6 +1010,21 @@ Bitte brechen Sie diese Aufgaben ab und versuchen Sie es erneut.</translation>
         <source>Offline</source>
         <translation>Offline</translation>
     </message>
+    <message>
+        <source>Catalog could not be loaded</source>
+        <translation>Katalog konnte nicht geladen werden</translation>
+    </message>
+</context>
+<context>
+    <name>KadasCatalogProvider</name>
+    <message>
+        <source>Invalid reply: %1</source>
+        <translation>Ungültige Antwort: %1</translation>
+    </message>
+    <message>
+        <source>Invalid capabilities</source>
+        <translation>Ungültige Capabilities</translation>
+    </message>
 </context>
 <context>
     <name>KadasCircleItem</name>
@@ -4078,6 +4093,18 @@ Bitte mit kleinerer Auflösung oder Papiergröße wiederholen.</translation>
         <location filename="../kadas/app/kadasmainwindow.cpp" line="1640"/>
         <source>The font scaling change will be applied at the next program launch.</source>
         <translation>Die Änderung der Schriftskalierung wird beim nächsten Programmstart übernommen.</translation>
+    </message>
+    <message>
+        <source>Catalog</source>
+        <translation>Katalog</translation>
+    </message>
+    <message>
+        <source>The catalog could not be loaded: %1. See the message log for details.</source>
+        <translation>Der Katalog konnte nicht geladen werden: %1. Details siehe Protokoll.</translation>
+    </message>
+    <message numerus="yes">
+        <source>The catalog is incomplete, %n request(s) failed: %1. See the message log for details.</source>
+        <translation><numerusform>Der Katalog ist unvollständig, %n Anfrage ist fehlgeschlagen: %1. Details siehe Protokoll.</numerusform><numerusform>Der Katalog ist unvollständig, %n Anfragen sind fehlgeschlagen: %1. Details siehe Protokoll.</numerusform></translation>
     </message>
 </context>
 <context>
