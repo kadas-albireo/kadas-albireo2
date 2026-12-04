@@ -46,7 +46,9 @@ class TestKadasMilx3DBillboards : public QObject
     void initTestCase();
 
     void billboardImage_centersPosition();
+    void billboardImage_raisesGraphicAbovePosition();
     void billboardImage_userOffsetAddsLeaderLine();
+    void billboardImage_raisesMovedGraphicAbovePosition();
     void billboardImage_rotatesAboutMovedPosition();
     void billboardImage_nullGraphic();
 
@@ -58,6 +60,8 @@ class TestKadasMilx3DBillboards : public QObject
   private:
     static QgsAnnotationLayer *createLayer();
     static QImage graphic( int width, int height );
+    static bool hasColor( const QImage &image, const QRect &rect, const QColor &color );
+    static bool isTransparent( const QImage &image, const QRect &rect );
     static void deleteDeferred();
 };
 
@@ -82,6 +86,24 @@ QImage TestKadasMilx3DBillboards::graphic( int width, int height )
   return image;
 }
 
+bool TestKadasMilx3DBillboards::hasColor( const QImage &image, const QRect &rect, const QColor &color )
+{
+  for ( int y = rect.top(); y <= rect.bottom(); ++y )
+    for ( int x = rect.left(); x <= rect.right(); ++x )
+      if ( image.pixelColor( x, y ) == color )
+        return true;
+  return false;
+}
+
+bool TestKadasMilx3DBillboards::isTransparent( const QImage &image, const QRect &rect )
+{
+  for ( int y = rect.top(); y <= rect.bottom(); ++y )
+    for ( int x = rect.left(); x <= rect.right(); ++x )
+      if ( image.pixelColor( x, y ).alpha() != 0 )
+        return false;
+  return true;
+}
+
 void TestKadasMilx3DBillboards::deleteDeferred()
 {
   QCoreApplication::sendPostedEvents( nullptr, QEvent::DeferredDelete );
@@ -100,28 +122,55 @@ void TestKadasMilx3DBillboards::billboardImage_centersPosition()
   QCOMPARE( image.pixelColor( 10, 15 ).alpha(), 0 );
 }
 
+void TestKadasMilx3DBillboards::billboardImage_raisesGraphicAbovePosition()
+{
+  // A 10x10 graphic centered on the position: the ground in front of the position would hide its lower half.
+  const QImage image = KadasMilx3DBillboards::billboardImage( graphic( 10, 10 ), QPoint( -5, -5 ), QPoint(), 0, QPen() );
+
+  // Raised until it stands on the position, the image center.
+  QCOMPARE( image.size(), QSize( 10, 20 ) );
+  QCOMPARE( image.pixelColor( 5, 5 ), QColor( Qt::red ) );
+  QVERIFY( isTransparent( image, QRect( 0, 10, 10, 10 ) ) );
+}
+
 void TestKadasMilx3DBillboards::billboardImage_userOffsetAddsLeaderLine()
 {
-  // A 10x10 graphic centered on its position, moved 30 px to the right.
-  const QImage image = KadasMilx3DBillboards::billboardImage( graphic( 10, 10 ), QPoint( -5, -5 ), QPoint( 30, 0 ), 0, QPen( Qt::blue, 1 ) );
+  // A 10x10 graphic standing on its position, moved 30 px to the right.
+  const QImage image = KadasMilx3DBillboards::billboardImage( graphic( 10, 10 ), QPoint( -5, -10 ), QPoint( 30, 0 ), 0, QPen( Qt::blue, 1 ) );
 
-  QCOMPARE( image.size(), QSize( 70, 10 ) );
-  // The graphic around the moved position, 30 px right of the center.
+  QCOMPARE( image.size(), QSize( 70, 20 ) );
+  // The graphic above the moved position, 30 px right of the center.
   QCOMPARE( image.pixelColor( 65, 5 ), QColor( Qt::red ) );
   // The leader line from the position to the graphic.
-  QCOMPARE( image.pixelColor( 45, 5 ), QColor( Qt::blue ) );
+  QCOMPARE( image.pixelColor( 45, 10 ), QColor( Qt::blue ) );
   // Nothing left of the position.
-  QCOMPARE( image.pixelColor( 20, 5 ).alpha(), 0 );
+  QVERIFY( isTransparent( image, QRect( 0, 0, 34, 20 ) ) );
+}
+
+void TestKadasMilx3DBillboards::billboardImage_raisesMovedGraphicAbovePosition()
+{
+  // A 10x10 graphic centered on its position, moved 30 px right and 30 px down.
+  const QImage image = KadasMilx3DBillboards::billboardImage( graphic( 10, 10 ), QPoint( -5, -5 ), QPoint( 30, 30 ), 0, QPen( Qt::blue, 1 ) );
+
+  // Raised until it stands on the level of the position, 30 px right of the center.
+  QCOMPARE( image.size(), QSize( 70, 20 ) );
+  QCOMPARE( image.pixelColor( 65, 5 ), QColor( Qt::red ) );
+  // The leader line still starts at the position, where the callout line ends.
+  QVERIFY( hasColor( image, QRect( 35, 9, 5, 2 ), Qt::blue ) );
+  // Nothing below the position, apart from the leader line's start.
+  QVERIFY( isTransparent( image, QRect( 0, 11, 70, 9 ) ) );
 }
 
 void TestKadasMilx3DBillboards::billboardImage_rotatesAboutMovedPosition()
 {
-  // A 10x20 graphic standing above its position, turned clockwise by 90 degrees: it lies to the right.
+  // A 10x20 graphic standing above its position, turned clockwise by 90 degrees: it lies to the
+  // right, centered on the position's level, and is raised to stand on it.
   const QImage image = KadasMilx3DBillboards::billboardImage( graphic( 10, 20 ), QPoint( -5, -20 ), QPoint(), 90, QPen() );
 
-  QCOMPARE( image.size(), QSize( 40, 10 ) );
+  QCOMPARE( image.size(), QSize( 40, 20 ) );
   QCOMPARE( image.pixelColor( 30, 5 ), QColor( Qt::red ) );
   QCOMPARE( image.pixelColor( 10, 5 ).alpha(), 0 );
+  QVERIFY( isTransparent( image, QRect( 0, 10, 40, 10 ) ) );
 }
 
 void TestKadasMilx3DBillboards::billboardImage_nullGraphic()

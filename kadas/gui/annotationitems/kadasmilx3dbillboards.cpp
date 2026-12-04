@@ -78,11 +78,19 @@ QImage KadasMilx3DBillboards::billboardImage( const QImage &graphic, const QPoin
   rotationTransform.translate( -userOffset.x(), -userOffset.y() );
   const QPoint graphicPos = graphicOffset + userOffset;
   QRectF bounds = rotationTransform.mapRect( QRectF( graphicPos, graphic.size() ) );
+
+  // A billboard is drawn at the depth of its center, so the ground in front of the position hides
+  // whatever lies below it. As QGIS does for markers, the graphic is raised until nothing of it is
+  // below the position, which leaves it standing on the callout line.
+  const double lift = std::max( 0.0, std::ceil( std::max( bounds.bottom(), static_cast<double>( userOffset.y() ) ) ) );
+  bounds.translate( 0, -lift );
+  const QPointF movedPos( userOffset.x(), userOffset.y() - lift );
+
   const bool hasLeaderLine = !userOffset.isNull();
   if ( hasLeaderLine )
   {
     const double margin = leaderLinePen.widthF() / 2;
-    bounds |= QRectF( QPointF( 0, 0 ), QPointF( userOffset ) ).normalized().adjusted( -margin, -margin, margin, margin );
+    bounds |= QRectF( QPointF( 0, 0 ), movedPos ).normalized().adjusted( -margin, -margin, margin, margin );
   }
 
   // A billboard is anchored at its center: grow the image symmetrically around the position.
@@ -95,10 +103,11 @@ QImage KadasMilx3DBillboards::billboardImage( const QImage &graphic, const QPoin
   painter.translate( halfWidth, halfHeight );
   if ( hasLeaderLine )
   {
-    // Drawn before the rotation: it marks where the symbol belongs.
+    // Drawn before the rotation: it marks where the symbol belongs, at the top of the callout line.
     painter.setPen( leaderLinePen );
-    painter.drawLine( QPoint( 0, 0 ), userOffset );
+    painter.drawLine( QPointF( 0, 0 ), movedPos );
   }
+  painter.translate( 0, -lift );
   painter.setTransform( rotationTransform, /* combine */ true );
   painter.drawImage( graphicPos, graphic );
   painter.end();
