@@ -30,6 +30,7 @@
 #include <qgis/qgsrasterlayer.h>
 #include <qgis/qgssettingsentryimpl.h>
 
+#include "kadas/core/kadaslogger.h"
 #include "kadas/gui/kadascatalogbrowser.h"
 #include "kadas/gui/kadascatalogprovider.h"
 
@@ -283,36 +284,108 @@ KadasCatalogBrowser::KadasCatalogBrowser( QWidget *parent )
 
 void KadasCatalogBrowser::reload()
 {
-  if ( mTreeView->model() != mLoadingModel && mProviders.size() > 0 )
+  if ( mProviders.isEmpty() )
   {
-    mCatalogModel->setRowCount( 0 );
-    setTreeModel( mLoadingModel );
+    KadasDebugMsgLevel( QStringLiteral( "No catalog configured in the kadas/geodatacatalogs setting, nothing to load" ), 1 );
+    return;
+  }
+  if ( mTreeView->model() == mLoadingModel )
+  {
+    // i.e. a login finished during the startup load, the catalog must be loaded again with the new credentials
+    KadasDebugMsgLevel( QStringLiteral( "Catalog is already loading, reloading once the current load finished" ), 1 );
+    mReloadPending = true;
+    return;
+  }
 
-    mFinishedProviders = 0;
-    for ( KadasCatalogProvider *provider : mProviders )
-    {
-      connect( provider, &KadasCatalogProvider::finished, this, &KadasCatalogBrowser::providerFinished );
-      provider->load();
-    }
+  setTreeModel( mLoadingModel );
+  loadProviders();
+}
+
+void KadasCatalogBrowser::loadProviders()
+{
+  KadasDebugMsgLevel( QStringLiteral( "Loading catalog from %1 provider(s)" ).arg( mProviders.size() ), 1 );
+  mReloadPending = false;
+  mCatalogModel->setRowCount( 0 );
+
+  mFinishedProviders = 0;
+  mLoadedEntryCount = 0;
+  mLoadErrorCount = 0;
+  mUnreachableErrorCount = 0;
+  mFirstLoadError.clear();
+  mFirstUnreachableError.clear();
+  for ( KadasCatalogProvider *provider : std::as_const( mProviders ) )
+  {
+    // Unique, as reload can be called several times and each finished signal must be counted once
+    connect( provider, &KadasCatalogProvider::finished, this, &KadasCatalogBrowser::providerFinished, Qt::UniqueConnection );
+    provider->load();
   }
 }
 
 void KadasCatalogBrowser::providerFinished()
 {
   mFinishedProviders += 1;
+  KadasDebugMsgLevel( QStringLiteral( "Catalog provider %1 finished (%2 of %3)" ).arg( sender() ? sender()->metaObject()->className() : QString() ).arg( mFinishedProviders ).arg( mProviders.size() ), 1 );
   if ( mFinishedProviders == mProviders.size() )
   {
-    if ( mCatalogModel->rowCount() > 0 )
+    if ( mReloadPending )
     {
+      // Discard the outdated result. Queued, as the provider which just finished is still emitting its finished signal
+      QMetaObject::invokeMethod( this, &KadasCatalogBrowser::loadProviders, Qt::QueuedConnection );
+      return;
+    }
+
+    // Count the leaves, providers may have added category items before their entries failed to load
+    const bool empty = mLoadedEntryCount == 0;
+    // Without network every request fails as unreachable, that is no failure of the catalog
+    const bool offline = empty && mLoadErrorCount == mUnreachableErrorCount;
+    const int errorCount = offline ? 0 : mLoadErrorCount;
+    const QString firstError = mFirstLoadError.isEmpty() ? mFirstUnreachableError : mFirstLoadError;
+    if ( !empty )
+    {
+      if ( mLoadErrorCount > 0 )
+      {
+        KadasDebugError( QStringLiteral( "Catalog loaded incompletely with %1 entries, %2 request(s) failed" ).arg( mLoadedEntryCount ).arg( mLoadErrorCount ) );
+      }
+      else
+      {
+        KadasDebugMsgLevel( QStringLiteral( "Catalog loaded with %1 entries" ).arg( mLoadedEntryCount ), 1 );
+      }
       mFilterProxyModel->setSourceModel( mCatalogModel );
       mFilterProxyModel->setSortRole( CatalogItem::s_sortIndexRole );
       mFilterProxyModel->sort( 0 );
       setTreeModel( mFilterProxyModel );
     }
-    else
+    else if ( offline )
     {
+      KadasDebugMsgLevel( QStringLiteral( "Catalog is empty, %1 request(s) could not reach their server. Showing the catalog as offline" ).arg( mUnreachableErrorCount ), 1 );
+      QStandardItem *offlineItem = mOfflineModel->item( 0 );
+      offlineItem->setText( tr( "Offline" ) );
+      offlineItem->setToolTip( firstError );
       setTreeModel( mOfflineModel );
     }
+    else
+    {
+      KadasDebugError( QStringLiteral( "Catalog is empty, no provider returned any entry (%1 request(s) failed)" ).arg( mLoadErrorCount ) );
+      QStandardItem *offlineItem = mOfflineModel->item( 0 );
+      offlineItem->setText( tr( "Catalog could not be loaded" ) );
+      offlineItem->setToolTip( firstError );
+      setTreeModel( mOfflineModel );
+    }
+    emit loadFinished( empty, errorCount, firstError );
+  }
+}
+
+void KadasCatalogBrowser::reportLoadError( const QString &message, bool hostUnreachable )
+{
+  QString &firstError = hostUnreachable ? mFirstUnreachableError : mFirstLoadError;
+  if ( firstError.isEmpty() )
+  {
+    firstError = message;
+  }
+  mLoadErrorCount += 1;
+  if ( hostUnreachable )
+  {
+    mUnreachableErrorCount += 1;
   }
 }
 
@@ -399,5 +472,9 @@ void KadasCatalogBrowser::updatePreview()
 
 QStandardItem *KadasCatalogBrowser::addItem( QStandardItem *parent, QString text, int sortIndex, bool isLeaf, QMimeData *mimeData )
 {
+  if ( isLeaf )
+  {
+    mLoadedEntryCount += 1;
+  }
   return mCatalogModel->addItem( parent, text, sortIndex, isLeaf, mimeData );
 }

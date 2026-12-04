@@ -52,6 +52,15 @@ class KADAS_GUI_EXPORT KadasCatalogBrowser : public QWidget
     //! TRUE while selecting an entry previews it on the map.
     bool autoPreviewEnabled() const;
 
+    /**
+     * Called by the providers when a request needed to load the catalog failed.
+     * The failures are summarized to the user once all providers finished loading.
+     * \param message description of the failure
+     * \param hostUnreachable TRUE if the server could not be reached (i.e. no network). If all failures are of this kind
+     *                        and nothing was loaded, the catalog is shown as offline instead of failed.
+     */
+    void reportLoadError( const QString &message, bool hostUnreachable = false );
+
   public slots:
     void reload();
 
@@ -66,6 +75,15 @@ class KADAS_GUI_EXPORT KadasCatalogBrowser : public QWidget
 
     //! Emitted when nothing should be previewed any longer.
     void previewCleared();
+
+    /**
+     * Emitted when all providers finished loading the catalog.
+     * \param empty TRUE if no catalog entry could be loaded
+     * \param errorCount number of failed requests, the catalog is incomplete if not zero.
+     *                   Zero if the catalog is empty because no server could be reached, i.e. without network.
+     * \param firstError description of the first failure, failures of reachable servers first
+     */
+    void loadFinished( bool empty, int errorCount, const QString &firstError );
 
   protected:
     /**
@@ -88,6 +106,9 @@ class KADAS_GUI_EXPORT KadasCatalogBrowser : public QWidget
      */
     void setTreeModel( QAbstractItemModel *model );
 
+    //! Loads the catalog from all providers, the loading model must already be shown
+    void loadProviders();
+
     QgsFilterLineEdit *mFilterLineEdit;
     QToolButton *mRefreshButton;
     QToolButton *mPreviewButton;
@@ -98,6 +119,15 @@ class KADAS_GUI_EXPORT KadasCatalogBrowser : public QWidget
     TreeFilterProxyModel *mFilterProxyModel;
     QList<KadasCatalogProvider *> mProviders;
     int mFinishedProviders;
+    //! TRUE if a reload was requested while loading, it is done once the current load finished
+    bool mReloadPending = false;
+    int mLoadedEntryCount = 0;
+    int mLoadErrorCount = 0;
+    //! Number of the failures in mLoadErrorCount where the server could not be reached
+    int mUnreachableErrorCount = 0;
+    //! First failure where the server answered, which is more telling than an unreachable one
+    QString mFirstLoadError;
+    QString mFirstUnreachableError;
 
     /**
      * Debounce for the preview: browsing with the arrow keys would otherwise
