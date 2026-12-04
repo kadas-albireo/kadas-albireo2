@@ -30,7 +30,13 @@ create/populate/show/delete lifecycle used by KadasBottomBar consumers.
 #include "kadas/gui/kadassidepanel.h"
 %End
   public:
-    KadasSidePanel( QgsMapCanvas *canvas, KadasSidePanelHost::Edge edge = KadasSidePanelHost::Edge::Right );
+    KadasSidePanel( QgsMapCanvas *canvas /TransferThis/, KadasSidePanelHost::Edge edge = KadasSidePanelHost::Edge::Right );
+%Docstring
+Creates the panel and docks it into the host on the canvas window. The
+host takes ownership, so from Python the object is not deleted when the
+last reference goes away: call :py:func:`~KadasSidePanel.deleteLater` to
+undock it, as C++ tools delete theirs.
+%End
     ~KadasSidePanel();
 
     void setTitle( const QString &title );
