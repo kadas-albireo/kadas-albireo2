@@ -219,6 +219,13 @@ target_link_libraries(
 )
 
 target_include_directories(kadas_gui PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+# QGIS installs qgsterraingenerator.h, included by qgs3dmapsettings.h, but not
+# the qgsmaterial3dhandler.h it includes: kadas/app carries a copy. Public, for
+# the tests.
+target_include_directories(
+  kadas_gui
+  PUBLIC $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/kadas/app/external/qgis/app/3d>
+)
 
 generate_export_header(
   kadas_gui BASE_NAME KADAS_GUI EXPORT_FILE_NAME kadas_gui.h
