@@ -56,7 +56,7 @@ void KadasVBSCatalogProvider::load()
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::replyFinished );
 }
 
@@ -128,7 +128,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilities( const QString &wmtsUrl, cons
 {
   mPendingTasks += 1;
   QNetworkRequest req( ( QUrl( wmtsUrl ) ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   // The url of the request may have been altered, i.e. by the token injection of KadasApplication
   reply->setProperty( "url", wmtsUrl );
   reply->setProperty( "entries", QVariant::fromValue<void *>( reinterpret_cast<void *>( new EntryMap( entries ) ) ) );
@@ -183,7 +183,7 @@ void KadasVBSCatalogProvider::readWMSCapabilities( const QString &wmsUrl, const 
 {
   mPendingTasks += 1;
   QNetworkRequest req( QUrl( wmsUrl + "?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0" ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "url", wmsUrl );
   reply->setProperty( "entries", QVariant::fromValue<void *>( reinterpret_cast<void *>( new EntryMap( entries ) ) ) );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::readWMSCapabilitiesDo );

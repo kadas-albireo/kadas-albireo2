@@ -53,7 +53,7 @@ void KadasArcGisRestCatalogProvider::parseFolder( const QString &path, const QSt
 {
   mPendingTasks += 1;
   QNetworkRequest req( QUrl( mBaseUrl + QString( "/rest/services%1?f=json" ).arg( path ) ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "path", path );
   reply->setProperty( "catTitles", catTitles );
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisRestCatalogProvider::parseFolderDo );
@@ -105,7 +105,7 @@ void KadasArcGisRestCatalogProvider::parseService( const QString &path, const QS
 {
   mPendingTasks += 1;
   QNetworkRequest req( QUrl( mBaseUrl + QString( "/rest/services%1/MapServer?f=json" ).arg( path ) ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "path", path );
   reply->setProperty( "catTitles", catTitles );
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisRestCatalogProvider::parseServiceDo );
@@ -156,7 +156,7 @@ void KadasArcGisRestCatalogProvider::parseWMTS( const QString &path, const QStri
   mPendingTasks += 1;
   QString url = mBaseUrl + QString( "/rest/services%1/MapServer/WMTS/1.0.0/WMTSCapabilities.xml" ).arg( path );
   QNetworkRequest req = QNetworkRequest( QUrl( url ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "path", path );
   reply->setProperty( "catTitles", catTitles );
   reply->setProperty( "url", url );
@@ -207,7 +207,7 @@ void KadasArcGisRestCatalogProvider::parseWMS( const QString &path, const QStrin
   mPendingTasks += 1;
   QString url = mBaseUrl + QString( "/services%1/MapServer/WMSServer?request=GetCapabilities&service=WMS" ).arg( path );
   QNetworkRequest req = QNetworkRequest( QUrl( url ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "path", path );
   reply->setProperty( "catTitles", catTitles );
   reply->setProperty( "url", url );

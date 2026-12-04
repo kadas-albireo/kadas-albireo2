@@ -30,6 +30,7 @@ class QDomElement;
 class QDomNode;
 class QMimeData;
 class QNetworkReply;
+class QNetworkRequest;
 class QStandardItem;
 class QUrl;
 class KadasCatalogBrowser;
@@ -77,13 +78,23 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
      */
     bool parseCapabilitiesReply( QNetworkReply *reply, const QString &what, const QString &rootElement, QDomDocument &doc, bool reportError = true ) SIP_SKIP;
 
+    /**
+     * Sends a GET \a request with QgsNetworkAccessManager.
+     * The reply remembers whether the request was sent, which isHostUnreachable() needs to classify a request aborted on timeout.
+     */
+    QNetworkReply *sendRequest( const QNetworkRequest &request ) SIP_SKIP;
     //! Reports the network error of \a reply to the browser, telling apart a server which could not be reached
     void reportReplyError( QNetworkReply *reply ) SIP_SKIP;
     /**
      * Returns TRUE if \a reply failed because its server could not be reached, i.e. without network.
-     * A server which accepts the connection but doesn't answer in time is no such case, the request is aborted by QgsNetworkAccessManager.
+     * QgsNetworkAccessManager aborts requests on timeout: if the request was never sent, the connection could not be established
+     * (i.e. a firewall dropping the packets), which counts as unreachable. A server which received the request but didn't answer in time doesn't.
+     * This requires the request to be sent with sendRequest().
      */
     static bool isHostUnreachable( QNetworkReply *reply ) SIP_SKIP;
+
+    //! Property set on the replies of sendRequest() once their request was sent
+    static constexpr const char *REQUEST_SENT_PROPERTY = "kadasCatalogRequestSent" SIP_SKIP;
 
     QList<QDomNode> childrenByTagName( const QDomElement &element, const QString &tagName ) const;
     QMap<QString, QString> parseWMTSTileMatrixSets( const QDomDocument &doc ) const;

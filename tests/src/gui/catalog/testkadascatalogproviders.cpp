@@ -55,6 +55,8 @@ class CannedHttpServer : public QTcpServer
         int status = 200;
         QByteArray contentType = QByteArrayLiteral( "application/json" );
         QByteArray body;
+        //! Accept the request without ever answering, like a server which hangs
+        bool silent = false;
     };
 
     /**
@@ -153,6 +155,10 @@ class CannedHttpServer : public QTcpServer
       {
         response = match->response;
       }
+      if ( response.silent )
+      {
+        return;
+      }
       QByteArray data = QStringLiteral( "HTTP/1.1 %1 %2\r\n" ).arg( response.status ).arg( response.status == 200 ? QStringLiteral( "OK" ) : QStringLiteral( "Error" ) ).toUtf8();
       data += "Content-Type: " + response.contentType + "\r\n";
       data += "Content-Length: " + QByteArray::number( response.body.size() ) + "\r\n";
@@ -183,6 +189,7 @@ class ParsingProvider : public KadasCatalogProvider
     using KadasCatalogProvider::parseWMSLayerCrs;
     using KadasCatalogProvider::parseWMTSLayerCapabilities;
     using KadasCatalogProvider::parseWMTSTileMatrixSets;
+    using KadasCatalogProvider::REQUEST_SENT_PROPERTY;
 };
 
 //! Reply which failed with the given network error
@@ -289,6 +296,7 @@ class TestKadasCatalogProviders : public QObject
     void hostUnreachableIsToldApart_data();
     void hostUnreachableIsToldApart();
     void unreachableCatalogIsOffline();
+    void hangingServerIsNoOfflineCatalog();
     void unreachableProviderMakesCatalogIncomplete();
 
     // geo.admin
@@ -877,22 +885,50 @@ void TestKadasCatalogProviders::incompleteCatalogIsReported()
 void TestKadasCatalogProviders::hostUnreachableIsToldApart_data()
 {
   QTest::addColumn<int>( "error" );
+  QTest::addColumn<bool>( "requestSent" );
   QTest::addColumn<bool>( "unreachable" );
-  QTest::newRow( "host not found" ) << static_cast<int>( QNetworkReply::HostNotFoundError ) << true;
-  QTest::newRow( "connection refused" ) << static_cast<int>( QNetworkReply::ConnectionRefusedError ) << true;
-  QTest::newRow( "network unreachable" ) << static_cast<int>( QNetworkReply::UnknownNetworkError ) << true;
-  // A server which accepted the connection but didn't answer before QgsNetworkAccessManager aborted the request
-  QTest::newRow( "aborted on timeout" ) << static_cast<int>( QNetworkReply::OperationCanceledError ) << false;
-  QTest::newRow( "not found" ) << static_cast<int>( QNetworkReply::ContentNotFoundError ) << false;
-  QTest::newRow( "authentication" ) << static_cast<int>( QNetworkReply::AuthenticationRequiredError ) << false;
+  QTest::newRow( "host not found" ) << static_cast<int>( QNetworkReply::HostNotFoundError ) << false << true;
+  QTest::newRow( "connection refused" ) << static_cast<int>( QNetworkReply::ConnectionRefusedError ) << false << true;
+  QTest::newRow( "network unreachable" ) << static_cast<int>( QNetworkReply::UnknownNetworkError ) << false << true;
+  // QgsNetworkAccessManager aborted the request on timeout before the connection was established, i.e. a firewall dropping the packets
+  QTest::newRow( "aborted on timeout, not connected" ) << static_cast<int>( QNetworkReply::OperationCanceledError ) << false << true;
+  // A server which received the request but didn't answer before QgsNetworkAccessManager aborted it
+  QTest::newRow( "aborted on timeout, request sent" ) << static_cast<int>( QNetworkReply::OperationCanceledError ) << true << false;
+  QTest::newRow( "not found" ) << static_cast<int>( QNetworkReply::ContentNotFoundError ) << true << false;
+  QTest::newRow( "authentication" ) << static_cast<int>( QNetworkReply::AuthenticationRequiredError ) << true << false;
 }
 
 void TestKadasCatalogProviders::hostUnreachableIsToldApart()
 {
   QFETCH( int, error );
+  QFETCH( bool, requestSent );
   QFETCH( bool, unreachable );
   ErrorReply reply( static_cast<QNetworkReply::NetworkError>( error ) );
+  if ( requestSent )
+  {
+    reply.setProperty( ParsingProvider::REQUEST_SENT_PROPERTY, true );
+  }
   QCOMPARE( ParsingProvider::isHostUnreachable( &reply ), unreachable );
+}
+
+void TestKadasCatalogProviders::hangingServerIsNoOfflineCatalog()
+{
+  // The server receives the request but never answers: it is reachable, QgsNetworkAccessManager aborts the request on timeout
+  const int timeout = QgsNetworkAccessManager::timeout();
+  QgsNetworkAccessManager::setTimeout( 500 );
+  const auto restoreTimeout = qScopeGuard( [timeout] { QgsNetworkAccessManager::setTimeout( timeout ); } );
+  CannedHttpServer::Response hanging;
+  hanging.silent = true;
+  mServer->addRoute( "/vbs/catalog.json", hanging );
+  mBrowser->addProvider( new KadasVBSCatalogProvider( mServer->baseUrl() + "/vbs/catalog.json", mBrowser.get(), {} ) );
+
+  LoadResult result;
+  QVERIFY( loadCatalog( *mBrowser, result ) );
+  QVERIFY( result.empty );
+  QCOMPARE( result.errorCount, 1 );
+  const QAbstractItemModel *model = mBrowser->findChild<QTreeView *>()->model();
+  QCOMPARE( model->rowCount(), 1 );
+  QCOMPARE( model->index( 0, 0 ).data().toString(), QStringLiteral( "Catalog could not be loaded" ) );
 }
 
 void TestKadasCatalogProviders::unreachableCatalogIsOffline()

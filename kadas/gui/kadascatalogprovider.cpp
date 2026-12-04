@@ -28,6 +28,7 @@
 
 #include <qgis/qgscoordinatereferencesystem.h>
 #include <qgis/qgsmimedatautils.h>
+#include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgslogger.h>
 
 #include "kadas/core/kadaslogger.h"
@@ -104,6 +105,13 @@ QString KadasCatalogProvider::redactedErrorString( QNetworkReply *reply )
   return redactedText( reply->errorString(), { reply->request().url(), reply->url() } );
 }
 
+QNetworkReply *KadasCatalogProvider::sendRequest( const QNetworkRequest &request )
+{
+  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( request );
+  connect( reply, &QNetworkReply::requestSent, reply, [reply] { reply->setProperty( REQUEST_SENT_PROPERTY, true ); } );
+  return reply;
+}
+
 bool KadasCatalogProvider::isHostUnreachable( QNetworkReply *reply )
 {
   switch ( reply->error() )
@@ -112,6 +120,10 @@ bool KadasCatalogProvider::isHostUnreachable( QNetworkReply *reply )
     case QNetworkReply::ConnectionRefusedError:
     // The connection could not be established in time
     case QNetworkReply::TimeoutError:
+      return true;
+    // Aborted by QgsNetworkAccessManager on timeout: unreachable only if the connection was never established
+    case QNetworkReply::OperationCanceledError:
+      return !reply->property( REQUEST_SENT_PROPERTY ).toBool();
     case QNetworkReply::TemporaryNetworkFailureError:
     case QNetworkReply::NetworkSessionFailedError:
     // i.e. network unreachable
