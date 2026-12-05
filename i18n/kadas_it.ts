@@ -550,34 +550,34 @@
 <context>
     <name>KadasApplication</name>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="277"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="290"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="296"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="279"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="292"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="298"/>
         <source>Transform unavailable</source>
         <translation>Trasformazione non disponibile</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="277"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="279"/>
         <source>Transform between %1 and %2 requires missing grid %3.</source>
         <translation>Trasformazione tra %1 e %2 richiede la griglia mancante %3.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="284"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="286"/>
         <source>Preferred transform unavailable</source>
         <translation>La trasformazione preferenziale non è disponibile</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="284"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="286"/>
         <source>Preferred transform between %1 and %2 unavailable.</source>
         <translation>La trasformazione preferenziale tra %1 e %2 non è disponibile.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="290"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="292"/>
         <source>Transform between %1 and %2 unavailable: %3.</source>
         <translation>La trasformazione tra %1 e %2 non è disponibile: %3.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="296"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="298"/>
         <source>Transform between %1 and %2 unavailable.</source>
         <translation>La trasformazione tra %1 e %2 non è disponibile.</translation>
     </message>
@@ -590,157 +590,157 @@
         <translation type="vanished">Seleziona un layer nel quale incollare gli elementi:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="699"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="711"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="724"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="706"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="718"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="731"/>
         <source>Error</source>
         <translation>Errore</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="699"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="711"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="724"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="706"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="718"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="731"/>
         <source>Failed to read the project template.</source>
         <translation>Impossibile leggere il modello del progetto.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="753"/>
-        <location filename="../kadas/app/kadasapplication.cpp" line="938"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="760"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="945"/>
         <source>Choose a KADAS Project</source>
         <translation>Seleziona un progetto KADAS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="753"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="760"/>
         <source>KADAS project files</source>
         <translation>Progetti KADAS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="768"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="775"/>
         <source>Project recovery</source>
         <translation>Recupero progetto</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="768"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="775"/>
         <source>A more recent automatic backup of the project exists. Open the backup instead?</source>
         <translation>Esiste un backup automatico più recente del progetto. Aprire questo al suo posto?</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="804"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="811"/>
         <source>Project migrated</source>
         <translation>Progetto convertito</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="804"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="811"/>
         <source>The project was created with an older version of KADAS and automatically migrated.</source>
         <translation>Il progetto è stato creato con una versione di KADAS più vecchia ed è stato automaticamente convertito.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="828"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="835"/>
         <source>Unable to open project</source>
         <translation>Impossibile aprire il progetto</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="914"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="921"/>
         <source>Save Project</source>
         <translation>Salva progetto</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="914"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="921"/>
         <source>Do you want to save the current project?</source>
         <translation>Salvare il progetto corrente?</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="938"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="945"/>
         <source>Kadas project files</source>
         <translation>Progetti Kadas</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="984"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="991"/>
         <source>Project saved</source>
         <translation>Progetto salvato</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="989"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="996"/>
         <source>Unable to save project %1</source>
         <translation>Impossibile salvare il progetto %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1054"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1061"/>
         <source>Choose an Image File</source>
         <translation>Scegliere un&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1060"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1067"/>
         <source>Map image saved to %1</source>
         <translation>Cartina salvata a %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1070"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1077"/>
         <source>Map image saved to clipboard</source>
         <translation>Cartina salvata negli appunti</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1216"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1223"/>
         <source>No layer info</source>
         <translation>Nessuna info layer</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1216"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1223"/>
         <source>No info available for this layer</source>
         <translation>Nessuna informazione disponibile per questo livello</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1299"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1306"/>
         <source>Autosaving project...</source>
         <translation>Salvataggio automatico...</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1313"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1320"/>
         <source>Unsaved project from template, autosave disabled</source>
         <translation>Progetto non salvato da modello, autosave disabilitato</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1520"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1542"/>
         <source>&lt;New Project&gt;</source>
         <translation>&lt;Nuovo progetto&gt;</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1527"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1549"/>
         <source>Offline</source>
         <translation>Disconnesso</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1527"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1549"/>
         <source>Online</source>
         <translation>Connesso</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1675"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1697"/>
         <source>Python unavailable</source>
         <translation>Python non disponibile</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1675"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1697"/>
         <source>Failed to load python support</source>
         <translation>Impossibile caricare il supporto Python</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1868"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1888"/>
         <source>Select Transformation for %1</source>
         <translation>Seleziona trasformazione per %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1888"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1908"/>
         <source> • %1</source>
         <translation> • %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1897"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1917"/>
         <source>Active Tasks</source>
         <translation>Attività attive</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasapplication.cpp" line="1898"/>
+        <location filename="../kadas/app/kadasapplication.cpp" line="1918"/>
         <source>The following tasks are currently running which depend on layers in this project:
 
 %1
@@ -858,8 +858,8 @@ Annullare queste attività e riprovare.</translation>
         <translation type="vanished">Chiudi</translation>
     </message>
     <message>
-        <location filename="../kadas/app/bullseye/kadasmaptoolbullseye.cpp" line="102"/>
-        <location filename="../kadas/app/bullseye/kadasmaptoolbullseye.cpp" line="136"/>
+        <location filename="../kadas/app/bullseye/kadasmaptoolbullseye.cpp" line="103"/>
+        <location filename="../kadas/app/bullseye/kadasmaptoolbullseye.cpp" line="137"/>
         <source>Bullseye</source>
         <translation>Bullseye</translation>
     </message>
@@ -930,29 +930,29 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasCanvasContextMenu</name>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="75"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="76"/>
         <source>Identify</source>
         <translation>Informazioni</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="83"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="88"/>
         <source>Copy position</source>
         <translation>Copia posizione</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="84"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="90"/>
         <source>Convert to waypoint</source>
         <translation>Converti in waypoint</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="88"/>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="92"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="94"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="98"/>
         <source>Convert to pin</source>
         <translation>Converti in spillo</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="94"/>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="102"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="106"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="118"/>
         <source>Edit</source>
         <translation>Modifica</translation>
     </message>
@@ -965,143 +965,143 @@ Annullare queste attività e riprovare.</translation>
         <translation type="vanished">Elevare</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="96"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="108"/>
         <source>Delete</source>
         <translation>Elimina</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="107"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="123"/>
         <source>Copy</source>
         <translation>Copia</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="121"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="137"/>
         <source>Paste</source>
         <translation>Incolla</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="124"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="140"/>
         <source>Draw</source>
         <translation>Disegna</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="125"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="141"/>
         <source>Pin marker</source>
         <translation>Spillo</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="126"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="142"/>
         <source>Point marker</source>
         <translation>Punto</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="127"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="143"/>
         <source>Square marker</source>
         <translation>Quadrato</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="128"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="144"/>
         <source>Triangle marker</source>
         <translation>Triangolo</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="129"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="145"/>
         <source>Line</source>
         <translation>Linea</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="130"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="146"/>
         <source>Rectangle</source>
         <translation>Rettangolo</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="131"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="147"/>
         <source>Polygon</source>
         <translation>Poligono</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="132"/>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="161"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="148"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="177"/>
         <source>Circle</source>
         <translation>Cerchio</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="133"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="149"/>
         <source>Text</source>
         <translation>Testo</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="134"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="150"/>
         <source>Coordinate Cross</source>
         <translation>Croce di coordinate</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="135"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="151"/>
         <source>Delete items</source>
         <translation>Elimina oggetti</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="149"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="165"/>
         <source>Measure</source>
         <translation>Misura</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="153"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="169"/>
         <source>Distance / Azimuth</source>
         <translation>Distanza / Azimuth</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="157"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="173"/>
         <source>Area</source>
         <translation>Area</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="165"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="181"/>
         <source>Height profile</source>
         <translation>Profilo di elevazione</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="176"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="192"/>
         <source>Terrain analysis</source>
         <translation>Analisi geomorfologica</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="177"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="193"/>
         <source>Slope</source>
         <translation>Pendenza</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="178"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="194"/>
         <source>Hillshade</source>
         <translation>Ombreggiatura</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="181"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="197"/>
         <source>Viewshed</source>
         <translation>Bacino visuale</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="185"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="201"/>
         <source>Line of sight</source>
         <translation>Linea di vista</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="189"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="205"/>
         <source>Min/max</source>
         <translation>Min/max</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="202"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="218"/>
         <source>Copy coordinates</source>
         <translation>Copia coordinate</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="203"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="219"/>
         <source>Copy map</source>
         <translation>Copia cartina</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="204"/>
+        <location filename="../kadas/app/kadascanvascontextmenu.cpp" line="220"/>
         <source>Print</source>
         <translation>Stampa</translation>
     </message>
@@ -1109,29 +1109,35 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasCatalogBrowser</name>
     <message>
-        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="211"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="212"/>
         <source>Filter catalog...</source>
         <translation>Filtra catalogo...</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="220"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="221"/>
         <source>Refresh catalog</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="230"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="231"/>
         <source>Preview the selected entry on the map, without adding it</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="274"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="275"/>
         <source>Loading...</source>
         <translation>Caricamento...</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="279"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="280"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="362"/>
         <source>Offline</source>
         <translation>Disconnesso</translation>
+    </message>
+    <message>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="370"/>
+        <source>Catalog could not be loaded</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1164,6 +1170,19 @@ Annullare queste attività e riprovare.</translation>
     <message>
         <location filename="../kadas/gui/kadascatalogpreview.cpp" line="373"/>
         <source>Catalog preview</source>
+        <translation type="unfinished"/>
+    </message>
+</context>
+<context>
+    <name>KadasCatalogProvider</name>
+    <message>
+        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="131"/>
+        <source>Invalid reply: %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="157"/>
+        <source>Invalid capabilities</source>
         <translation type="unfinished"/>
     </message>
 </context>
@@ -1262,7 +1281,7 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasGeoAdminRestCatalogProvider</name>
     <message>
-        <location filename="../kadas/gui/catalog/kadasgeoadminrestcatalogprovider.cpp" line="159"/>
+        <location filename="../kadas/gui/catalog/kadasgeoadminrestcatalogprovider.cpp" line="166"/>
         <source>Uncategorized</source>
         <translation>Senza categoria</translation>
     </message>
@@ -1735,17 +1754,17 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasGpxDropHandler</name>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="356"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="371"/>
         <source>GPX import completed</source>
         <translation>Importazione GPX completata</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="360"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="375"/>
         <source>GPX import failed</source>
         <translation>Importazione GPX fallita</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="360"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="375"/>
         <source>The following files could not be imported:
 %1</source>
         <translation>Non è stato possibile importare i seguenti file:
@@ -1761,7 +1780,7 @@ Annullare queste attività e riprovare.</translation>
     </message>
     <message>
         <location filename="../kadas/app/kadasgpxintegration.cpp" line="107"/>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="246"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="261"/>
         <source>GPX Files (*.gpx)</source>
         <translation>File GPX (*.gpx)</translation>
     </message>
@@ -1783,44 +1802,44 @@ Annullare queste attività e riprovare.</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="146"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="141"/>
         <source>Failed to open the input file.</source>
         <translation>Impossibile aprire il file di sorgente.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="153"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="148"/>
         <source>Failed to read input file.</source>
         <translation>Impossible leggere il file di sorgente.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="210"/>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="246"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="225"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="261"/>
         <source>Export to GPX</source>
         <translation>Esporta come GPX</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="226"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="241"/>
         <source>Select layer to export:</source>
         <translation>Seleziona il layer da esportare:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="241"/>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="260"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="256"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="275"/>
         <source>GPX export failed</source>
         <translation>Importazione GPX fallita</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="241"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="256"/>
         <source>No layer selected</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="260"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="275"/>
         <source>Cannot write to file</source>
         <translation>Impossibile scrivere il file</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasgpxintegration.cpp" line="321"/>
+        <location filename="../kadas/app/kadasgpxintegration.cpp" line="336"/>
         <source>GPX export completed</source>
         <translation>Esportazione GPX completata</translation>
     </message>
@@ -1908,37 +1927,37 @@ Annullare queste attività e riprovare.</translation>
         <translation type="vanished">Chiudi</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="111"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="112"/>
         <source>Guide grid</source>
         <translation>Griglia di condotta</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="131"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="132"/>
         <source>Inside</source>
         <translation>Interno</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="132"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="133"/>
         <source>Outside</source>
         <translation>Esterno</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="134"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="135"/>
         <source>Don&apos;t label quadrants</source>
         <translation>Non etichettare i quadranti</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="135"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="136"/>
         <source>Label one quadrant</source>
         <translation>Etichettare un quadrante</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="136"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="137"/>
         <source>Label all quadrants</source>
         <translation>Etichettare tutti i quadranti</translation>
     </message>
     <message>
-        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="208"/>
+        <location filename="../kadas/app/guidegrid/kadasmaptoolguidegrid.cpp" line="209"/>
         <source>Guidegrid</source>
         <translation>Griglia di condotta</translation>
     </message>
@@ -2073,144 +2092,144 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasHeightProfileDialog</name>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="127"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="601"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="622"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="128"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="602"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="623"/>
         <source>Height profile</source>
         <translation>Profilo di elevazione</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="131"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="132"/>
         <source>Measure along existing line</source>
         <translation>Misura lungo linea esistente</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="142"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="429"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="486"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="143"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="430"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="487"/>
         <source>Height [ft AMSL]</source>
         <translation>Altezza [ft s.l.m.]</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="142"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="429"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="486"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="143"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="430"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="487"/>
         <source>Height [m AMSL]</source>
         <translation>Altezza [m s.l.m.]</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="143"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="144"/>
         <source>Distance [m]</source>
         <translation>Distanza [m]</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="172"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="173"/>
         <source>Difference of altitude start-end</source>
         <translation>Differenza di altitudine inizio-fine</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="173"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="174"/>
         <source>Ascent</source>
         <translation>Ascendente</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="174"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="175"/>
         <source>Descent</source>
         <translation>Discendente</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="175"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="176"/>
         <source>Highest Point</source>
         <translation>Punto più alto</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="176"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="177"/>
         <source>Lowest Point</source>
         <translation>Punto più basso</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="177"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="178"/>
         <source>Linear distance</source>
         <translation>Distanza lineare</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="178"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="179"/>
         <source>Path distance</source>
         <translation>Distanza del percorso</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="219"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="220"/>
         <source>Show vertex lines</source>
         <translation>Mostra linee dei vertici</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="224"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="225"/>
         <source>Show statistics</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="237"/>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="802"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="238"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="803"/>
         <source>Line of sight</source>
         <translation>Linea di vista</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="244"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="245"/>
         <source>Observer height:</source>
         <translation>Altezza osservatore:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="255"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="256"/>
         <source>Target height:</source>
         <translation>Altezza obiettivo:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="266"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="267"/>
         <source>Heights relative to:</source>
         <translation>Altezze relative a:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="269"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="270"/>
         <source>Ground</source>
         <translation>Terreno</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="270"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="271"/>
         <source>Sea level</source>
         <translation>Livello mare</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="289"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="290"/>
         <source>Copy to clipboard</source>
         <translation>Copia negli appunti</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="290"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="291"/>
         <source>Save to file</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="291"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="292"/>
         <source>Add to map</source>
         <translation>Aggiungi alla mappa</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="445"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="446"/>
         <source>No heightmap is defined in the project. Right-click a raster layer in the layer tree and select it to be used as heightmap.</source>
         <translation>Nessun modello di elevazione è specificato nel progetto. Seleziona un layer raster da usare come modello di elevazione dal menu contestuale del layer.</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="453"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="454"/>
         <source>Error: Unable to open heightmap.</source>
         <translation>Errore: impossibile aprire il modello d&apos;elevazione.</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="883"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="890"/>
         <source>Save height profile</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="883"/>
+        <location filename="../kadas/gui/kadasheightprofiledialog.cpp" line="890"/>
         <source>PNG Image (*.png);;JPEG Image (*.jpg);;BMP Image (*.bmp)</source>
         <translation type="unfinished"/>
     </message>
@@ -2507,22 +2526,22 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasLayerSelectionWidget</name>
     <message>
-        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="45"/>
+        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="46"/>
         <source>Layer:</source>
         <translation>Layer:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="62"/>
+        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="63"/>
         <source>Add a new layer</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="263"/>
+        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="273"/>
         <source>Layer</source>
         <translation>Layer</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="286"/>
+        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="296"/>
         <source>New Layer</source>
         <translation type="unfinished"/>
     </message>
@@ -2531,7 +2550,7 @@ Annullare queste attività e riprovare.</translation>
         <translation type="vanished">Nome layer</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="286"/>
+        <location filename="../kadas/gui/kadaslayerselectionwidget.cpp" line="296"/>
         <source>Enter name of new layer:</source>
         <translation>Nome del nuovo layer:</translation>
     </message>
@@ -2539,61 +2558,61 @@ Annullare queste attività e riprovare.</translation>
 <context>
     <name>KadasLayerTreeViewMenuProvider</name>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="68"/>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="118"/>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="147"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="69"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="119"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="148"/>
         <source>&amp;Remove</source>
         <translation>&amp;Rimuovi</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="97"/>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="105"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="98"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="106"/>
         <source>Edit</source>
         <translation>Modifica</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="129"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="130"/>
         <source>&amp;Open Attribute Table</source>
         <translation>&amp;Apri tabella attributi</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="130"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="131"/>
         <source>&amp;Filter…</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="135"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="136"/>
         <source>Show layer info</source>
         <translation>Informazioni layer</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="139"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="140"/>
         <source>&amp;Properties</source>
         <translation>&amp;Proprietà</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="178"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="179"/>
         <source>Transparency:</source>
         <translation>Trasparenza:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="200"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="201"/>
         <source>Data refresh rate:</source>
         <translation>Frequenza aggiornamento dati:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="225"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="226"/>
         <source>Use as heightmap</source>
         <translation>Utilizza come modello di elevazione</translation>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="248"/>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="252"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="243"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="247"/>
         <source>Lock Layer</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="252"/>
+        <location filename="../kadas/app/layertree/kadaslayertreeviewmenuprovider.cpp" line="247"/>
         <source>Unlock Layer</source>
         <translation type="unfinished"/>
     </message>
@@ -2604,6 +2623,14 @@ Annullare queste attività e riprovare.</translation>
         <location filename="../kadas/app/layertree/kadaslayertreeviewtemporalindicator.cpp" line="81"/>
         <source>&lt;b&gt;Temporal layer&lt;/b&gt;</source>
         <translation>&lt;b&gt;Layer temporaneo&lt;/b&gt; </translation>
+    </message>
+</context>
+<context>
+    <name>KadasLayerUtils</name>
+    <message>
+        <location filename="../kadas/core/kadaslayerutils.cpp" line="61"/>
+        <source>The layer &quot;%1&quot; is locked.</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4266,107 +4293,123 @@ Prova una risoluzione minore o una minor dimensione di pagina.</translation>
 <context>
     <name>KadasMainWindow</name>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="223"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="224"/>
         <source>Search for Places, Coordinates, Adresses, ...</source>
         <translation>Trova luoghi, coordinate, indirizzi, ...</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="245"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="246"/>
         <source>System language</source>
         <translation>Lingua del sistema</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="281"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="282"/>
         <source>Add vector layer</source>
         <translation>Aggiungi layer vettoriale</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="282"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="283"/>
         <source>Add raster layer</source>
         <translation>Aggiungi layer raster</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="283"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="284"/>
         <source>Add CSV layer</source>
         <translation>Aggiungi layer CSV</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="287"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="288"/>
         <source>Add WMS layer</source>
         <translation>Aggiungi layer WMS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="288"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="289"/>
         <source>Add WFS layer</source>
         <translation>Aggiungi layer WFS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="289"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="290"/>
         <source>Add WCS layer</source>
         <translation>Aggiungi layer WCS</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="290"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="291"/>
         <source>Add vector tile layer</source>
         <translation>Aggiungi layer tassello vettoriale</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="291"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="292"/>
         <source>Add XYZ layer</source>
         <translation>Aggiungi layer XYZ</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="292"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="293"/>
         <source>Add MapServer layer</source>
         <translation>Aggiungi layer MapServer</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="312"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="313"/>
         <source>Magnifier level</source>
         <translation>Livello di ingrandimento</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="977"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="503"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="507"/>
+        <source>Catalog</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="503"/>
+        <source>The catalog could not be loaded: %1. See the message log for details.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message numerus="yes">
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="507"/>
+        <source>The catalog is incomplete, %n request(s) failed: %1. See the message log for details.</source>
+        <translation type="unfinished"><numerusform></numerusform><numerusform></numerusform><numerusform></numerusform></translation>
+    </message>
+    <message>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1003"/>
         <source>Markers</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="983"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1009"/>
         <source>Shapes</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1024"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1050"/>
         <source>Image</source>
         <translation>Immagine</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1027"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1053"/>
         <source>From file…</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1028"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1054"/>
         <source>From URL…</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1033"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1059"/>
         <source>Others</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1407"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1433"/>
         <source>Add layer</source>
         <translation>Aggiungi layer</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1407"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1433"/>
         <source>Layer type not supported</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1849"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1876"/>
         <source>Unable to download image (%1).</source>
         <translation>Impossibile scaricare l&apos;immagine (%1).</translation>
     </message>
@@ -4379,47 +4422,47 @@ Prova una risoluzione minore o una minor dimensione di pagina.</translation>
         <translation type="vanished">Inserire URL...</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1507"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1533"/>
         <source>Language Changed</source>
         <translation>Lingua modificata</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1507"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1533"/>
         <source>The language will be changed at the next program launch.</source>
         <translation>La nuova lingua verrà utilizzata al prossimo avvio dell&apos;applicazione.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1529"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1555"/>
         <source>Remove</source>
         <translation>Rimuovi</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1533"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1559"/>
         <source>Favorite</source>
         <translation>Preferito</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1700"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1726"/>
         <source>Manually set projection</source>
         <translation>Seleziona la proiezione manualmente</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1703"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1729"/>
         <source>Unknown layer projection</source>
         <translation>Proiezione del layer sconosciuta</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1703"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1729"/>
         <source>The projection of the layer %1 could not be recognized, its features might be misplaced.</source>
         <translation>La proiezione del layer %1 è sconoscita, è possibile che gli oggetti siano posizionati incorrettamente.</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1799"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1825"/>
         <source>Select Image</source>
         <translation>Seleziona immagine</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1839"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1866"/>
         <source>Downloading...</source>
         <translation>Scaricando...</translation>
     </message>
@@ -4428,22 +4471,22 @@ Prova una risoluzione minore o una minor dimensione di pagina.</translation>
         <translation type="vanished">Impossibile scaricare l&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1858"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1885"/>
         <source>Unable to save downloaded image</source>
         <translation>Impossible salvare l&apos;immagine scaricata</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="1948"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="1976"/>
         <source>Authenticated as:</source>
         <translation>Autenticato come:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="2038"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="2066"/>
         <source>Font scaling setting changed</source>
         <translation>Configurazione scala carattere modificata</translation>
     </message>
     <message>
-        <location filename="../kadas/app/kadasmainwindow.cpp" line="2038"/>
+        <location filename="../kadas/app/kadasmainwindow.cpp" line="2066"/>
         <source>The font scaling change will be applied at the next program launch.</source>
         <translation>La modifica della scala dei caratteri verrà applicata al successivo avvio del programma.</translation>
     </message>
@@ -4467,53 +4510,53 @@ Prova una risoluzione minore o una minor dimensione di pagina.</translation>
         <translation type="vanished">Dimensione delle celle:</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="105"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="106"/>
         <source>Dynamic</source>
         <translation>Dinamico</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="106"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="107"/>
         <source>1 m</source>
         <translation>1 m</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="107"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="108"/>
         <source>10 m</source>
         <translation>10 m</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="108"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="109"/>
         <source>100 m</source>
         <translation>100 m</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="109"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="110"/>
         <source>1 km</source>
         <translation>1 km</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="110"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="111"/>
         <source>10 km</source>
         <translation>10 km</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="111"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="112"/>
         <source>100 km</source>
         <translation>100 km</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="113"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="114"/>
         <source>Disabled</source>
         <translation>Disabilitato</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="114"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="115"/>
         <source>Enabled</source>
         <translation>Abilitato</translation>
     </message>
     <message>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="82"/>
-        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="134"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="83"/>
+        <location filename="../kadas/app/mapgrid/kadasmaptoolmapgrid.cpp" line="135"/>
         <source>Map grid</source>
         <translation>Griglia</translation>
     </message>
@@ -4647,60 +4690,75 @@ Prova una risoluzione minore o una minor dimensione di pagina.</translation>
         <translation type="vanished">Elimina oggetti</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="55"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="56"/>
         <source>Drag a rectangle around the items to delete</source>
         <translation>Trascina un rettangolo attorno agli elementi da eliminare</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="115"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="97"/>
+        <source>Items on locked layers cannot be deleted: %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="127"/>
         <source>Delete items</source>
         <translation>Elimina oggetti</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="117"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="129"/>
         <source>Do you want to delete the following items?</source>
         <translation>Eliminare i seguenti oggetti?</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="120"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="132"/>
         <source>%1 item(s) from layer %2</source>
         <translation>%1 oggetti del layer %2</translation>
+    </message>
+    <message>
+        <location filename="../kadas/gui/maptools/kadasmaptooldeleteitems.cpp" line="139"/>
+        <source>Items on locked layers are kept: %1</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>KadasMapToolEditAnnotationItem</name>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="320"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="344"/>
         <source>Draw %1</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="320"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="344"/>
         <source>Edit %1</source>
         <translation>Modifica %1</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1075"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="585"/>
+        <source>No unlocked layer to draw into, create a new one.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1139"/>
         <source>Layer</source>
         <translation>Layer</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1369"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1445"/>
         <source>Bring to Front</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1370"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1446"/>
         <source>Bring Forward</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1371"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1447"/>
         <source>Send Backward</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1372"/>
+        <location filename="../kadas/gui/maptools/kadasmaptooleditannotationitem.cpp" line="1448"/>
         <source>Send to Back</source>
         <translation type="unfinished"/>
     </message>
@@ -4953,57 +5011,57 @@ Radius: %2</source>
 <context>
     <name>KadasMapToolMinMax</name>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="84"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="85"/>
         <source>Compute min/max</source>
         <translation>Calcola min/max</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="93"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="94"/>
         <source>Select area by:</source>
         <translation>Selezionare l&apos;area per:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="88"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="89"/>
         <source>Rectangle</source>
         <translation>Rettangolo</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="89"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="90"/>
         <source>Polygon</source>
         <translation>Poligono</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="90"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="91"/>
         <source>Circle</source>
         <translation>Cerchio</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="97"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="98"/>
         <source>Pick existing geometry</source>
         <translation>Seleziona geometria esistente</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="147"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="148"/>
         <source>No heightmap is defined in the project. Right-click a raster layer in the layer tree and select it to be used as heightmap.</source>
         <translation>Nessun modello di elevazione è specificato nel progetto. Seleziona un layer raster da usare come modello di elevazione dal menu contestuale del layer.</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="366"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="367"/>
         <source>Copy coordinates</source>
         <translation>Copia coordinate</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="372"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="373"/>
         <source>Viewshed</source>
         <translation>Bacino visuale</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="377"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="378"/>
         <source>Line of sight</source>
         <translation>Linea di vista</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="382"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolminmax.cpp" line="383"/>
         <source>Add pin</source>
         <translation>Aggiungi spillo</translation>
     </message>
@@ -5060,84 +5118,84 @@ Radius: %2</source>
         <translation type="vanished">Calcola bacino visuale</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="201"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="202"/>
         <source>No heightmap is defined in the project. Right-click a raster layer in the layer tree and select it to be used as heightmap.</source>
         <translation>Nessun modello di elevazione è specificato nel progetto. Seleziona un layer raster da usare come modello di elevazione dal menu contestuale del layer.</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="250"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="251"/>
         <source>Calculating viewshed...</source>
         <translation>Calcolando bacino visuale...</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="250"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="251"/>
         <source>Abort</source>
         <translation>Interrompi</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="251"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="252"/>
         <source>Viewshed</source>
         <translation>Bacino visuale</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="280"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="281"/>
         <source>Viewshed [%1]</source>
         <translation>Bacino visuale [%1]</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="282"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="283"/>
         <source>Invisible</source>
         <translation>Invisibile</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="282"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="283"/>
         <source>Visible</source>
         <translation>Visibile</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="292"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="298"/>
         <source>Observer position</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="294"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="300"/>
         <source>&lt;b&gt;Observer position&lt;/b&gt;: %1&lt;br /&gt;</source>
         <translation>&lt;b&gt;Posizione osservatore:&lt;/b&gt;: %1 %2 %3&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="295"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="301"/>
         <source>&lt;b&gt;Observer height&lt;/b&gt;: %1 %2 %3&lt;br /&gt;</source>
         <translation>&lt;b&gt;Altezza osservatore:&lt;/b&gt;: %1 %2 %3&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="298"/>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="303"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="304"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="309"/>
         <source>above ground</source>
         <translation>sopra il terreno</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="298"/>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="303"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="304"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="309"/>
         <source>above sea level</source>
         <translation>sopra il livello del mare</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="299"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="305"/>
         <source>&lt;b&gt;Observer vertical angle range&lt;/b&gt;: %1° to %2°&lt;br /&gt;</source>
         <translation>&lt;b&gt;Campo di visione verticale dell&apos;osservatore:&lt;/b&gt;: %1° a %2°&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="300"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="306"/>
         <source>&lt;b&gt;Target height&lt;/b&gt;: %1 %2 %3</source>
         <translation>&lt;b&gt;Altezza obiettivo&lt;/b&gt;: %1 %2 %3</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="316"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="322"/>
         <source>Error</source>
         <translation>Errore</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="316"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="322"/>
         <source>Failed to compute viewshed: %1</source>
         <translation>Errore durante il calcolo del bacino visuale: %1</translation>
     </message>
@@ -7564,54 +7622,54 @@ geolocazione</translation>
 <context>
     <name>KadasViewshedDialog</name>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="48"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="49"/>
         <source>Viewshed setup</source>
         <translation>Impostazioni bacino visuale</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="54"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="55"/>
         <source>Observer height:</source>
         <translation>Altezza osservatore:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="63"/>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="95"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="64"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="96"/>
         <source>Ground</source>
         <translation>Terreno</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="64"/>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="96"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="65"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="97"/>
         <source>Sea level</source>
         <translation>Livello mare</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="67"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="68"/>
         <source>Limit observer vertical angle range:</source>
         <translation>Limitare il campo di visione verticale dell&apos;osservatore:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="86"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="87"/>
         <source>Target height:</source>
         <translation>Altezza obiettivo:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="99"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="100"/>
         <source>Radius:</source>
         <translation>Raggio:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="109"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="110"/>
         <source>Accuracy:</source>
         <translation>Precisione:</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="119"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="120"/>
         <source>Accurate</source>
         <translation>Preciso</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="121"/>
+        <location filename="../kadas/gui/maptools/kadasmaptoolviewshed.cpp" line="122"/>
         <source>Fast</source>
         <translation>Veloce</translation>
     </message>
@@ -7619,74 +7677,84 @@ geolocazione</translation>
 <context>
     <name>KadasViewshedFilter</name>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="78"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="76"/>
+        <source>Accuracy factor must be at least 1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="84"/>
         <source>Failed to open input dataset</source>
         <translation>Impossibile aprire la sorgente</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="87"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="93"/>
         <source>Could not determine input dataset CRS</source>
         <translation>Impossibile determinare il sistema di riferimento della sorgente</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="106"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="112"/>
         <source>Failed to open input dataset band 1</source>
         <translation>Impossibile aprire la banda 1 della sorgente</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="116"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="124"/>
         <source>Failed to query input dataset geotransform</source>
         <translation>Impossiible determinare la geotrasformazione della sorgente</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="163"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="173"/>
         <source>Observer pos is outside vieweshed area, reprojection distortion?</source>
         <translation>La posizione dell&apos;osservatore è al di fuori dell&apos;area del bacino visuale, distorsione di proiezione?</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="175"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="186"/>
         <source>Too much memory required</source>
         <translation>Requisiti di memoria troppo elevati</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="181"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="192"/>
         <source>Loading elevation data...</source>
         <translation>Caricamento dei dati d&apos;elevazione...</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="210"/>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="236"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="221"/>
         <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="252"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="268"/>
         <source>Failed to fetch raster pixels</source>
         <translation>Impossibile caricare i dati raster</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="279"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="300"/>
+        <source>No elevation data at observer position</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="311"/>
         <source>Failed to get driver for output</source>
         <translation>Impossible caricare il driver per il file di uscita</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="285"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="317"/>
         <source>Driver for output does not support creation</source>
         <translation>Il driver di uscita non è in grado di create dati</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="293"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="325"/>
         <source>Failed to open output dataset</source>
         <translation>Impossibile aprire il file di uscita</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="312"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="337"/>
         <source>Failed to get output dataset band 1</source>
         <translation>Impossibile aprire la banda 1 del file di uscita</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="328"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="346"/>
         <source>Computing viewshed...</source>
         <translation>Calcolando bacino visuale...</translation>
     </message>
     <message>
-        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="475"/>
+        <location filename="../kadas/analysis/kadasviewshedfilter.cpp" line="483"/>
         <source>Failed to write to output dataset</source>
         <translation>Impossibile scrivere il file d&apos;output</translation>
     </message>

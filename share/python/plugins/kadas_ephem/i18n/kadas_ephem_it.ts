@@ -10,79 +10,74 @@
 <context>
     <name>EphemToolWidget</name>
     <message>
-        <location filename="../EphemToolWidget.ui" line="30"/>
-        <source>Sun</source>
-        <translation>Sole</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="224"/>
-        <source>Azimuth / Elevation:</source>
-        <translation>Azimut / Elevazione:</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="76"/>
-        <source>Zenith:</source>
-        <translation>Zenit:</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="150"/>
-        <source>Rise:</source>
-        <translation>Sorge:</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="197"/>
-        <source>Set:</source>
-        <translation>Tramonta:</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="141"/>
-        <source>Moon</source>
-        <translation>Luna</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="180"/>
-        <source>Phase:</source>
-        <translation>Fase:</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="270"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Ephemeris&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Effemeridi&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="290"/>
+        <location filename="../EphemToolWidget.ui" line="34"/>
         <source>Date and time:</source>
         <translation>Data e ora:</translation>
     </message>
     <message>
-        <location filename="../EphemToolWidget.ui" line="303"/>
+        <location filename="../EphemToolWidget.ui" line="47"/>
         <source>Consider relief</source>
         <translation>Considerare il rilievo</translation>
     </message>
     <message>
-        <location filename="../EphemToolWidget.ui" line="316"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Note: In locations with steep relief and/or large height differences over a short distance, several rises and sets are possible, but only one result will be displayed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Nota: nelle località con rilievi ripidi e/o grandi differenze di altezza su una breve distanza, sono possibili più albe e più tramonti, ma verrà visualizzato un solo risultato.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-        <location filename="../EphemToolWidget.ui" line="353"/>
+        <location filename="../EphemToolWidget.ui" line="76"/>
         <source>Position:</source>
         <translation>Posizione:</translation>
     </message>
     <message>
-        <location filename="../EphemToolWidget.ui" line="371"/>
+        <location filename="../EphemToolWidget.ui" line="88"/>
         <source>Click on the map to select a position</source>
         <translation>Seleziona una posizione sulla mappa</translation>
     </message>
     <message>
-        <location filename="../EphemToolWidget.ui" line="378"/>
+        <location filename="../EphemToolWidget.ui" line="101"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Timezone:&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Fuso orario:&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../EphemToolWidget.ui" line="391"/>
+        <location filename="../EphemToolWidget.ui" line="108"/>
         <source>-</source>
         <translation>-</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="124"/>
+        <source>Sun</source>
+        <translation>Sole</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="247"/>
+        <source>Rise:</source>
+        <translation>Sorge:</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="166"/>
+        <source>Zenith:</source>
+        <translation>Zenit:</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="307"/>
+        <source>Set:</source>
+        <translation>Tramonta:</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="334"/>
+        <source>Azimuth / Elevation:</source>
+        <translation>Azimut / Elevazione:</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="238"/>
+        <source>Moon</source>
+        <translation>Luna</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="280"/>
+        <source>Phase:</source>
+        <translation>Fase:</translation>
+    </message>
+    <message>
+        <location filename="../EphemToolWidget.ui" line="355"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Note: In locations with steep relief and/or large height differences over a short distance, several rises and sets are possible, but only one result will be displayed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Nota: nelle località con rilievi ripidi e/o grandi differenze di altezza su una breve distanza, sono possibili più albe e più tramonti, ma verrà visualizzato un solo risultato.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 </TS>
