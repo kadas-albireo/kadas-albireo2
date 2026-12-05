@@ -155,7 +155,7 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     bool mDragMoved = false;
     bool mEditItemHidden = false;
 
-    KadasSidePanel *mBottomBar = nullptr;
+    KadasSidePanel *mSidePanel = nullptr;
     KadasStateHistory *mStateHistory = nullptr;
     KadasFloatingInputWidget *mInputWidget = nullptr;
     bool mIgnoreNextMoveEvent = false;

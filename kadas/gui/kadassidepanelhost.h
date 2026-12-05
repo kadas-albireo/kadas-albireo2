@@ -18,13 +18,15 @@
 #define KADASSIDEPANELHOST_H
 
 #include <QPixmap>
+#include <QTimer>
 #include <QWidget>
 
 #include "kadas/gui/kadas_gui.h"
 
+#include <qgis/qgsdockwidget.h>
+
 class QEvent;
 class QLabel;
-class QTimer;
 class QVBoxLayout;
 class QgsMapCanvas;
 
@@ -39,7 +41,7 @@ class QgsMapCanvas;
  * The host is edge-aware so the same infrastructure can be reused for a left
  * panel (e.g. layer tree / catalog) and a right panel (e.g. map tool bars).
  */
-class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
+class KADAS_GUI_EXPORT KadasSidePanelHost : public QgsDockWidget
 {
     Q_OBJECT
   public:
@@ -83,6 +85,7 @@ class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
   protected:
     //! Watches the canvas for the reflow-driven resizes that follow a toggle.
     bool eventFilter( QObject *watched, QEvent *event ) override;
+    void resizeEvent( QResizeEvent *event ) override;
 
   private:
     //! Captured canvas state used to keep the map anchored across a reflow.
@@ -134,6 +137,9 @@ class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
     QPixmap mResizeSnapshot;
     //! Anchor captured when the interactive resize started.
     CanvasAnchor mResizeAnchor;
+
+    QTimer mResizeTimer;
+    bool mResizing = false;
 };
 
 #endif // KADASSIDEPANELHOST_H
