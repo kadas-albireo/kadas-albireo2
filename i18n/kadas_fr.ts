@@ -1013,6 +1013,10 @@ Veuillez annuler ces tâches et réessayer.</translation>
         <source>Catalog could not be loaded</source>
         <translation>Le catalogue n&apos;a pas pu être chargé</translation>
     </message>
+    <message>
+        <source>Catalog is empty</source>
+        <translation>Le catalogue est vide</translation>
+    </message>
 </context>
 <context>
     <name>KadasCatalogProvider</name>

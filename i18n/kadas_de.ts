@@ -1014,6 +1014,10 @@ Bitte brechen Sie diese Aufgaben ab und versuchen Sie es erneut.</translation>
         <source>Catalog could not be loaded</source>
         <translation>Katalog konnte nicht geladen werden</translation>
     </message>
+    <message>
+        <source>Catalog is empty</source>
+        <translation>Katalog ist leer</translation>
+    </message>
 </context>
 <context>
     <name>KadasCatalogProvider</name>
