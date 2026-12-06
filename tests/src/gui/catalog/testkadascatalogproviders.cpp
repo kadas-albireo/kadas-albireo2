@@ -1253,6 +1253,8 @@ void TestKadasCatalogProviders::vbsTruncatedCapabilitiesAreReported()
   addVbsRoutes();
   // An unescaped ampersand between the layers "plain" and "group" cuts the document there
   QByteArray capabilities = mServer->fixtureContent( "common/wms_nested.xml" );
+  // The fixture is checked out with CRLF line endings on Windows
+  capabilities.replace( "\r\n", "\n" );
   QCOMPARE( capabilities.count( "</Layer>\n      <Layer>" ), 1 );
   capabilities.replace( "</Layer>\n      <Layer>", "</Layer>\n      & <Layer>" );
   CannedHttpServer::Response wms;
