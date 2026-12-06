@@ -311,7 +311,7 @@ void KadasCatalogBrowser::providerFinished()
       QStandardItem *offlineItem = mOfflineModel->item( 0 );
       offlineItem->setText( tr( "Catalog is empty" ) );
       offlineItem->setToolTip( QString() );
-      setTreeModel( mOfflineModel );
+      mTreeView->setModel( mOfflineModel );
     }
     else
     {

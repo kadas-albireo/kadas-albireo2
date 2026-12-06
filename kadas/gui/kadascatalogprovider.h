@@ -81,6 +81,7 @@ class KADAS_GUI_EXPORT KadasCatalogProvider : public QObject
     /**
      * Sends a GET \a request with QgsNetworkAccessManager.
      * The reply remembers whether the request was sent, which isHostUnreachable() needs to classify a request aborted on timeout.
+     * With Qt5 only an established TLS connection is detected: a plain HTTP request aborted on timeout always counts as unreachable.
      */
     QNetworkReply *sendRequest( const QNetworkRequest &request ) SIP_SKIP;
     //! Reports the network error of \a reply to the browser, telling apart a server which could not be reached

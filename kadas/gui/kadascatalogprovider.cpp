@@ -107,7 +107,9 @@ QString KadasCatalogProvider::redactedErrorString( QNetworkReply *reply )
 QNetworkReply *KadasCatalogProvider::sendRequest( const QNetworkRequest &request )
 {
   QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( request );
-  connect( reply, &QNetworkReply::requestSent, reply, [reply] { reply->setProperty( REQUEST_SENT_PROPERTY, true ); } );
+  // Qt5 doesn't tell when the request was sent (QNetworkReply::requestSent is Qt >= 6.3).
+  // A completed TLS handshake proves that the connection was established, plain HTTP requests are never marked as sent.
+  connect( reply, &QNetworkReply::encrypted, reply, [reply] { reply->setProperty( REQUEST_SENT_PROPERTY, true ); } );
   return reply;
 }
 
@@ -226,7 +228,8 @@ bool KadasCatalogProvider::parseCapabilitiesReply( QNetworkReply *reply, const Q
   QString errorMessage;
   int errorLine = 0;
   int errorColumn = 0;
-  if ( !doc.setContent( data, &errorMessage, &errorLine, &errorColumn ) )
+  const bool parseResult = doc.setContent( data, &errorMessage, &errorLine, &errorColumn );
+  if ( !parseResult )
   {
     KadasDebugError( QString( "Error parsing %1 from %2: %3 (line %4, column %5)" )
                        .arg( what, redactedUrl( reply->request().url() ), errorMessage, QString::number( errorLine ), QString::number( errorColumn ) ) );
