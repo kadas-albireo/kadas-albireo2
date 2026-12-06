@@ -13,4 +13,4 @@ the tests are adapted.
 - `geoadmin/`: geo.admin catalog and `wms.geo.admin.ch` capabilities, the coordinate grid layer inherits its CRS like on the real service
 - `portal/`: two pages of an ArcGIS portal search and the item details
 - `vbs/`: VBS catalog listing
-- `arcgisrest/`: ArcGIS REST services directory
+- `arcgisrest/`: ArcGIS REST services directory, `Svc` is also listed as feature service and `Tool` is a geoprocessing service, both must not be requested as map service
