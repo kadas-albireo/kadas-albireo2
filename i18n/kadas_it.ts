@@ -1013,6 +1013,10 @@ Annullare queste attività e riprovare.</translation>
         <source>Catalog could not be loaded</source>
         <translation>Impossibile caricare il catalogo</translation>
     </message>
+    <message>
+        <source>Catalog is empty</source>
+        <translation>Il catalogo è vuoto</translation>
+    </message>
 </context>
 <context>
     <name>KadasCatalogProvider</name>
