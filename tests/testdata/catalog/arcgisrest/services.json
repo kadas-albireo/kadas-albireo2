@@ -1,1 +1,1 @@
-{ "folders": [], "services": [ { "name": "Svc", "type": "MapServer" }, { "name": "Tiles", "type": "MapServer" } ] }
+{ "folders": [], "services": [ { "name": "Svc", "type": "MapServer" }, { "name": "Svc", "type": "FeatureServer" }, { "name": "Tiles", "type": "MapServer" }, { "name": "Tool", "type": "GPServer" } ] }

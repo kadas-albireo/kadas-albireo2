@@ -56,7 +56,7 @@ void KadasVBSCatalogProvider::load()
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::replyFinished );
 }
 
@@ -128,7 +128,9 @@ void KadasVBSCatalogProvider::readWMTSCapabilities( const QString &wmtsUrl, cons
 {
   mPendingTasks += 1;
   QNetworkRequest req( ( QUrl( wmtsUrl ) ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
+  // The url of the request may have been altered, i.e. by the token injection of KadasApplication
+  reply->setProperty( "url", wmtsUrl );
   reply->setProperty( "entries", QVariant::fromValue<void *>( reinterpret_cast<void *>( new EntryMap( entries ) ) ) );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::readWMTSCapabilitiesDo );
 }
@@ -138,6 +140,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
   QNetworkReply *reply = qobject_cast<QNetworkReply *>( QObject::sender() );
   reply->deleteLater();
   EntryMap *entries = reinterpret_cast<EntryMap *>( reply->property( "entries" ).value<void *>() );
+  const QString url = reply->property( "url" ).toString();
   QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
 
   if ( reply->error() != QNetworkReply::NoError )
@@ -164,7 +167,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
           {
             title = entry.title;
           }
-          parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, reply->request().url().toString(), entry.metadataUrl, QString( "&referer=%1" ).arg( referer ), title, layerid, QString(), mimeData );
+          parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, url, entry.metadataUrl, QString( "&referer=%1" ).arg( referer ), title, layerid, QString(), mimeData );
           QStringList sortIndices = entry.sortIndices.split( "/" );
           mBrowser->addItem( getCategoryItem( entry.category.split( "/" ), sortIndices ), entry.title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
         }
@@ -180,7 +183,7 @@ void KadasVBSCatalogProvider::readWMSCapabilities( const QString &wmsUrl, const 
 {
   mPendingTasks += 1;
   QNetworkRequest req( QUrl( wmsUrl + "?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0" ) );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "url", wmsUrl );
   reply->setProperty( "entries", QVariant::fromValue<void *>( reinterpret_cast<void *>( new EntryMap( entries ) ) ) );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::readWMSCapabilitiesDo );
@@ -244,17 +247,9 @@ void KadasVBSCatalogProvider::readAMSCapabilitiesDo()
   else
   {
     QVariantMap serviceInfoMap;
-    if ( !parseJsonReply( reply, QStringLiteral( "catalog map service capabilities" ), serviceInfoMap ) )
+    const QString what = QStringLiteral( "catalog map service capabilities" );
+    if ( !parseJsonReply( reply, what, serviceInfoMap ) || !jsonReplySucceeded( serviceInfoMap, reply, what ) )
     {
-      delete entries;
-      endTask();
-      return;
-    }
-
-    if ( !serviceInfoMap["error"].isNull() )
-    {
-      KadasDebugError( QString( "Error retrieving catalog map service capabilities from %1: %2" ).arg( redactedUrl( reply->request().url() ), serviceInfoMap["error"].toMap()["message"].toString() ) );
-      mBrowser->reportLoadError( QString( "%1 (%2)" ).arg( serviceInfoMap["error"].toMap()["message"].toString(), reply->request().url().host() ) );
       delete entries;
       endTask();
       return;

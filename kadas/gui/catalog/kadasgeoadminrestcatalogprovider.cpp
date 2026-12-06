@@ -34,6 +34,9 @@ KadasGeoAdminRestCatalogProvider::KadasGeoAdminRestCatalogProvider( const QStrin
 
 void KadasGeoAdminRestCatalogProvider::load()
 {
+  // The categories of a previous load must not be used if the catalog fails to load or has changed
+  mLayersEntriesMap.clear();
+
   QUrl url( mBaseUrl );
   QString lang = Kadas::locale( true );
   QUrlQuery query( url );
@@ -42,7 +45,7 @@ void KadasGeoAdminRestCatalogProvider::load()
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished );
 }
 
@@ -103,7 +106,7 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
   KadasDebugMsgLevel( QString( "Requesting catalog capabilities from %1" ).arg( redactedUrl( url ) ), 2 );
-  QNetworkReply *replyWMS = QgsNetworkAccessManager::instance()->get( req );
+  QNetworkReply *replyWMS = sendRequest( req );
   replyWMS->setProperty( "url", url );
   connect( replyWMS, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished );
 }
