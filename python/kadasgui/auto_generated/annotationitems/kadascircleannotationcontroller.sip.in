@@ -53,6 +53,8 @@ Controller for KadasCircleAnnotationItem (type id "kadas:circle").
 
     virtual KadasEditContext getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const;
 
+    virtual bool snapsWhileEditing( const KadasEditContext &editContext ) const;
+
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &newPoint, const KadasAnnotationItemContext &ctx );
 
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const KadasAttribValues &values, const KadasAnnotationItemContext &ctx );

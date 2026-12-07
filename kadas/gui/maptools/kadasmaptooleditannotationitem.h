@@ -28,6 +28,7 @@
 #include "kadas/core/kadasstatehistory.h"
 #include "kadas/gui/kadas_gui.h"
 #include "kadas/gui/kadasattributetypes.h"
+#include "kadas/gui/kadassnapping.h"
 
 class KadasAnnotationItemController;
 class KadasAnnotationStyleEditor;
@@ -39,6 +40,7 @@ class QBoxLayout;
 class QgsAnnotationItem;
 class QgsAnnotationLayer;
 class QgsRubberBand;
+class QgsSnapIndicator;
 
 /**
  * \ingroup gui
@@ -165,6 +167,16 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
 
     // Preview band drawn above all layers; the layer is repainted only at commit points, never per mouse move.
     QgsRubberBand *mTempRubberBand = nullptr;
+
+    // Snap indicator drawn while snapping is active; owned here, cleared on deactivate.
+    QgsSnapIndicator *mSnapIndicator = nullptr;
+
+    //! Snaps \a mapPoint to nearby geometry (excluding the edited item) and drives the snap indicator.
+    QgsPointXY snapAndIndicate( const QgsPointXY &mapPoint );
+    //! Hides the snap indicator (e.g. when not drawing/dragging).
+    void clearSnapIndicator();
+    //! Invalidates the layer's snap index after in-place item edits.
+    void invalidateSnapIndex();
 
     class HandlesOverlay;
     HandlesOverlay *mHandles = nullptr;

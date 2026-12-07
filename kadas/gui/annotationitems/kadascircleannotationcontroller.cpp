@@ -147,6 +147,11 @@ QgsPointXY KadasCircleAnnotationController::positionFromDrawAttribs( const QgsAn
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasCircleAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid();
+}
+
 KadasEditContext KadasCircleAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const KadasCircleAnnotationItem *circle = asCircle( item );

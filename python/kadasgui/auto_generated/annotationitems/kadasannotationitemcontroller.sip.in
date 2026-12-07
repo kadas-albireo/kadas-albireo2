@@ -82,6 +82,12 @@ every candidate under the cursor, so a neighbouring item would arm and
 disarm state belonging to the item the user is actually editing.
 %End
 
+    virtual bool snapsWhileEditing( const KadasEditContext &editContext ) const;
+%Docstring
+``True`` if dragging the handle of ``editContext`` may snap. Only
+vertex-like handles should.
+%End
+
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &newPoint, const KadasAnnotationItemContext &ctx ) = 0;
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const KadasAttribValues &values, const KadasAnnotationItemContext &ctx ) = 0;
     virtual KadasAttribValues editAttribsFromPosition( const QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const = 0;

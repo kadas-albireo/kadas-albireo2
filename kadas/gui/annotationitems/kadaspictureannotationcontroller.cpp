@@ -468,6 +468,11 @@ QgsPointXY KadasPictureAnnotationController::positionFromDrawAttribs( const QgsA
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasPictureAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid() && editContext.vidx.part == kPartAnchor;
+}
+
 KadasEditContext KadasPictureAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const QgsAnnotationPictureItem *pic = asPicture( item );
