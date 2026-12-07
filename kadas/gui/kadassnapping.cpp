@@ -24,36 +24,23 @@
 
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
 
-namespace
+const QString KadasSnapping::sEnabledKey = QStringLiteral( "/kadas/snapping_enabled" );
+const QString KadasSnapping::sToleranceKey = QStringLiteral( "/kadas/snapping_tolerance" );
+
+KadasSnapping::AnnotationFilter::AnnotationFilter( const QgsAnnotationLayer *excludeLayer, const QString &excludeItemId )
+  : mExcludeLayer( excludeLayer )
+  , mExcludeItemId( excludeItemId )
+{}
+
+bool KadasSnapping::AnnotationFilter::acceptMatch( const QgsPointLocator::Match &match )
 {
-  const QString sEnabledKey = QStringLiteral( "/kadas/snapping_enabled" );
-  const QString sToleranceKey = QStringLiteral( "/kadas/snapping_radius" );
-  constexpr int sDefaultTolerancePixels = 10;
-
-  //! Rejects the item being drawn and parametric overlays (guide grid, bullseye, ...)
-  class AnnotationFilter : public QgsPointLocator::MatchFilter
-  {
-    public:
-      AnnotationFilter( const QgsAnnotationLayer *excludeLayer, const QString &excludeItemId )
-        : mExcludeLayer( excludeLayer )
-        , mExcludeItemId( excludeItemId )
-      {}
-
-      bool acceptMatch( const QgsPointLocator::Match &match ) override
-      {
-        const QgsAnnotationLayer *layer = qobject_cast<const QgsAnnotationLayer *>( match.layer() );
-        if ( !layer )
-          return true;
-        if ( KadasAnnotationLayerHelpers::isParametricLayer( layer ) )
-          return false;
-        return !( layer == mExcludeLayer && match.itemId() == mExcludeItemId );
-      }
-
-    private:
-      const QgsAnnotationLayer *mExcludeLayer = nullptr;
-      QString mExcludeItemId;
-  };
-} //namespace
+  const QgsAnnotationLayer *layer = qobject_cast<const QgsAnnotationLayer *>( match.layer() );
+  if ( !layer )
+    return true;
+  if ( KadasAnnotationLayerHelpers::isParametricLayer( layer ) )
+    return false;
+  return !( layer == mExcludeLayer && match.itemId() == mExcludeItemId );
+}
 
 bool KadasSnapping::enabled()
 {
@@ -103,5 +90,5 @@ QgsPointLocator::Match KadasSnapping::snapToMap( const QgsPointXY &mapPoint, con
     return QgsPointLocator::Match();
 
   AnnotationFilter filter( excludeLayer, excludeItemId );
-  return mCanvas->snappingUtils()->snapToMap( mapPoint, &filter );
+  return mCanvas->snappingUtils()->snapToMap( mapPoint, &filter, true );
 }

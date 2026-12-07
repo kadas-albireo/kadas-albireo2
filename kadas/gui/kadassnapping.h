@@ -42,7 +42,7 @@ class KADAS_GUI_EXPORT KadasSnapping
     static bool enabled();
     static void setEnabled( bool enabled );
 
-    //! Snapping tolerance in screen pixels (QgsSettings /kadas/snapping_radius).
+    //! Snapping tolerance in screen pixels (QgsSettings /kadas/snapping_tolerance).
     static int tolerancePixels();
     static void setTolerancePixels( int pixels );
 
@@ -61,6 +61,24 @@ class KADAS_GUI_EXPORT KadasSnapping
     QgsPointLocator::Match snapToMap( const QgsPointXY &mapPoint, const QgsAnnotationLayer *excludeLayer = nullptr, const QString &excludeItemId = QString() ) const;
 
   private:
+    static const QString sEnabledKey;
+    static const QString sToleranceKey;
+    static constexpr int sDefaultTolerancePixels = 10;
+
+#ifndef SIP_RUN
+    //! Rejects the item being drawn and parametric overlays (guide grid, bullseye, ...)
+    class AnnotationFilter : public QgsPointLocator::MatchFilter
+    {
+      public:
+        AnnotationFilter( const QgsAnnotationLayer *excludeLayer, const QString &excludeItemId );
+        bool acceptMatch( const QgsPointLocator::Match &match ) override;
+
+      private:
+        const QgsAnnotationLayer *mExcludeLayer = nullptr;
+        QString mExcludeItemId;
+    };
+#endif
+
     QgsMapCanvas *mCanvas = nullptr;
 };
 

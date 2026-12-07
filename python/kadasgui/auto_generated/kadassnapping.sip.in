@@ -1,0 +1,71 @@
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * kadas/gui/kadassnapping.h                                            *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/
+
+
+
+
+
+
+
+class KadasSnapping
+{
+%Docstring(signature="appended")
+Simple on/off snapping used while drawing/editing annotations.
+
+Snaps to vector and annotation layers through the canvas \c
+:py:class:`QgsSnappingUtils`.
+
+State (on/off + pixel tolerance) is a global application setting
+persisted in \c :py:class:`QgsSettings` and shared with the ribbon UI
+through the static accessors.
+%End
+
+%TypeHeaderCode
+#include "kadas/gui/kadassnapping.h"
+%End
+  public:
+    static bool enabled();
+%Docstring
+Whether snapping-while-drawing is enabled (:py:class:`QgsSettings`
+/kadas/snapping_enabled).
+%End
+    static void setEnabled( bool enabled );
+
+    static int tolerancePixels();
+%Docstring
+Snapping tolerance in screen pixels (:py:class:`QgsSettings`
+/kadas/snapping_tolerance).
+%End
+    static void setTolerancePixels( int pixels );
+
+    static void applyCanvasConfig( QgsMapCanvas *canvas );
+%Docstring
+Applies the shared snapping configuration (types, intersection,
+tolerance) to ``canvas``.
+%End
+
+    explicit KadasSnapping( QgsMapCanvas *canvas );
+
+    QgsPointLocator::Match snapToMap( const QgsPointXY &mapPoint, const QgsAnnotationLayer *excludeLayer = 0, const QString &excludeItemId = QString() ) const;
+%Docstring
+Returns the best snap match for map position ``mapPoint``, or an invalid
+match when snapping is disabled or nothing is within tolerance.
+
+The annotation item identified by ``excludeLayer`` / ``excludeItemId``
+is ignored so the tool never snaps the geometry being drawn onto itself.
+%End
+
+};
+
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * kadas/gui/kadassnapping.h                                            *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/
