@@ -293,7 +293,10 @@ void KadasMainWindow::init()
   mAddServiceButton->setMenu( addServiceMenu );
 
   mMapCanvas->installEventFilter( this );
-  kApp->installEventFilter( this );
+  // Filters see mouse events even on disabled buttons, so those can be dragged onto a favorite too.
+  const QList<KadasRibbonButton *> ribbonButtons = findChildren<KadasRibbonButton *>();
+  for ( KadasRibbonButton *button : ribbonButtons )
+    button->installEventFilter( this );
   mLayersWidgetResizeHandle->installEventFilter( this );
   // Watched for Enter only, to clear the host's resize cursor (see eventFilter).
   mLayersWidget->installEventFilter( this );
@@ -545,67 +548,86 @@ bool KadasMainWindow::eventFilter( QObject *obj, QEvent *ev )
   {
     return handleLayersWidgetResize( obj, ev );
   }
-  else if ( KadasRibbonButton *button = dynamic_cast<KadasRibbonButton *>( obj ) )
+  else if ( KadasRibbonButton *button = qobject_cast<KadasRibbonButton *>( obj ) )
   {
-    const QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( ev );
-
-    switch ( mouseEvent->type() )
-    {
-      case QEvent::MouseButtonPress:
-      {
-        if ( mouseEvent->button() == Qt::LeftButton )
-        {
-          mIsDraggingButton = false;
-          mDragStartPos = mouseEvent->position().toPoint();
-          ev->accept();
-          return false; // pass the event at this point we don't know if it's going to be a simple click or a click + drag
-        }
-        break;
-      }
-
-      case QEvent::MouseMove:
-      {
-        if ( mouseEvent->buttons() == Qt::LeftButton && !mDragStartPos.isNull() && ( mDragStartPos - mouseEvent->position().toPoint() ).manhattanLength() >= QApplication::startDragDistance() )
-        {
-          if ( !button->objectName().startsWith( "mFavoriteButton" ) && button->defaultAction() )
-          {
-            QMimeData *mimeData = new QMimeData();
-            mimeData->setData( "application/qgis-kadas-button", button->defaultAction()->objectName().toLocal8Bit() );
-            QDrag *drag = new QDrag( this );
-            drag->setMimeData( mimeData );
-            drag->setPixmap( button->icon().pixmap( 32, 32 ) );
-            drag->setHotSpot( QPoint( 16, 16 ) );
-            drag->exec( Qt::CopyAction );
-            mDragStartPos = QPoint();
-            mIsDraggingButton = true;
-          }
-        }
-        break;
-      }
-
-      case QEvent::MouseButtonRelease:
-      {
-        if ( mIsDraggingButton )
-        {
-          mIsDraggingButton = false;
-          return true;
-        }
-        else
-        {
-          if ( button->menu() )
-            button->showMenu();
-
-          return false;
-        }
-        break;
-      }
-
-      default:
-        break;
-    }
-    return false;
+    return handleRibbonButtonDrag( button, ev );
   }
   return false;
+}
+
+bool KadasMainWindow::handleRibbonButtonDrag( KadasRibbonButton *button, QEvent *ev )
+{
+  switch ( ev->type() )
+  {
+    case QEvent::MouseButtonPress:
+    {
+      // Let the press through: it may still turn out to be a plain click.
+      const QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( ev );
+      mRibbonButtonDragged = false;
+      mDragStartPos.reset();
+      if ( mouseEvent->button() == Qt::LeftButton && ribbonButtonDragAction( button ) )
+        mDragStartPos = mouseEvent->position().toPoint();
+      return false;
+    }
+
+    case QEvent::MouseMove:
+    {
+      const QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( ev );
+      if ( !mDragStartPos || mouseEvent->buttons() != Qt::LeftButton || ( *mDragStartPos - mouseEvent->position().toPoint() ).manhattanLength() < QApplication::startDragDistance() )
+        return false;
+      mDragStartPos.reset();
+      QAction *action = ribbonButtonDragAction( button );
+      if ( !action )
+        return false;
+
+      QMimeData *mimeData = new QMimeData();
+      mimeData->setData( "application/qgis-kadas-button", action->objectName().toLocal8Bit() );
+      QDrag *drag = new QDrag( this );
+      drag->setMimeData( mimeData );
+      drag->setPixmap( button->icon().pixmap( 32, 32 ) );
+      drag->setHotSpot( QPoint( 16, 16 ) );
+      // Set before exec(): some platforms deliver the release while the drag is still running.
+      mRibbonButtonDragged = true;
+      drag->exec( Qt::CopyAction );
+      // The press left the button down: release it, so whatever ends the drag can't click it.
+      button->setDown( false );
+      return true;
+    }
+
+    case QEvent::MouseButtonRelease:
+      if ( mRibbonButtonDragged )
+      {
+        mRibbonButtonDragged = false;
+        return true;
+      }
+      mDragStartPos.reset();
+      return false;
+
+    default:
+      return false;
+  }
+}
+
+QAction *KadasMainWindow::ribbonButtonDragAction( KadasRibbonButton *button ) const
+{
+  if ( button->objectName().startsWith( "mFavoriteButton" ) )
+    return nullptr;
+
+  // A split button has no default action: it puts its current tool on the favorite.
+  QAction *action = button->defaultAction();
+  for ( const KadasRibbonSplitButton *splitButton : mRibbonSplitButtons )
+  {
+    if ( splitButton->button() == button )
+    {
+      action = splitButton->currentAction();
+      break;
+    }
+  }
+
+  // A favorite only triggers its action, so one that just opens a sub-menu (e.g. Image) would do nothing there.
+  if ( !action || action->menu() )
+    return nullptr;
+  return action;
 }
 
 bool KadasMainWindow::layersWidgetResizeBandContains( const QPoint &globalPos ) const
@@ -1067,6 +1089,7 @@ void KadasMainWindow::configureButtons()
   othersSplit->addAction( mAnnotationIntegration->actionNewTextAlongLine() );
   othersSplit->addAction( mAnnotationIntegration->actionNewCoordinateCross() );
   othersSplit->finish();
+  mRibbonSplitButtons = { markersSplit, shapesSplit, othersSplit };
 
   setActionToButton( mActionGuideGrid, mGuideGridButton, QKeySequence( Qt::CTRL | Qt::Key_D, Qt::CTRL | Qt::Key_G ), [this] {
     return new KadasMapToolGuideGrid( mMapCanvas, mLayerTreeView, mLayerTreeView->currentLayer() );
@@ -1214,6 +1237,7 @@ KadasRibbonButton *KadasMainWindow::addRibbonButton( QWidget *tabWidget )
   sizePolicy.setVerticalStretch( 0 );
   sizePolicy.setHeightForWidth( button->sizePolicy().hasHeightForWidth() );
   button->setSizePolicy( sizePolicy );
+  button->installEventFilter( this );
 
   QHBoxLayout *layout = dynamic_cast<QHBoxLayout *>( tabWidget->layout() );
   layout->insertWidget( layout->count() - 1, button );

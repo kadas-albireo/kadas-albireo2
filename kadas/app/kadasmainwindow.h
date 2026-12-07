@@ -17,6 +17,8 @@
 #ifndef KADASMAINWINDOW_H
 #define KADASMAINWINDOW_H
 
+#include <optional>
+
 #include <QMainWindow>
 #include <QPointer>
 
@@ -49,6 +51,7 @@ class KadasStatusBar;
 class KadasTemporalController;
 class KadasSidePanelHost;
 class KadasCatalogPreview;
+class KadasRibbonSplitButton;
 struct KadasCatalogLayerSource;
 
 
@@ -175,6 +178,10 @@ class KadasMainWindow : public QMainWindow, private Ui::KadasWindowBase, private
 
     QgsMapTool *addPinTool();
     KadasRibbonButton *addRibbonButton( QWidget *tabWidget );
+    //! Drags a ribbon button's action onto a favorite once a press on the button moves far enough.
+    bool handleRibbonButtonDrag( KadasRibbonButton *button, QEvent *ev );
+    //! Returns the action dragging the ribbon button puts on a favorite, or NULLPTR if the button can't be dragged.
+    QAction *ribbonButtonDragAction( KadasRibbonButton *button ) const;
     void configureButtons();
     void restoreFavoriteButton( QToolButton *button );
     void setActionToButton( QAction *action, QToolButton *button, const QKeySequence &shortcut = QKeySequence(), const std::function<QgsMapTool *()> &toolFactory = nullptr );
@@ -230,12 +237,14 @@ class KadasMainWindow : public QMainWindow, private Ui::KadasWindowBase, private
     int mResizePressGlobalX = 0;
     int mResizePressWidth = 0;
     int mResizeMaxWidth = 0;
-    QPoint mDragStartPos;
+    //! Where the press that may start dragging a ribbon button landed, in button coordinates.
+    std::optional<QPoint> mDragStartPos;
+    //! True once the current press on a ribbon button turned into a drag, so its release must not reach the button.
+    bool mRibbonButtonDragged = false;
+    QList<KadasRibbonSplitButton *> mRibbonSplitButtons;
     QMap<QString, QAction *> mAddedActions;
     QList<QgsCustomDropHandler *> mCustomDropHandlers;
     bool mFullscreen = false;
-
-    bool mIsDraggingButton = false;
 
     KadasHelpViewer *mHelpViewer = nullptr;
 };
