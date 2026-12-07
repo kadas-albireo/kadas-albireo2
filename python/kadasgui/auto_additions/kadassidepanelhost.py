@@ -11,5 +11,6 @@ KadasSidePanelHost.Edge.__doc__ = """
 # --
 try:
     KadasSidePanelHost.objectNameForEdge = staticmethod(KadasSidePanelHost.objectNameForEdge)
+    KadasSidePanelHost.__overridden_methods__ = ['eventFilter', 'event', 'resizeEvent']
 except (NameError, AttributeError):
     pass

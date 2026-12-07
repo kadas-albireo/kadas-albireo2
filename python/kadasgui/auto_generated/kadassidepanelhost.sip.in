@@ -11,7 +11,8 @@
 
 
 
-class KadasSidePanelHost : QWidget
+
+class KadasSidePanelHost : QgsDockWidget
 {
 %Docstring(signature="appended")
 Reflow container for side panels docked beside the map canvas.
@@ -62,6 +63,33 @@ Docks a panel into the host and shows the host.
 %Docstring
 Removes a panel from the host, collapsing the host if it becomes empty.
 %End
+
+    void beginPanelResize();
+%Docstring
+Starts an interactive panel resize. The canvas is frozen and covered
+with a snapshot pinned to its anchored edge, so the map appears fixed
+and no re-rendering happens while dragging. Call
+:py:func:`~KadasSidePanelHost.endPanelResize` when the drag finishes.
+Dragging the dock separator does this automatically.
+%End
+
+    void endPanelResize();
+%Docstring
+Ends an interactive panel resize: re-anchors the extent at the final
+width, removes the snapshot and triggers a single re-render.
+%End
+
+  protected:
+    virtual bool eventFilter( QObject *watched, QEvent *event );
+
+%Docstring
+Watches the canvas for reflow-driven resizes and the main window for
+separator drags.
+%End
+    virtual bool event( QEvent *event );
+
+    virtual void resizeEvent( QResizeEvent *event );
+
 
 };
 

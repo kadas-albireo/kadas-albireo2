@@ -196,6 +196,13 @@ void KadasMapToolMeasure::activate()
   mReadoutLabel = new QLabel();
   mReadoutLabel->setTextInteractionFlags( Qt::TextSelectableByMouse );
   mReadoutLabel->setAlignment( Qt::AlignVCenter | Qt::AlignRight );
+  // The readout changes width on every mouse move (digits, m/km). Wrap it at
+  // the panel width instead of letting it widen the panel, which would reflow
+  // the canvas while measuring.
+  mReadoutLabel->setWordWrap( true );
+  QSizePolicy readoutPolicy = mReadoutLabel->sizePolicy();
+  readoutPolicy.setHorizontalPolicy( QSizePolicy::Ignored );
+  mReadoutLabel->setSizePolicy( readoutPolicy );
   mSidePanel->addRow( tr( "Result" ), mReadoutLabel );
 
   mUnitComboBox = new QComboBox();
@@ -484,10 +491,6 @@ void KadasMapToolMeasure::recomputeReadout()
   if ( parts.isEmpty() )
   {
     mReadoutLabel->setText( QStringLiteral( "<b>—</b>" ) );
-    // Nothing is being measured: release the width floor so the panel returns
-    // to its natural size for the next measurement.
-    if ( mSidePanel )
-      mSidePanel->setMinimumWidth( 0 );
     return;
   }
 
@@ -528,22 +531,12 @@ void KadasMapToolMeasure::recomputeReadout()
       break;
   }
 
-  QString text = QStringLiteral( "<pre style='margin:0'>" ) + partTexts.join( QStringLiteral( "\n" ) ).toHtmlEscaped();
+  // pre-wrap keeps the monospace columns but lets long lines wrap.
+  QString text = QStringLiteral( "<pre style='margin:0; white-space:pre-wrap'>" ) + partTexts.join( QStringLiteral( "\n" ) ).toHtmlEscaped();
   if ( !totalLine.isEmpty() )
     text += QStringLiteral( "\n<b>" ) + totalLine.toHtmlEscaped() + QStringLiteral( "</b>" );
   text += QStringLiteral( "</pre>" );
   mReadoutLabel->setText( text );
-  if ( mSidePanel )
-  {
-    // The live readout changes length on every mouse move (the distance value
-    // grows and shrinks). Letting the panel shrink-and-grow each frame reflows
-    // the canvas continuously and looks glitchy. Pin a width floor that only
-    // ever grows to fit the widest readout so shrinking frames become no-ops;
-    // it is released once the measurement is cleared (see the empty branch).
-    const int hintWidth = mSidePanel->sizeHint().width();
-    if ( hintWidth > mSidePanel->minimumWidth() )
-      mSidePanel->setMinimumWidth( hintWidth );
-  }
 }
 
 

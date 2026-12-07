@@ -16,8 +16,12 @@
 
 #include <QCoreApplication>
 #include <QEvent>
+#include <QGuiApplication>
 #include <QLabel>
 #include <QLayout>
+#include <QMainWindow>
+#include <QMouseEvent>
+#include <QResizeEvent>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -48,18 +52,34 @@ KadasSidePanelHost::KadasSidePanelHost( Edge edge, QWidget *parent )
   mLayout->setContentsMargins( 4, 4, 4, 4 );
   mLayout->setSpacing( 4 );
 
-
-  mResizeTimer.setSingleShot( true );
-  mResizeTimer.setInterval( 150 );
-
-  connect( &mResizeTimer, &QTimer::timeout, this, [this]() {
-    mResizing = false;
-    endPanelResize();
-  } );
   setWidget( content );
 
   // Hidden until a panel is added; collapses to zero width when empty.
   hide();
+
+  watchMainWindow();
+}
+
+bool KadasSidePanelHost::event( QEvent *event )
+{
+  // addDockWidget() reparents the host into the main window.
+  if ( event->type() == QEvent::ParentChange )
+    watchMainWindow();
+  return QgsDockWidget::event( event );
+}
+
+void KadasSidePanelHost::watchMainWindow()
+{
+  QMainWindow *mainWindow = qobject_cast<QMainWindow *>( parentWidget() );
+  if ( mainWindow == mMainWindow )
+    return;
+  if ( mMainWindow )
+    mMainWindow->removeEventFilter( this );
+  mMainWindow = mainWindow;
+  mSeparatorDrag = false;
+  // The dock separators are painted and dragged by the main window itself.
+  if ( mMainWindow )
+    mMainWindow->installEventFilter( this );
 }
 
 void KadasSidePanelHost::setMapCanvas( QgsMapCanvas *canvas )
@@ -218,6 +238,10 @@ void KadasSidePanelHost::applyPendingLayout()
   // handling as the last word -- and that keeps the extent, not the scale, so
   // the map zooms out by the width ratio every time the canvas narrows.
 
+  // The caller re-anchors once the layout is applied, so resizeEvent() must not
+  // treat the resulting width change as an external one.
+  mApplyingLayout = true;
+
   // Qt posts the layout request for a geometry change deeper in the panel (a
   // new panel width) to whichever ancestor owns the top-level layout, which is
   // not necessarily our direct parent: deliver the posted requests first.
@@ -234,6 +258,8 @@ void KadasSidePanelHost::applyPendingLayout()
       parentLayout->activate();
     }
   }
+
+  mApplyingLayout = false;
 }
 
 void KadasSidePanelHost::updateVisibility()
@@ -301,6 +327,22 @@ bool KadasSidePanelHost::eventFilter( QObject *watched, QEvent *event )
       QMetaObject::invokeMethod( this, &KadasSidePanelHost::applyArmedAnchor, Qt::QueuedConnection );
     }
   }
+  else if ( mMainWindow && watched == mMainWindow )
+  {
+    // Same test QMainWindow uses to start a separator move. The snapshot only
+    // starts once the drag actually resizes this host (see resizeEvent).
+    if ( event->type() == QEvent::MouseButtonPress )
+    {
+      QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( event );
+      if ( mouseEvent->button() == Qt::LeftButton && mMainWindow->isSeparator( mouseEvent->position().toPoint() ) )
+        mSeparatorDrag = true;
+    }
+    else if ( event->type() == QEvent::MouseButtonRelease && mSeparatorDrag && static_cast<QMouseEvent *>( event )->button() == Qt::LeftButton )
+    {
+      mSeparatorDrag = false;
+      endPanelResize();
+    }
+  }
   return QWidget::eventFilter( watched, event );
 }
 
@@ -352,13 +394,45 @@ void KadasSidePanelHost::resizeEvent( QResizeEvent *event )
 {
   QgsDockWidget::resizeEvent( event );
 
-  if ( !mResizing )
+  // Only a width change moves the canvas edge. One caused by our own reflow
+  // (panel added or removed, begin/endPanelResize) is re-anchored by its caller.
+  if ( mApplyingLayout || event->size().width() == event->oldSize().width() )
+    return;
+
+  if ( mSeparatorDrag )
   {
-    mResizing = true;
-    beginPanelResize();
+    if ( QGuiApplication::mouseButtons() & Qt::LeftButton )
+    {
+      // The user drags the separator: show the snapshot until the button is
+      // released (see eventFilter).
+      beginPanelResize();
+      return;
+    }
+    // The release never reached the main window.
+    mSeparatorDrag = false;
+    endPanelResize();
   }
 
-  updateResizeOverlay();
+  // Any other width change, e.g. a panel whose minimum width grows past the
+  // dock width, reflows the canvas too. Keep its scale and anchored edge, but
+  // without the snapshot, which would hide the live map and swallow input.
+  anchorCanvasForResize();
+}
 
-  mResizeTimer.start();
+void KadasSidePanelHost::anchorCanvasForResize()
+{
+  // Skip when a toggle, a drag or a previous resize already manages the canvas.
+  if ( !mCanvas || mResizeOverlay || mReflowPending || mArmedAnchor.valid )
+    return;
+
+  // QMainWindow lays out the dock areas before the central widget, so the
+  // canvas still has its previous size and extent here.
+  const CanvasAnchor anchor = captureCanvasAnchor();
+  if ( !anchor.valid )
+    return;
+  mArmedAnchor = anchor;
+  mCanvas->freeze( true );
+  // The canvas resize that follows queues a re-anchor (see eventFilter). Queue
+  // one here as well, so the canvas is thawed even if its width did not change.
+  QMetaObject::invokeMethod( this, &KadasSidePanelHost::applyArmedAnchor, Qt::QueuedConnection );
 }
