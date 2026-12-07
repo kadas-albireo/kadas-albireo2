@@ -453,7 +453,7 @@ index ca344370a83..fd5483b9b9b 100644
  
      void setColor( const QColor &color );
 diff --git a/src/app/mesh/qgsmaptooleditmeshframe.cpp b/src/app/mesh/qgsmaptooleditmeshframe.cpp
-index d06119fcff3..f37b18c100c 100644
+index d06119fcff3..4d255f212ca 100644
 --- a/src/app/mesh/qgsmaptooleditmeshframe.cpp
 +++ b/src/app/mesh/qgsmaptooleditmeshframe.cpp
 @@ -935,7 +935,7 @@ void QgsMapToolEditMeshFrame::cadCanvasMoveEvent( QgsMapMouseEvent *e )
@@ -465,16 +465,17 @@ index d06119fcff3..f37b18c100c 100644
        {
          mForceByLineRubberBand->movePoint( mapPoint );
          if ( mZValueWidget )
-@@ -1100,7 +1100,7 @@ void QgsMapToolEditMeshFrame::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+@@ -1100,7 +1100,8 @@ void QgsMapToolEditMeshFrame::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
          else
          {
            //only one vertex, change also the Z value if snap on a 3D vector layer
 -          if ( e->mapPointMatch().isValid() && QgsWkbTypes::hasZ( e->mapPointMatch().layer()->wkbType() ) )
-+          if ( e->mapPointMatch().isValid() && QgsWkbTypes::hasZ( qobject_cast<QgsVectorLayer *>( e->mapPointMatch().layer() )->wkbType() ) )
++          QgsVectorLayer *matchLayer = e->mapPointMatch().isValid() ? qobject_cast<QgsVectorLayer *>( e->mapPointMatch().layer() ) : nullptr;
++          if ( matchLayer && QgsWkbTypes::hasZ( matchLayer->wkbType() ) )
            {
              const QgsMeshVertex mapPointInMapCoordinate = QgsMeshVertex( mapPoint.x(), mapPoint.y(), e->mapPointMatch().interpolatedPoint( mCanvas->mapSettings().destinationCrs() ).z() );
  
-@@ -2784,7 +2784,8 @@ void QgsMapToolEditMeshFrame::addVertex( const QgsPointXY &mapPoint, const QgsPo
+@@ -2784,7 +2785,8 @@ void QgsMapToolEditMeshFrame::addVertex( const QgsPointXY &mapPoint, const QgsPo
    }
    else
    {
@@ -521,7 +522,7 @@ index 674d9424cda..2340ca897aa 100644
          return false;
        }
 diff --git a/src/app/qgsmaptoolmovefeature.cpp b/src/app/qgsmaptoolmovefeature.cpp
-index 757197a5864..7dd79a24845 100644
+index 4b238f8a87c..cb879075593 100644
 --- a/src/app/qgsmaptoolmovefeature.cpp
 +++ b/src/app/qgsmaptoolmovefeature.cpp
 @@ -264,9 +264,9 @@ void QgsMapToolMoveFeature::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
@@ -855,7 +856,7 @@ index f518b046e7b..74ae5644d6e 100644
  
  class SnappingLayerDelegateTypeMenu : public QMenu
 diff --git a/src/app/vertextool/qgsvertextool.cpp b/src/app/vertextool/qgsvertextool.cpp
-index 21a92aa2c90..dacdf04accf 100644
+index 21a92aa2c90..0befb8eb4fc 100644
 --- a/src/app/vertextool/qgsvertextool.cpp
 +++ b/src/app/vertextool/qgsvertextool.cpp
 @@ -65,6 +65,12 @@ size_t qHash( const Vertex &v )
@@ -880,21 +881,22 @@ index 21a92aa2c90..dacdf04accf 100644
  
    private:
      const QgsVectorLayer *layer = nullptr;
-@@ -183,11 +189,11 @@ class MatchCollectingFilter : public QgsPointLocator::MatchFilter
+@@ -183,11 +189,12 @@ class MatchCollectingFilter : public QgsPointLocator::MatchFilter
  
      bool acceptMatch( const QgsPointLocator::Match &match ) override
      {
 -      if ( match.layer()->geometryType() != Qgis::GeometryType::Polygon )
-+      if ( matchLayer( match )->geometryType() != Qgis::GeometryType::Polygon )
++      QgsVectorLayer *layer = matchLayer( match );
++      if ( !layer || layer->geometryType() != Qgis::GeometryType::Polygon )
          return true;
  
        QgsVertexId vid;
 -      QgsGeometry matchGeom = vertextool->cachedGeometry( match.layer(), match.featureId() );
-+      QgsGeometry matchGeom = vertextool->cachedGeometry( matchLayer( match ), match.featureId() );
++      QgsGeometry matchGeom = vertextool->cachedGeometry( layer, match.featureId() );
        if ( !matchGeom.vertexIdFromVertexNr( match.vertexIndex(), vid ) )
          // should not happen because vertex index in match object was created with vertexNrFromVertexId
          // so the methods are reversible and we will have a vid
-@@ -219,12 +225,12 @@ class SelectedMatchFilter : public QgsPointLocator::MatchFilter
+@@ -219,12 +226,12 @@ class SelectedMatchFilter : public QgsPointLocator::MatchFilter
  
      bool acceptMatch( const QgsPointLocator::Match &match ) override
      {
@@ -910,7 +912,7 @@ index 21a92aa2c90..dacdf04accf 100644
          {
            if ( !mBestSelectedMatch.isValid() || match.distance() < mBestSelectedMatch.distance() )
              mBestSelectedMatch = match;
-@@ -515,7 +521,7 @@ void QgsVertexTool::cadCanvasPressEvent( QgsMapMouseEvent *e )
+@@ -515,7 +522,7 @@ void QgsVertexTool::cadCanvasPressEvent( QgsMapMouseEvent *e )
      {
        for ( const Vertex &selectedVertex : std::as_const( mSelectedVertices ) )
        {
@@ -919,7 +921,7 @@ index 21a92aa2c90..dacdf04accf 100644
          {
            clickedOnHighlightedVertex = true;
            break;
-@@ -538,7 +544,7 @@ void QgsVertexTool::cadCanvasPressEvent( QgsMapMouseEvent *e )
+@@ -538,7 +545,7 @@ void QgsVertexTool::cadCanvasPressEvent( QgsMapMouseEvent *e )
        QgsPointLocator::Match m = snapToEditableLayer( e );
        if ( m.hasVertex() )
        {
@@ -928,7 +930,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
          HighlightMode mode = ModeReset;
          if ( e->modifiers() & Qt::ShiftModifier )
-@@ -574,7 +580,7 @@ void QgsVertexTool::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+@@ -574,7 +581,7 @@ void QgsVertexTool::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
    if ( mNewVertexFromDoubleClick )
    {
      QgsPointLocator::Match m( *mNewVertexFromDoubleClick );
@@ -937,7 +939,7 @@ index 21a92aa2c90..dacdf04accf 100644
        return; // when a feature is bound to the vector editor, only process actions on that feature
  
      mNewVertexFromDoubleClick.reset();
-@@ -722,7 +728,7 @@ void QgsVertexTool::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
+@@ -722,7 +729,7 @@ void QgsVertexTool::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
      QgsPointLocator::Match match = snapToEditableLayer( e );
      if ( match.isValid() && match.hasVertex() )
      {
@@ -946,7 +948,7 @@ index 21a92aa2c90..dacdf04accf 100644
        QgsVertexId vid;
        if ( geom.vertexIdFromVertexNr( match.vertexIndex(), vid ) )
        {
-@@ -941,7 +947,7 @@ QgsPointLocator::Match QgsVertexTool::snapToEditableLayer( QgsMapMouseEvent *e )
+@@ -941,7 +948,7 @@ QgsPointLocator::Match QgsVertexTool::snapToEditableLayer( QgsMapMouseEvent *e )
    config.setIntersectionSnapping( false ); // only snap to layers
    config.clearIndividualLayerSettings();
  
@@ -955,7 +957,7 @@ index 21a92aa2c90..dacdf04accf 100644
    SettingsHashMap oldLayerSettings = oldConfig.individualLayerSettings();
  
    // if there is a current layer, it should have priority over other layers
-@@ -1034,7 +1040,7 @@ QgsPointLocator::Match QgsVertexTool::snapToEditableLayer( QgsMapMouseEvent *e )
+@@ -1034,7 +1041,7 @@ QgsPointLocator::Match QgsVertexTool::snapToEditableLayer( QgsMapMouseEvent *e )
    // so the highlight does not jump around at vertices where features are joined
    if ( mLastSnap )
    {
@@ -964,7 +966,7 @@ index 21a92aa2c90..dacdf04accf 100644
      QgsPointLocator::Match lastMatch = snapUtils->snapToMap( mapPoint, &filterLast, true );
      // but skip the the previously used feature if it would only snap to segment, while now we have snap to vertex
      // so that if there is a point on a line, it gets priority (as is usual with combined vertex+segment snapping)
-@@ -1141,7 +1147,7 @@ QSet<QPair<QgsVectorLayer *, QgsFeatureId>> QgsVertexTool::findAllEditableFeatur
+@@ -1141,7 +1148,7 @@ QSet<QPair<QgsVectorLayer *, QgsFeatureId>> QgsVertexTool::findAllEditableFeatur
    {
      for ( const QgsPointLocator::Match &m : findEditableLayerMatches( mapPoint, currentVlayer ) )
      {
@@ -973,7 +975,7 @@ index 21a92aa2c90..dacdf04accf 100644
      }
    }
  
-@@ -1156,7 +1162,7 @@ QSet<QPair<QgsVectorLayer *, QgsFeatureId>> QgsVertexTool::findAllEditableFeatur
+@@ -1156,7 +1163,7 @@ QSet<QPair<QgsVectorLayer *, QgsFeatureId>> QgsVertexTool::findAllEditableFeatur
  
        for ( const QgsPointLocator::Match &m : findEditableLayerMatches( mapPoint, vlayer ) )
        {
@@ -982,7 +984,7 @@ index 21a92aa2c90..dacdf04accf 100644
        }
      }
    }
-@@ -1189,7 +1195,7 @@ void QgsVertexTool::tryToSelectFeature( QgsMapMouseEvent *e )
+@@ -1189,7 +1196,7 @@ void QgsVertexTool::tryToSelectFeature( QgsMapMouseEvent *e )
          // ideally the feature that would get normally highlighted should be also the first choice
          // because as user moves mouse, different features are highlighted, so the highlighted feature
          // should be first to get selected
@@ -991,7 +993,7 @@ index 21a92aa2c90..dacdf04accf 100644
          mLockedFeatureAlternatives->alternatives.append( firstChoice );
          alternatives.remove( firstChoice );
        }
-@@ -1261,7 +1267,7 @@ bool QgsVertexTool::isNearEndpointMarker( const QgsPointXY &mapPoint )
+@@ -1261,7 +1268,7 @@ bool QgsVertexTool::isNearEndpointMarker( const QgsPointXY &mapPoint )
  
  bool QgsVertexTool::isMatchAtEndpoint( const QgsPointLocator::Match &match )
  {
@@ -1000,7 +1002,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
    if ( geom.type() != Qgis::GeometryType::Line )
      return false;
-@@ -1271,13 +1277,13 @@ bool QgsVertexTool::isMatchAtEndpoint( const QgsPointLocator::Match &match )
+@@ -1271,13 +1278,13 @@ bool QgsVertexTool::isMatchAtEndpoint( const QgsPointLocator::Match &match )
  
  QgsPointXY QgsVertexTool::positionForEndpointMarker( const QgsPointLocator::Match &match )
  {
@@ -1017,7 +1019,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
    double dx = pt1.x() - pt0.x();
    double dy = pt1.y() - pt0.y();
-@@ -1307,7 +1313,7 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+@@ -1307,7 +1314,7 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
  
    // do not use snap from mouse event, use our own with any editable layer
    QgsPointLocator::Match m = snapToEditableLayer( e );
@@ -1026,7 +1028,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
    // possibility to move a vertex
    if ( m.type() == QgsPointLocator::Vertex && targetIsAllowed )
-@@ -1317,11 +1323,11 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+@@ -1317,11 +1324,11 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
      // if we are at an endpoint, let's show also the endpoint indicator
      // so user can possibly add a new vertex at the end
      // but not for NURBS curves (endpoint addition not yet supported)
@@ -1040,7 +1042,7 @@ index 21a92aa2c90..dacdf04accf 100644
        mEndpointMarkerCenter = std::make_unique< QgsPointXY >( positionForEndpointMarker( m ) );
        mEndpointMarker->setCenter( *mEndpointMarkerCenter );
        mEndpointMarker->setColor( Qt::gray );
-@@ -1352,12 +1358,12 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+@@ -1352,12 +1359,12 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
      QgsPointXY p0, p1;
      m.edgePoints( p0, p1 );
  
@@ -1055,7 +1057,7 @@ index 21a92aa2c90..dacdf04accf 100644
        QgsPointSequence points;
        QgsGeometryUtils::segmentizeArc( QgsPoint( pX ), QgsPoint( p0 ), QgsPoint( p1 ), points );
        mEdgeBand->reset();
-@@ -1368,7 +1374,7 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+@@ -1368,7 +1375,7 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
      {
        // circular edge at the second vertex
        isCircularEdge = true;
@@ -1064,7 +1066,7 @@ index 21a92aa2c90..dacdf04accf 100644
        QgsPointSequence points;
        QgsGeometryUtils::segmentizeArc( QgsPoint( p0 ), QgsPoint( p1 ), QgsPoint( pX ), points );
        mEdgeBand->reset();
-@@ -1411,14 +1417,14 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
+@@ -1411,14 +1418,14 @@ void QgsVertexTool::mouseMoveNotDragging( QgsMapMouseEvent *e )
  
  void QgsVertexTool::updateVertexBand( const QgsPointLocator::Match &m )
  {
@@ -1082,7 +1084,7 @@ index 21a92aa2c90..dacdf04accf 100644
      }
  
      mVertexBand->setIcon( isCircular ? Qgis::RubberBandIconType::DiamondFilled : Qgis::RubberBandIconType::Circle );
-@@ -1432,14 +1438,14 @@ void QgsVertexTool::updateVertexBand( const QgsPointLocator::Match &m )
+@@ -1432,14 +1439,14 @@ void QgsVertexTool::updateVertexBand( const QgsPointLocator::Match &m )
  void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
  {
    // highlight feature
@@ -1100,7 +1102,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
      if ( QgsNurbsUtils::containsNurbsCurve( geom.constGet() ) )
      {
-@@ -1448,7 +1454,7 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+@@ -1448,7 +1455,7 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
  
        if ( nurbs && !nurbs->controlPoints().isEmpty() )
        {
@@ -1109,7 +1111,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
          if ( nurbs->isPolyBezier() )
          {
-@@ -1471,7 +1477,7 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+@@ -1471,7 +1478,7 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
              mNurbsControlPolygonBand->addPoint( pt );
            mNurbsControlPolygonBand->setVisible( true );
  
@@ -1118,7 +1120,7 @@ index 21a92aa2c90..dacdf04accf 100644
            mFeatureBandMarkers->setVisible( true );
          }
        }
-@@ -1481,15 +1487,15 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
+@@ -1481,15 +1488,15 @@ void QgsVertexTool::updateFeatureBand( const QgsPointLocator::Match &m )
        // Not a NURBS curve
        mBezierMarker->setVisible( false );
        mNurbsControlPolygonBand->setVisible( false );
@@ -1137,7 +1139,7 @@ index 21a92aa2c90..dacdf04accf 100644
      mFeatureBandFid = m.featureId();
    }
    else
-@@ -1859,7 +1865,7 @@ void QgsVertexTool::startDragging( QgsMapMouseEvent *e )
+@@ -1859,7 +1866,7 @@ void QgsVertexTool::startDragging( QgsMapMouseEvent *e )
    QgsPointLocator::Match m = snapToEditableLayer( e );
    if ( !m.isValid() )
      return;
@@ -1146,7 +1148,7 @@ index 21a92aa2c90..dacdf04accf 100644
      return; // when a feature is bound to the vertex editor, only process actions for that feature
  
    // activate advanced digitizing dock
-@@ -1909,7 +1915,7 @@ QSet<Vertex> QgsVertexTool::findCoincidentVertices( const QSet<Vertex> &vertices
+@@ -1909,7 +1916,7 @@ QSet<Vertex> QgsVertexTool::findCoincidentVertices( const QSet<Vertex> &vertices
        const auto snappedVertices = layerVerticesSnappedToPoint( vlayer, mapPointV );
        for ( const QgsPointLocator::Match &otherMatch : snappedVertices )
        {
@@ -1155,7 +1157,7 @@ index 21a92aa2c90..dacdf04accf 100644
          if ( !vertices.contains( otherVertex ) )
            topoVertices << otherVertex;
        }
-@@ -1945,10 +1951,10 @@ void QgsVertexTool::startDraggingMoveVertex( const QgsPointLocator::Match &m )
+@@ -1945,10 +1952,10 @@ void QgsVertexTool::startDraggingMoveVertex( const QgsPointLocator::Match &m )
  {
    Q_ASSERT( m.hasVertex() );
  
@@ -1168,7 +1170,7 @@ index 21a92aa2c90..dacdf04accf 100644
    mDraggingVertexType = MovingVertex;
    mDraggingExtraVertices.clear();
    mDraggingExtraVerticesOffset.clear();
-@@ -1965,7 +1971,7 @@ void QgsVertexTool::startDraggingMoveVertex( const QgsPointLocator::Match &m )
+@@ -1965,7 +1972,7 @@ void QgsVertexTool::startDraggingMoveVertex( const QgsPointLocator::Match &m )
      movingVertices.unite( findCoincidentVertices( movingVertices ) );
    }
  
@@ -1177,7 +1179,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
    cadDockWidget()->setPoints( QList<QgsPointXY>() << m.point() << m.point() );
  
-@@ -2122,20 +2128,20 @@ void QgsVertexTool::startDraggingAddVertex( const QgsPointLocator::Match &m )
+@@ -2122,20 +2129,20 @@ void QgsVertexTool::startDraggingAddVertex( const QgsPointLocator::Match &m )
    // activate advanced digitizing dock
    setAdvancedDigitizingAllowed( true );
  
@@ -1202,7 +1204,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
    if ( v0.x() != 0 || v0.y() != 0 )
      addDragBand( map_v0, m.point() );
-@@ -2157,11 +2163,11 @@ void QgsVertexTool::startDraggingAddVertex( const QgsPointLocator::Match &m )
+@@ -2157,11 +2164,11 @@ void QgsVertexTool::startDraggingAddVertex( const QgsPointLocator::Match &m )
        const auto snappedSegments = layerSegmentsSnappedToSegment( vlayer, pt1, pt2 );
        for ( const QgsPointLocator::Match &otherMatch : snappedSegments )
        {
@@ -1216,7 +1218,7 @@ index 21a92aa2c90..dacdf04accf 100644
        }
      }
    }
-@@ -2205,20 +2211,20 @@ void QgsVertexTool::startDraggingEdge( const QgsPointLocator::Match &m, const Qg
+@@ -2205,20 +2212,20 @@ void QgsVertexTool::startDraggingEdge( const QgsPointLocator::Match &m, const Qg
    mDraggingExtraVertices.clear();
    mDraggingExtraVerticesOffset.clear();
  
@@ -1242,7 +1244,7 @@ index 21a92aa2c90..dacdf04accf 100644
    }
  
    buildDragBandsForVertices( movingVertices, mapPoint );
-@@ -2228,8 +2234,8 @@ void QgsVertexTool::startDraggingEdge( const QgsPointLocator::Match &m, const Qg
+@@ -2228,8 +2235,8 @@ void QgsVertexTool::startDraggingEdge( const QgsPointLocator::Match &m, const Qg
      movingVertices.unite( findCoincidentVertices( movingVertices ) );
    }
  
@@ -1253,7 +1255,7 @@ index 21a92aa2c90..dacdf04accf 100644
  
    cadDockWidget()->setPoints( QList<QgsPointXY>() << m.point() << m.point() );
  }
-@@ -2254,7 +2260,7 @@ void QgsVertexTool::stopDragging()
+@@ -2254,7 +2261,7 @@ void QgsVertexTool::stopDragging()
  
  QgsPoint QgsVertexTool::matchToLayerPoint( const QgsVectorLayer *destLayer, const QgsPointXY &mapPoint, const QgsPointLocator::Match *match )
  {
@@ -1262,7 +1264,7 @@ index 21a92aa2c90..dacdf04accf 100644
    {
      switch ( match->type() )
      {
-@@ -2264,17 +2270,17 @@ QgsPoint QgsVertexTool::matchToLayerPoint( const QgsVectorLayer *destLayer, cons
+@@ -2264,17 +2271,17 @@ QgsPoint QgsVertexTool::matchToLayerPoint( const QgsVectorLayer *destLayer, cons
        {
          //  use point coordinates of the layer
          QgsFeature f;
@@ -1283,7 +1285,7 @@ index 21a92aa2c90..dacdf04accf 100644
              if ( transform.isValid() )
              {
                try
-@@ -2758,7 +2764,7 @@ void QgsVertexTool::deleteVertex()
+@@ -2758,7 +2765,7 @@ void QgsVertexTool::deleteVertex()
        const auto snappedVertices = layerVerticesSnappedToPoint( vertexToDelete.layer, mapPt );
        for ( const QgsPointLocator::Match &otherMatch : snappedVertices )
        {
@@ -1292,7 +1294,7 @@ index 21a92aa2c90..dacdf04accf 100644
          if ( toDelete.contains( otherVertex ) || topoVerticesToDelete.contains( otherVertex ) )
            continue;
  
-@@ -3062,7 +3068,7 @@ bool QgsVertexTool::matchEdgeCenterTest( const QgsPointLocator::Match &m, const
+@@ -3062,7 +3069,7 @@ bool QgsVertexTool::matchEdgeCenterTest( const QgsPointLocator::Match &m, const
    QgsPointXY p0, p1;
    m.edgePoints( p0, p1 );
  
@@ -1301,7 +1303,7 @@ index 21a92aa2c90..dacdf04accf 100644
    if ( isCircularVertex( geom, m.vertexIndex() ) || isCircularVertex( geom, m.vertexIndex() + 1 ) )
      return false; // currently not supported for circular edges
  
-@@ -3357,9 +3363,9 @@ void QgsVertexTool::rangeMethodReleaseEvent( QgsMapMouseEvent *e )
+@@ -3357,9 +3364,9 @@ void QgsVertexTool::rangeMethodReleaseEvent( QgsMapMouseEvent *e )
        QgsPointLocator::Match m = snapToEditableLayer( e );
        if ( m.hasVertex() )
        {
@@ -1313,7 +1315,7 @@ index 21a92aa2c90..dacdf04accf 100644
            setHighlightedVertices( lst );
  
            mSelectionMethod = SelectionNormal;
-@@ -3372,7 +3378,7 @@ void QgsVertexTool::rangeMethodReleaseEvent( QgsMapMouseEvent *e )
+@@ -3372,7 +3379,7 @@ void QgsVertexTool::rangeMethodReleaseEvent( QgsMapMouseEvent *e )
        QgsPointLocator::Match m = snapToEditableLayer( e );
        if ( m.hasVertex() )
        {
@@ -1322,7 +1324,7 @@ index 21a92aa2c90..dacdf04accf 100644
          setHighlightedVertices( QList<Vertex>() << *mRangeSelectionFirstVertex );
        }
      }
-@@ -3401,9 +3407,9 @@ void QgsVertexTool::rangeMethodMoveEvent( QgsMapMouseEvent *e )
+@@ -3401,9 +3408,9 @@ void QgsVertexTool::rangeMethodMoveEvent( QgsMapMouseEvent *e )
    if ( mRangeSelectionFirstVertex )
    {
      // pick temporary final vertex and highlight vertices
@@ -1551,7 +1553,7 @@ index 09aeee57256..53962542ccf 100644
      virtual bool isEditable() const;
  
 diff --git a/src/core/qgspointlocator.cpp b/src/core/qgspointlocator.cpp
-index 4cced52b3c4..34c6c8af2f4 100644
+index 4cced52b3c4..748b9df3004 100644
 --- a/src/core/qgspointlocator.cpp
 +++ b/src/core/qgspointlocator.cpp
 @@ -18,6 +18,8 @@
@@ -1708,7 +1710,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
 +
 +  mStorage.reset( StorageManager::createNewMemoryStorageManager() );
 +  // TODO: update the index per item instead of rebuilding it on every itemsChanged()
-+  connect( layer, &QgsAnnotationLayer::itemsChanged, this, &QgsPointLocator::destroyIndex );
++  connect( layer, &QgsAnnotationLayer::itemsChanged, this, &QgsPointLocator::onAnnotationItemsChanged );
  }
  
  
@@ -1762,7 +1764,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
    }
  }
  
-@@ -945,8 +989,9 @@ void QgsPointLocator::onInitTaskFinished()
+@@ -945,8 +989,15 @@ void QgsPointLocator::onInitTaskFinished()
      return;
  
    mIsIndexing = false;
@@ -1771,10 +1773,16 @@ index 4cced52b3c4..34c6c8af2f4 100644
 +  // free the indexing resources, but keep the item id map so matches can still be stamped
 +  if ( mSource )
 +    mSource->releaseIndexingResources();
++
++  if ( mPendingInvalidation )
++  {
++    mPendingInvalidation = false;
++    destroyIndex();
++  }
  
    // treat added and deleted feature while indexing
    for ( const QgsFeatureId fid : std::as_const( mAddedFeatures ) )
-@@ -962,21 +1007,28 @@ void QgsPointLocator::onInitTaskFinished()
+@@ -962,21 +1013,28 @@ void QgsPointLocator::onInitTaskFinished()
  
  bool QgsPointLocator::init( int maxFeaturesToIndex, bool relaxed )
  {
@@ -1812,7 +1820,15 @@ index 4cced52b3c4..34c6c8af2f4 100644
    }
  
    mIsIndexing = true;
-@@ -1048,113 +1100,29 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
+@@ -993,6 +1051,7 @@ bool QgsPointLocator::init( int maxFeaturesToIndex, bool relaxed )
+   {
+     const bool ok = rebuildIndex( maxFeaturesToIndex );
+     mIsIndexing = false;
++    mSource->releaseIndexingResources();
+     emit initFinished( ok );
+     return ok;
+   }
+@@ -1048,113 +1107,31 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
  
    destroyIndex();
  
@@ -1938,11 +1954,13 @@ index 4cced52b3c4..34c6c8af2f4 100644
 +    const QgsRectangle bbox = g.geometry.boundingBox();
 +    SpatialIndex::Region r( QgsSpatialIndexUtils::rectangleToRegion( bbox ) );
 +    dataList << new RTree::Data( 0, nullptr, r, g.id );
-+    mGeoms[g.id] = new QgsGeometry( g.geometry );
++    QgsGeometry *&geom = mGeoms[g.id];
++    delete geom;
++    geom = new QgsGeometry( g.geometry );
    }
  
    // R-Tree parameters
-@@ -1165,12 +1133,6 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
+@@ -1165,12 +1142,6 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
    const RTree::RTreeVariant variant = RTree::RV_RSTAR;
    SpatialIndex::id_type indexId;
  
@@ -1955,7 +1973,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
    QgsPointLocator_Stream stream( dataList );
    try
    {
-@@ -1183,12 +1145,6 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
+@@ -1183,18 +1154,24 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
      return false;
    }
  
@@ -1968,7 +1986,25 @@ index 4cced52b3c4..34c6c8af2f4 100644
    QgsDebugMsgLevel( u"RebuildIndex end : %1 ms (%2)"_s.arg( t.elapsed() ).arg( mSource->id() ), 2 );
  
    return true;
-@@ -1226,23 +1182,27 @@ void QgsPointLocator::onFeatureAdded( QgsFeatureId fid )
+ }
+ 
+ 
++void QgsPointLocator::onAnnotationItemsChanged()
++{
++  if ( mIsIndexing )
++  {
++    // cannot destroy the index while a background build fills it
++    mPendingInvalidation = true;
++    return;
++  }
++
++  destroyIndex();
++}
++
+ void QgsPointLocator::destroyIndex()
+ {
+   mRTree.reset();
+@@ -1226,23 +1203,27 @@ void QgsPointLocator::onFeatureAdded( QgsFeatureId fid )
      return; // nothing to do if we are not initialized yet
    }
  
@@ -2000,7 +2036,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
  
          ctx->expressionContext().setFeature( f );
          if ( !renderer->willRenderFeature( f, *ctx ) )
-@@ -1404,7 +1364,7 @@ QgsPointLocator::Match QgsPointLocator::nearestEdge( const QgsPointXY &point, do
+@@ -1404,7 +1385,7 @@ QgsPointLocator::Match QgsPointLocator::nearestEdge( const QgsPointXY &point, do
    if ( !prepare( relaxed ) )
      return Match();
  
@@ -2009,7 +2045,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
    if ( geomType == Qgis::GeometryType::Point )
      return Match();
  
-@@ -1434,14 +1394,17 @@ QgsPointLocator::Match QgsPointLocator::nearestArea( const QgsPointXY &point, do
+@@ -1434,14 +1415,17 @@ QgsPointLocator::Match QgsPointLocator::nearestArea( const QgsPointXY &point, do
    }
  
    // discard point and line layers to keep only polygons
@@ -2029,7 +2065,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
    else
      return Match();
  }
-@@ -1452,7 +1415,7 @@ QgsPointLocator::MatchList QgsPointLocator::edgesInRect( const QgsRectangle &rec
+@@ -1452,7 +1436,7 @@ QgsPointLocator::MatchList QgsPointLocator::edgesInRect( const QgsRectangle &rec
    if ( !prepare( relaxed ) )
      return MatchList();
  
@@ -2038,7 +2074,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
    if ( geomType == Qgis::GeometryType::Point )
      return MatchList();
  
-@@ -1493,7 +1456,7 @@ QgsPointLocator::MatchList QgsPointLocator::pointInPolygon( const QgsPointXY &po
+@@ -1493,7 +1477,7 @@ QgsPointLocator::MatchList QgsPointLocator::pointInPolygon( const QgsPointXY &po
    if ( !prepare( relaxed ) )
      return MatchList();
  
@@ -2048,7 +2084,7 @@ index 4cced52b3c4..34c6c8af2f4 100644
      return MatchList();
  
 diff --git a/src/core/qgspointlocator.h b/src/core/qgspointlocator.h
-index 4207cb7d100..765496a30a3 100644
+index 4207cb7d100..4e50f538017 100644
 --- a/src/core/qgspointlocator.h
 +++ b/src/core/qgspointlocator.h
 @@ -21,6 +21,8 @@ class QgsFeatureRenderer;
@@ -2173,7 +2209,15 @@ index 4207cb7d100..765496a30a3 100644
      };
  
  #ifndef SIP_RUN
-@@ -506,6 +537,18 @@ class CORE_EXPORT QgsPointLocator : public QObject
+@@ -494,6 +525,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
+     void destroyIndex();
+   private slots:
+     void onInitTaskFinished();
++    void onAnnotationItemsChanged();
+     void onFeatureAdded( QgsFeatureId fid );
+     void onFeatureDeleted( QgsFeatureId fid );
+     void onGeometryChanged( QgsFeatureId fid, const QgsGeometry &geom );
+@@ -506,6 +538,18 @@ class CORE_EXPORT QgsPointLocator : public QObject
       */
      bool prepare( bool relaxed );
  
@@ -2192,7 +2236,7 @@ index 4207cb7d100..765496a30a3 100644
      //! Storage manager
      std::unique_ptr< SpatialIndex::IStorageManager > mStorage;
  
-@@ -518,12 +561,13 @@ class CORE_EXPORT QgsPointLocator : public QObject
+@@ -518,17 +562,20 @@ class CORE_EXPORT QgsPointLocator : public QObject
  
      //! R-tree containing spatial index
      QgsCoordinateTransform mTransform;
@@ -2209,7 +2253,14 @@ index 4207cb7d100..765496a30a3 100644
      int mMaxFeaturesToIndex = -1;
      bool mIsIndexing = false;
      bool mIsDestroying = false;
-@@ -543,6 +587,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
+     QgsFeatureIds mAddedFeatures;
+     QgsFeatureIds mDeletedFeatures;
++    //! Index must be destroyed once the background build finishes
++    bool mPendingInvalidation = false;
+     QPointer<QgsPointLocatorInitTask> mInitTask;
+ 
+     friend class QgsPointLocator_VisitorNearestVertex;
+@@ -543,6 +590,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
      friend class QgsPointLocator_VisitorCentroidsInRect;
      friend class QgsPointLocator_VisitorMiddlesInRect;
      friend class QgsPointLocator_VisitorNearestLineEndpoint;
@@ -2898,7 +2949,7 @@ index 29e65b83bbe..d0fb467820f 100644
  
  #endif // QGSPROJECTSNAPPINGSETTINGS_H
 diff --git a/src/core/qgssnappingutils.cpp b/src/core/qgssnappingutils.cpp
-index 84679c45e3a..fbdd5f77133 100644
+index 84679c45e3a..46233b9e99d 100644
 --- a/src/core/qgssnappingutils.cpp
 +++ b/src/core/qgssnappingutils.cpp
 @@ -15,6 +15,7 @@
@@ -3073,7 +3124,7 @@ index 84679c45e3a..fbdd5f77133 100644
        {
          // first time the layer is used? - let's set an initial guess about indexing
          if ( !mHybridMaxAreaPerLayer.contains( vl->id() ) )
-@@ -529,6 +553,9 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
+@@ -529,8 +553,11 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
            loc->init( mHybridPerLayerFeatureLimit, relaxed );
          }
        }
@@ -3081,8 +3132,11 @@ index 84679c45e3a..fbdd5f77133 100644
 +        // non-vector (e.g. annotation) layer, index the whole layer
 +        loc->init( -1, relaxed );
        else // full index strategy
-         loc->init( relaxed );
+-        loc->init( relaxed );
++        loc->init( -1, relaxed );
  
+       if ( !relaxed )
+         prepareIndexProgress( ++i );
 @@ -599,7 +626,7 @@ void QgsSnappingUtils::setMapSettings( const QgsMapSettings &settings )
      clearAllLocators();
  }
@@ -3222,7 +3276,7 @@ index 5e6cb794486..c6ba08b0a2a 100644
      LocatorsMap mLocators;
      //! temporary locators (indexing just a part of layers). owned by the instance
 diff --git a/src/core/vector/qgsvectorlayer.cpp b/src/core/vector/qgsvectorlayer.cpp
-index f510213c79a..c5376394f87 100644
+index 5eca44a2c0d..7bcf2e4b8fd 100644
 --- a/src/core/vector/qgsvectorlayer.cpp
 +++ b/src/core/vector/qgsvectorlayer.cpp
 @@ -4498,6 +4498,13 @@ bool QgsVectorLayer::supportsEditing() const
@@ -3294,15 +3348,16 @@ index 13ab34ffe26..cf52c4af480 100644
            newPoint.setM( ft.geometry().vertexAt( match.vertexIndex() ).m() );
          }
 diff --git a/src/gui/qgsadvanceddigitizingcanvasitem.cpp b/src/gui/qgsadvanceddigitizingcanvasitem.cpp
-index 151c4f3db77..9c22af21a1e 100644
+index 151c4f3db77..354fa02c240 100644
 --- a/src/gui/qgsadvanceddigitizingcanvasitem.cpp
 +++ b/src/gui/qgsadvanceddigitizingcanvasitem.cpp
-@@ -285,7 +285,7 @@ void QgsAdvancedDigitizingCanvasItem::paint( QPainter *painter )
+@@ -285,7 +285,8 @@ void QgsAdvancedDigitizingCanvasItem::paint( QPainter *painter )
      req.setFilterFid( snap.featureId() );
      req.setNoAttributes();
      req.setDestinationCrs( mMapCanvas->mapSettings().destinationCrs(), mMapCanvas->mapSettings().transformContext() );
 -    QgsFeatureIterator featureIt = snap.layer()->getFeatures( req );
-+    QgsFeatureIterator featureIt = qobject_cast<QgsVectorLayer *>( snap.layer() )->getFeatures( req );
++    QgsVectorLayer *snapLayer = qobject_cast<QgsVectorLayer *>( snap.layer() );
++    QgsFeatureIterator featureIt = snapLayer ? snapLayer->getFeatures( req ) : QgsFeatureIterator();
  
      QgsFeature feature;
      featureIt.nextFeature( feature );
