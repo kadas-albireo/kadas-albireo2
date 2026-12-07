@@ -17,6 +17,8 @@
 #ifndef KADAS_H
 #define KADAS_H
 
+#include <optional>
+
 #include <QString>
 
 #include <qgis/qgssettingsentryimpl.h>
@@ -84,9 +86,10 @@ class KADAS_CORE_EXPORT Kadas
     static void importSslCertificates();
 
   private:
-    // Sets an environment variable read by GDAL. An empty value restores what the variable held
-    // before KADAS first set it, so a cleared setting does not leave stale credentials behind.
-    static void setGdalEnvVar( const char *name, const QString &value );
+    // Sets an environment variable read by GDAL, or unsets it when value is std::nullopt.
+    // An empty value puts back what the variable held before KADAS set it, so a cleared setting
+    // does not leave stale credentials behind. A variable KADAS did not set is left alone.
+    static void setGdalEnvVar( const char *name, const std::optional<QString> &value );
 };
 
 #endif // KADAS_H
