@@ -142,8 +142,11 @@ void KadasSidePanelHost::beginPanelResize()
   // snapshot pinned to the anchored edge, so the map appears fixed while the
   // panel edge slides over (or away from) it.
   mCanvas->freeze( true );
-  mResizeSnapshot = mCanvas->grab();
-  mResizeOverlay = new QLabel( mCanvas );
+  // Snapshot and cover only the viewport: the widgets laid over the canvas
+  // (zoom buttons, elevation slider, ...) are its siblings, so they stay on
+  // top and keep following the canvas edge while dragging.
+  mResizeSnapshot = mCanvas->viewport()->grab();
+  mResizeOverlay = new QLabel( mCanvas->viewport() );
   mResizeOverlay->setAlignment( ( mEdge == Edge::Left ? Qt::AlignRight : Qt::AlignLeft ) | Qt::AlignTop );
   // Fill the strip uncovered when the panel shrinks with the canvas
   // background instead of leaving stale pixels.
@@ -153,7 +156,6 @@ void KadasSidePanelHost::beginPanelResize()
   mResizeOverlay->setPalette( pal );
   updateResizeOverlay();
   mResizeOverlay->show();
-  mResizeOverlay->raise();
 }
 
 void KadasSidePanelHost::updateResizeOverlay()
@@ -161,14 +163,17 @@ void KadasSidePanelHost::updateResizeOverlay()
   if ( !mResizeOverlay || !mCanvas )
     return;
 
-  mResizeOverlay->setGeometry( mCanvas->rect() );
+  // The canvas' resize event reaches the event filter before the viewport is
+  // resized, so take the new viewport size from the canvas' contents rect.
+  const QSize viewportSize = mCanvas->contentsRect().size();
+  mResizeOverlay->setGeometry( QRect( QPoint( 0, 0 ), viewportSize ) );
 
   // QLabel anchors an overflowing pixmap to its left edge regardless of the
   // alignment, so crop the side hidden behind the growing panel ourselves to
   // keep the visible part pinned to the anchored edge.
   QPixmap pixmap = mResizeSnapshot;
   const qreal dpr = pixmap.devicePixelRatio();
-  const int availableWidth = qRound( mCanvas->width() * dpr );
+  const int availableWidth = qRound( viewportSize.width() * dpr );
   if ( availableWidth < pixmap.width() )
   {
     const int x = mEdge == Edge::Left ? pixmap.width() - availableWidth : 0;
