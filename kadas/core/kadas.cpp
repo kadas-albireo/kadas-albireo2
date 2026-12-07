@@ -27,6 +27,7 @@
 #include <QSettings>
 #include <QSslKey>
 #include <QStandardPaths>
+#include <QRegularExpression>
 
 #include <qgis/qgsapplication.h>
 #include <qgis/qgsauthmanager.h>
@@ -223,6 +224,36 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
       return nullptr;
     }
     wcsUrl = uri.param( "url" );
+    // GDAL uses the first version parameter it finds, and the coverage name below depends on
+    // that version. Take any version out of the URL and send exactly one, so the two agree.
+    // The URI's version param takes precedence over one in the URL.
+    QString version = uri.param( "version" );
+    const int queryStart = wcsUrl.indexOf( '?' );
+    if ( queryStart >= 0 )
+    {
+      QString urlVersion;
+      QStringList queryItems = wcsUrl.mid( queryStart + 1 ).split( '&' );
+      for ( auto it = queryItems.begin(); it != queryItems.end(); )
+      {
+        if ( it->section( '=', 0, 0 ).compare( "version", Qt::CaseInsensitive ) == 0 )
+        {
+          if ( urlVersion.isEmpty() )
+          {
+            urlVersion = it->section( '=', 1 );
+          }
+          it = queryItems.erase( it );
+        }
+        else
+        {
+          ++it;
+        }
+      }
+      if ( version.isEmpty() )
+      {
+        version = urlVersion;
+      }
+      wcsUrl = wcsUrl.left( queryStart + 1 ) + queryItems.join( '&' );
+    }
     if ( !wcsUrl.endsWith( "?" ) && !wcsUrl.endsWith( "&" ) )
     {
       if ( wcsUrl.contains( "?" ) )
@@ -235,19 +266,22 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
       }
     }
     QString gdalSource = QString( "WCS:%1" ).arg( wcsUrl );
-    if ( uri.hasParam( "version" ) )
+    if ( !version.isEmpty() )
     {
-      gdalSource.append( QString( "&version=%1" ).arg( uri.param( "version" ) ) );
+      gdalSource.append( QString( "&version=%1" ).arg( version ) );
     }
     if ( uri.hasParam( "identifier" ) )
     {
-      if ( wcsUrl.contains( "MapServer", Qt::CaseInsensitive ) )
+      const QString identifier = uri.param( "identifier" );
+      static const QRegularExpression numericId( "^\\d+$" );
+      const bool isWcs2 = version.isEmpty() || version.startsWith( "2" );
+      if ( isWcs2 && wcsUrl.contains( "MapServer", Qt::CaseInsensitive ) && numericId.match( identifier ).hasMatch() )
       {
-        gdalSource.append( QString( "&coverage=Coverage%1" ).arg( uri.param( "identifier" ) ) );
+        gdalSource.append( QString( "&coverage=Coverage%1" ).arg( identifier ) );
       }
       else
       {
-        gdalSource.append( QString( "&coverage=%1" ).arg( uri.param( "identifier" ) ) );
+        gdalSource.append( QString( "&coverage=%1" ).arg( identifier ) );
       }
     }
     if ( uri.hasParam( "crs" ) )
