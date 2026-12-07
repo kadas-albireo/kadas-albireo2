@@ -551,6 +551,7 @@ void KadasMapToolEditAnnotationItem::deactivate()
   {
     mEditItemHidden = false;
     mItem->setEnabled( true );
+    invalidateSnapIndex();
   }
   if ( mAllowCreate && mDrawState != DrawState::Finished )
     clearInProgressItem();
@@ -581,7 +582,8 @@ void KadasMapToolEditAnnotationItem::deactivate()
 QgsPointXY KadasMapToolEditAnnotationItem::snapAndIndicate( const QgsPointXY &mapPoint )
 {
   KadasSnapping snapping( canvas() );
-  const QgsPointLocator::Match match = snapping.snapToMap( mapPoint, mLayer, mItemId );
+  const bool excludeSelf = mDrawState == DrawState::InProgress || mEditContext.isValid();
+  const QgsPointLocator::Match match = excludeSelf ? snapping.snapToMap( mapPoint, mLayer, mItemId ) : snapping.snapToMap( mapPoint );
   if ( mSnapIndicator )
     mSnapIndicator->setMatch( match );
   return match.isValid() ? match.point() : mapPoint;
@@ -591,6 +593,12 @@ void KadasMapToolEditAnnotationItem::clearSnapIndicator()
 {
   if ( mSnapIndicator )
     mSnapIndicator->setMatch( QgsPointLocator::Match() );
+}
+
+void KadasMapToolEditAnnotationItem::invalidateSnapIndex()
+{
+  if ( mLayer )
+    emit mLayer->itemsChanged();
 }
 
 void KadasMapToolEditAnnotationItem::canvasPressEvent( QgsMapMouseEvent *e )
@@ -725,6 +733,7 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
   KadasAnnotationItemContext ctx( mLayer, canvas()->mapSettings() );
   ctx.setModifiers( e->modifiers() );
   const QgsPointXY pos = e->mapPoint();
+  QgsPointXY editPos;
   mCursorDevicePos = e->pos();
   mCursorPosValid = true;
 
@@ -754,8 +763,12 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
       mDragMoved = true;
       // Snap the dragged vertex itself (offset-corrected), so it lands exactly
       // on the target regardless of where on the handle the drag was grabbed.
-      const QgsPointXY adjusted = snapAndIndicate( QgsPointXY( pos.x() - mMoveOffset.x(), pos.y() - mMoveOffset.y() ) );
-      mController->edit( mItem, mEditContext, adjusted, ctx );
+      editPos = QgsPointXY( pos.x() - mMoveOffset.x(), pos.y() - mMoveOffset.y() );
+      if ( mController->snapsWhileEditing( mEditContext ) )
+        editPos = snapAndIndicate( editPos );
+      else
+        clearSnapIndicator();
+      mController->edit( mItem, mEditContext, editPos, ctx );
       if ( mController->liveRepaintOnEdit() )
       {
         // Draw the edited item synchronously in the overlay so the drag stays
@@ -791,10 +804,13 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
     // changes here, so the measurement labels are reused rather than remeasured
     // on every pixel of pointer travel.
     repaintHandles();
-    clearSnapIndicator();
     KadasEditContext oldContext = mEditContext;
     mEditContext = mController->getEditContext( mItem, pos, ctx );
     mEditBegun = false;
+    if ( mAllowCreate && !mEditContext.isValid() )
+      snapAndIndicate( pos );
+    else
+      clearSnapIndicator();
     if ( !mEditContext.isValid() )
     {
       setCursor( Qt::ArrowCursor );
@@ -815,8 +831,9 @@ void KadasMapToolEditAnnotationItem::canvasMoveEvent( QgsMapMouseEvent *e )
   if ( mInputWidget && mEditContext.isValid() )
   {
     mInputWidget->ensureFocus();
-    const QgsPointXY adjusted( pos.x() - mMoveOffset.x(), pos.y() - mMoveOffset.y() );
-    KadasAttribValues values = mController->editAttribsFromPosition( mItem, mEditContext, adjusted, ctx );
+    if ( e->buttons() != Qt::LeftButton )
+      editPos = QgsPointXY( pos.x() - mMoveOffset.x(), pos.y() - mMoveOffset.y() );
+    KadasAttribValues values = mController->editAttribsFromPosition( mItem, mEditContext, editPos, ctx );
     for ( auto it = values.begin(), itEnd = values.end(); it != itEnd; ++it )
       mInputWidget->inputField( it.key() )->setValue( it.value() );
     mInputWidget->move( e->position().x(), e->position().y() + 20 );
@@ -850,6 +867,8 @@ void KadasMapToolEditAnnotationItem::canvasReleaseEvent( QgsMapMouseEvent *e )
     }
     setLivePreviewEnabled( false );
     clearTempRubberBand();
+    clearSnapIndicator();
+    invalidateSnapIndex();
     if ( mLayer )
       mLayer->triggerRepaint();
     pushState();
@@ -1009,6 +1028,7 @@ void KadasMapToolEditAnnotationItem::inputChanged()
 
   beginEditOnce();
   mController->edit( mItem, mEditContext, values, ctx );
+  invalidateSnapIndex();
   mLayer->triggerRepaint();
   pushState();
   // A numeric edit can change a styled property (e.g. the rotation angle), so
@@ -1340,6 +1360,7 @@ void KadasMapToolEditAnnotationItem::finishPart()
   mDrawState = DrawState::Finished;
   updateLayerSelectionLock();
   mItem->setEnabled( true );
+  invalidateSnapIndex();
   setLivePreviewEnabled( false );
   clearTempRubberBand();
   mLayer->triggerRepaint();

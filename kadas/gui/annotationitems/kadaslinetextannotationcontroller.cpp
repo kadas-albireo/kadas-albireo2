@@ -237,6 +237,11 @@ QgsPointXY KadasLineTextAnnotationController::positionFromDrawAttribs( const Qgs
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasLineTextAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid() && editContext.vidx.part != kPartRotate;
+}
+
 KadasEditContext KadasLineTextAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const QgsCurve *curve = asLineText( item )->geometry();

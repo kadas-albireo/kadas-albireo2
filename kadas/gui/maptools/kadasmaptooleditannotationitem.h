@@ -175,6 +175,8 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     QgsPointXY snapAndIndicate( const QgsPointXY &mapPoint );
     //! Hides the snap indicator (e.g. when not drawing/dragging).
     void clearSnapIndicator();
+    //! Invalidates the layer's snap index after in-place item edits.
+    void invalidateSnapIndex();
 
     class HandlesOverlay;
     HandlesOverlay *mHandles = nullptr;
