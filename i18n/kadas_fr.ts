@@ -1135,7 +1135,12 @@ Veuillez annuler ces tâches et réessayer.</translation>
         <translation>Hors ligne</translation>
     </message>
     <message>
-        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="370"/>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="371"/>
+        <source>Catalog is empty</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../kadas/gui/kadascatalogbrowser.cpp" line="379"/>
         <source>Catalog could not be loaded</source>
         <translation type="unfinished"/>
     </message>
@@ -1176,12 +1181,13 @@ Veuillez annuler ces tâches et réessayer.</translation>
 <context>
     <name>KadasCatalogProvider</name>
     <message>
-        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="131"/>
+        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="170"/>
         <source>Invalid reply: %1</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="157"/>
+        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="240"/>
+        <location filename="../kadas/gui/kadascatalogprovider.cpp" line="248"/>
         <source>Invalid capabilities</source>
         <translation type="unfinished"/>
     </message>
@@ -1281,7 +1287,7 @@ Veuillez annuler ces tâches et réessayer.</translation>
 <context>
     <name>KadasGeoAdminRestCatalogProvider</name>
     <message>
-        <location filename="../kadas/gui/catalog/kadasgeoadminrestcatalogprovider.cpp" line="166"/>
+        <location filename="../kadas/gui/catalog/kadasgeoadminrestcatalogprovider.cpp" line="169"/>
         <source>Uncategorized</source>
         <translation>Pas de catégorie</translation>
     </message>
