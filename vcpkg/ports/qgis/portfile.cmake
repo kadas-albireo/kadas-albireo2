@@ -30,6 +30,8 @@ vcpkg_from_github(
   flagDegreesUseUntranslatedStringSuffix.patch # https://jira.swisstopo.ch/browse/MGDIGRE_SB-1272
   wcsSpatialExtentSettings.patch # https://jira.swisstopo.ch/browse/MGDIGRE_SB-1201
   dem-terrain-height-at.patch # heights of 3D items on a DEM terrain
+  annotation-snapping.patch # https://github.com/qgis/QGIS/pull/67216
+                            # https://github.com/qgis/QGIS/pull/67330
 )
 
 file(REMOVE ${SOURCE_PATH}/cmake/FindGDAL.cmake)

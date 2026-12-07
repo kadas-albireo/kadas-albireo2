@@ -151,6 +151,11 @@ QgsPointXY KadasRectangleAnnotationController::positionFromDrawAttribs( const Qg
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasRectangleAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid() && editContext.vidx.vertex != RotationHandleVertex;
+}
+
 KadasEditContext KadasRectangleAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const KadasRectangleAnnotationItem *rect = asRect( item );

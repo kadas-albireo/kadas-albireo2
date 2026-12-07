@@ -177,6 +177,11 @@ QgsPointXY KadasMarkerAnnotationController::positionFromDrawAttribs( const QgsAn
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasMarkerAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid() && editContext.vidx.vertex != RotationHandleVertex;
+}
+
 KadasEditContext KadasMarkerAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const QgsPointXY geom = asMarker( item )->geometry();

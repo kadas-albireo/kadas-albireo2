@@ -14,7 +14,10 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <optional>
+
 #include <gdal.h>
+#include <cpl_error.h>
 #include <cpl_string.h>
 #include <openssl/bio.h>
 #include <openssl/ssl.h>
@@ -22,9 +25,13 @@
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QMap>
+#include <QMutex>
 #include <QNetworkProxyFactory>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QRegularExpression>
+#include <QSet>
 
 #include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsrasterlayer.h>
@@ -166,59 +173,68 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
     QString gdalHttpUserPwd = settingsGdalHttpUserPassword->value();
     QString gdalHttpAuth = settingsGdalHttpAuth->value();
 
-    if ( !gdalHttpProxy.isEmpty() )
-    {
-      KadasDebugMsgLevel( QString( "GDAL_HTTP_PROXY: %1" ).arg( gdalHttpProxy ), 2 );
-      qputenv( "GDAL_HTTP_PROXY", gdalHttpProxy.toLocal8Bit() );
-      qputenv( "GDAL_HTTPS_PROXY", gdalHttpProxy.toLocal8Bit() );
-    }
-    else
-    {
-      KadasDebugMsgLevel( QString( "Unset GDAL_HTTP(S)_PROXY" ), 2 );
-      qunsetenv( "GDAL_HTTP_PROXY" );
-      qunsetenv( "GDAL_HTTPS_PROXY" );
-    }
-
-    if ( !gdalProxyUserPwd.isEmpty() )
-    {
-      KadasDebugMsgLevel( QString( "GDAL_HTTP_PROXYUSERPWD: %1" ).arg( gdalProxyUserPwd ), 2 );
-      qputenv( "GDAL_HTTP_PROXYUSERPWD", gdalProxyUserPwd.toLocal8Bit() );
-    }
-
-    if ( !gdalProxyAuth.isEmpty() && !settingsGdalUnsetEnvVar->value() )
-    {
-      KadasDebugMsgLevel( QString( "GDAL_PROXY_AUTH: %1" ).arg( gdalProxyAuth ), 2 );
-      qputenv( "GDAL_PROXY_AUTH", gdalProxyAuth.toLocal8Bit() );
-    }
-
-    if ( settingsGdalUnsetEnvVar->value() )
-    {
-      KadasDebugMsgLevel( QString( "Unset GDAL_PROXY_AUTH" ), 2 );
-      qunsetenv( "GDAL_PROXY_AUTH" );
-    }
-
-    if ( !gdalHttpUserPwd.isEmpty() )
-    {
-      qputenv( "GDAL_HTTP_USERPWD", gdalHttpUserPwd.toLocal8Bit() );
-    }
-    if ( !gdalHttpAuth.isEmpty() )
-    {
-      qputenv( "GDAL_HTTP_AUTH", gdalHttpAuth.toLocal8Bit() );
-    }
+    setGdalEnvVar( "GDAL_HTTP_PROXY", gdalHttpProxy );
+    setGdalEnvVar( "GDAL_HTTPS_PROXY", gdalHttpProxy );
+    setGdalEnvVar( "GDAL_HTTP_PROXYUSERPWD", gdalProxyUserPwd );
+    // std::nullopt unsets the variable, whatever the environment holds
+    setGdalEnvVar( "GDAL_PROXY_AUTH", settingsGdalUnsetEnvVar->value() ? std::nullopt : std::optional<QString>( gdalProxyAuth ) );
+    setGdalEnvVar( "GDAL_HTTP_USERPWD", gdalHttpUserPwd );
+    setGdalEnvVar( "GDAL_HTTP_AUTH", gdalHttpAuth );
   }
+
+  const QString openError = QApplication::tr( "Failed to open raster file: %1" ).arg( layerSource );
 
   if ( providerType == "gdal" )
   {
-    return GDALOpen( layerSource.toUtf8().data(), GA_ReadOnly );
+    GDALDatasetH dataset = GDALOpen( layerSource.toUtf8().data(), GA_ReadOnly );
+    if ( !dataset && errMsg )
+    {
+      *errMsg = openError;
+    }
+    return dataset;
   }
   else if ( providerType == "wcs" )
   {
     QString wcsUrl;
     if ( !uri.hasParam( "url" ) )
     {
+      if ( errMsg )
+      {
+        *errMsg = openError;
+      }
       return nullptr;
     }
     wcsUrl = uri.param( "url" );
+    // GDAL uses the first version parameter it finds, and the coverage name below depends on
+    // that version. Take any version out of the URL and send exactly one, so the two agree.
+    // The URI's version param takes precedence over one in the URL.
+    QString version = uri.param( "version" );
+    const int queryStart = wcsUrl.indexOf( '?' );
+    if ( queryStart >= 0 )
+    {
+      QString urlVersion;
+      QStringList queryItems = wcsUrl.mid( queryStart + 1 ).split( '&' );
+      for ( auto it = queryItems.begin(); it != queryItems.end(); )
+      {
+        if ( it->section( '=', 0, 0 ).compare( "version", Qt::CaseInsensitive ) == 0 )
+        {
+          if ( urlVersion.isEmpty() )
+          {
+            urlVersion = it->section( '=', 1 );
+          }
+          it = queryItems.erase( it );
+        }
+        else
+        {
+          ++it;
+        }
+      }
+      if ( version.isEmpty() )
+      {
+        version = urlVersion;
+      }
+      wcsUrl = wcsUrl.left( queryStart + 1 ) + queryItems.join( '&' );
+    }
     if ( !wcsUrl.endsWith( "?" ) && !wcsUrl.endsWith( "&" ) )
     {
       if ( wcsUrl.contains( "?" ) )
@@ -231,20 +247,25 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
       }
     }
     QString gdalSource = QString( "WCS:%1" ).arg( wcsUrl );
-    if ( uri.hasParam( "version" ) )
+    if ( !version.isEmpty() )
     {
-      gdalSource.append( QString( "&version=%1" ).arg( uri.param( "version" ) ) );
+      gdalSource.append( QString( "&version=%1" ).arg( version ) );
     }
+    QString coverage;
     if ( uri.hasParam( "identifier" ) )
     {
-      if ( wcsUrl.contains( "MapServer", Qt::CaseInsensitive ) )
+      const QString identifier = uri.param( "identifier" );
+      static const QRegularExpression numericId( QRegularExpression::anchoredPattern( "\\d+" ) );
+      const bool isWcs2 = version.isEmpty() || version.startsWith( "2" );
+      if ( isWcs2 && wcsUrl.contains( "MapServer", Qt::CaseInsensitive ) && numericId.match( identifier ).hasMatch() )
       {
-        gdalSource.append( QString( "&coverage=Coverage%1" ).arg( uri.param( "identifier" ) ) );
+        coverage = QString( "Coverage%1" ).arg( identifier );
       }
       else
       {
-        gdalSource.append( QString( "&coverage=%1" ).arg( uri.param( "identifier" ) ) );
+        coverage = identifier;
       }
+      gdalSource.append( QString( "&coverage=%1" ).arg( coverage ) );
     }
     if ( uri.hasParam( "crs" ) )
     {
@@ -253,14 +274,97 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
     QString cacheDir = QDir( QStandardPaths::writableLocation( QStandardPaths::CacheLocation ) ).absoluteFilePath( "wcs_cache" );
     char **papszOptions = nullptr;
     papszOptions = CSLSetNameValue( papszOptions, "CACHE", cacheDir.toLocal8Bit().data() );
-    GDALDatasetH dataset = GDALOpenEx( gdalSource.toUtf8().data(), GA_ReadOnly, nullptr, papszOptions, nullptr );
-    if ( !dataset && errMsg )
+    CPLErrorReset();
+    GDALDatasetH dataset = GDALOpenEx( gdalSource.toUtf8().data(), GDAL_OF_RASTER | GDAL_OF_VERBOSE_ERROR, nullptr, papszOptions, nullptr );
+    CSLDestroy( papszOptions );
+    if ( !dataset )
     {
-      *errMsg = QApplication::tr( "Failed to open raster file: %1" ).arg( layerSource );
+      // The URL can carry credentials or an access token: log the server address only
+      const QString server = QUrl( wcsUrl ).toDisplayString( QUrl::RemoveUserInfo | QUrl::RemoveQuery );
+      const QString message
+        = QString( "Failed to open WCS coverage '%1' (version %2) from %3: %4" ).arg( coverage, version.isEmpty() ? QStringLiteral( "not set" ) : version, server, QString::fromUtf8( CPLGetLastErrorMsg() ) );
+      // The heightmap is opened on every mouse pause: report each failure once
+      static QMutex sReportedMutex;
+      static QSet<QString> sReported;
+      sReportedMutex.lock();
+      const bool firstReport = !sReported.contains( message );
+      sReported.insert( message );
+      sReportedMutex.unlock();
+      if ( firstReport )
+      {
+        KadasDebugError( message );
+      }
+      if ( errMsg )
+      {
+        *errMsg = openError;
+      }
     }
     return dataset;
   }
+  if ( errMsg )
+  {
+    *errMsg = openError;
+  }
   return nullptr;
+}
+
+void Kadas::setGdalEnvVar( const char *name, const std::optional<QString> &value )
+{
+  // What each variable KADAS currently sets held before, nullopt if it was unset
+  static QMutex sMutex;
+  static QMap<QByteArray, std::optional<QByteArray>> sValuesBefore;
+  const QMutexLocker locker( &sMutex );
+
+  if ( value && value->isEmpty() )
+  {
+    // Setting cleared: put back what the variable held before KADAS set it, and leave alone
+    // a variable KADAS did not set
+    const auto it = sValuesBefore.constFind( name );
+    if ( it == sValuesBefore.constEnd() )
+    {
+      return;
+    }
+    const std::optional<QByteArray> valueBefore = it.value();
+    sValuesBefore.erase( it );
+    if ( valueBefore )
+    {
+      KadasDebugMsgLevel( QString( "Restore %1" ).arg( name ), 2 );
+      qputenv( name, *valueBefore );
+    }
+    else
+    {
+      KadasDebugMsgLevel( QString( "Unset %1" ).arg( name ), 2 );
+      qunsetenv( name );
+    }
+    return;
+  }
+
+  std::optional<QByteArray> current;
+  if ( qEnvironmentVariableIsSet( name ) )
+  {
+    current = qgetenv( name );
+  }
+  if ( !sValuesBefore.contains( name ) )
+  {
+    sValuesBefore.insert( name, current );
+  }
+
+  // Only write when the value changes: GDAL reads these variables from other threads
+  const std::optional<QByteArray> wanted = value ? std::optional<QByteArray>( value->toLocal8Bit() ) : std::nullopt;
+  if ( current == wanted )
+  {
+    return;
+  }
+  if ( wanted )
+  {
+    KadasDebugMsgLevel( QString( "Set %1" ).arg( name ), 2 );
+    qputenv( name, *wanted );
+  }
+  else
+  {
+    KadasDebugMsgLevel( QString( "Unset %1" ).arg( name ), 2 );
+    qunsetenv( name );
+  }
 }
 
 void Kadas::importSslCertificates()

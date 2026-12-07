@@ -193,6 +193,13 @@ class KADAS_GUI_EXPORT KadasAnnotationItemController
       Q_UNUSED( ctx );
     }
 
+    //! TRUE if dragging the handle of \a editContext may snap. Only vertex-like handles should.
+    virtual bool snapsWhileEditing( const KadasEditContext &editContext ) const
+    {
+      Q_UNUSED( editContext );
+      return false;
+    }
+
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &newPoint, const KadasAnnotationItemContext &ctx ) = 0;
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const KadasAttribValues &values, const KadasAnnotationItemContext &ctx ) = 0;
     virtual KadasAttribValues editAttribsFromPosition( const QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const = 0;
