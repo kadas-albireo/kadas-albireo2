@@ -82,6 +82,11 @@ class KADAS_CORE_EXPORT Kadas
 
     // Import SSL certificates from the certificate directory and from the system store (on Windows)
     static void importSslCertificates();
+
+  private:
+    // Sets an environment variable read by GDAL. An empty value restores what the variable held
+    // before KADAS first set it, so a cleared setting does not leave stale credentials behind.
+    static void setGdalEnvVar( const char *name, const QString &value );
 };
 
 #endif // KADAS_H

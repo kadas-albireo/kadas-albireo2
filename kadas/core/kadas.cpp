@@ -14,7 +14,10 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <optional>
+
 #include <gdal.h>
+#include <cpl_error.h>
 #include <cpl_string.h>
 #include <openssl/bio.h>
 #include <openssl/ssl.h>
@@ -22,6 +25,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QMap>
 #include <QNetworkProxyFactory>
 #include <QSettings>
 #include <QStandardPaths>
@@ -180,32 +184,20 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
       qunsetenv( "GDAL_HTTPS_PROXY" );
     }
 
-    if ( !gdalProxyUserPwd.isEmpty() )
-    {
-      KadasDebugMsgLevel( QString( "GDAL_HTTP_PROXYUSERPWD: %1" ).arg( gdalProxyUserPwd ), 2 );
-      qputenv( "GDAL_HTTP_PROXYUSERPWD", gdalProxyUserPwd.toLocal8Bit() );
-    }
-
-    if ( !gdalProxyAuth.isEmpty() && !settingsGdalUnsetEnvVar->value() )
-    {
-      KadasDebugMsgLevel( QString( "GDAL_PROXY_AUTH: %1" ).arg( gdalProxyAuth ), 2 );
-      qputenv( "GDAL_PROXY_AUTH", gdalProxyAuth.toLocal8Bit() );
-    }
+    setGdalEnvVar( "GDAL_HTTP_PROXYUSERPWD", gdalProxyUserPwd );
 
     if ( settingsGdalUnsetEnvVar->value() )
     {
       KadasDebugMsgLevel( QString( "Unset GDAL_PROXY_AUTH" ), 2 );
       qunsetenv( "GDAL_PROXY_AUTH" );
     }
+    else
+    {
+      setGdalEnvVar( "GDAL_PROXY_AUTH", gdalProxyAuth );
+    }
 
-    if ( !gdalHttpUserPwd.isEmpty() )
-    {
-      qputenv( "GDAL_HTTP_USERPWD", gdalHttpUserPwd.toLocal8Bit() );
-    }
-    if ( !gdalHttpAuth.isEmpty() )
-    {
-      qputenv( "GDAL_HTTP_AUTH", gdalHttpAuth.toLocal8Bit() );
-    }
+    setGdalEnvVar( "GDAL_HTTP_USERPWD", gdalHttpUserPwd );
+    setGdalEnvVar( "GDAL_HTTP_AUTH", gdalHttpAuth );
   }
 
   if ( providerType == "gdal" )
@@ -269,7 +261,7 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
     if ( uri.hasParam( "identifier" ) )
     {
       const QString identifier = uri.param( "identifier" );
-      static const QRegularExpression numericId( "^\\d+$" );
+      static const QRegularExpression numericId( QRegularExpression::anchoredPattern( "\\d+" ) );
       const bool isWcs2 = version.isEmpty() || version.startsWith( "2" );
       if ( isWcs2 && wcsUrl.contains( "MapServer", Qt::CaseInsensitive ) && numericId.match( identifier ).hasMatch() )
       {
@@ -288,13 +280,49 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
     char **papszOptions = nullptr;
     papszOptions = CSLSetNameValue( papszOptions, "CACHE", cacheDir.toLocal8Bit().data() );
     GDALDatasetH dataset = GDALOpenEx( gdalSource.toUtf8().data(), GA_ReadOnly, nullptr, papszOptions, nullptr );
-    if ( !dataset && errMsg )
+    CSLDestroy( papszOptions );
+    if ( !dataset )
     {
-      *errMsg = QApplication::tr( "Failed to open raster file: %1" ).arg( layerSource );
+      KadasDebugError( QString( "Failed to open WCS source %1: %2" ).arg( gdalSource, CPLGetLastErrorMsg() ) );
+      if ( errMsg )
+      {
+        *errMsg = QApplication::tr( "Failed to open raster file: %1" ).arg( layerSource );
+      }
     }
     return dataset;
   }
   return nullptr;
+}
+
+void Kadas::setGdalEnvVar( const char *name, const QString &value )
+{
+  // What each variable held before KADAS first set it, nullopt if it was unset
+  static QMap<QByteArray, std::optional<QByteArray>> sInitialValues;
+  if ( !sInitialValues.contains( name ) )
+  {
+    std::optional<QByteArray> initialValue;
+    if ( qEnvironmentVariableIsSet( name ) )
+    {
+      initialValue = qgetenv( name );
+    }
+    sInitialValues.insert( name, initialValue );
+  }
+
+  if ( !value.isEmpty() )
+  {
+    KadasDebugMsgLevel( QString( "Set %1" ).arg( name ), 2 );
+    qputenv( name, value.toLocal8Bit() );
+  }
+  else if ( const std::optional<QByteArray> initialValue = sInitialValues.value( name ) )
+  {
+    KadasDebugMsgLevel( QString( "Restore %1" ).arg( name ), 2 );
+    qputenv( name, *initialValue );
+  }
+  else
+  {
+    KadasDebugMsgLevel( QString( "Unset %1" ).arg( name ), 2 );
+    qunsetenv( name );
+  }
 }
 
 void Kadas::importSslCertificates()
