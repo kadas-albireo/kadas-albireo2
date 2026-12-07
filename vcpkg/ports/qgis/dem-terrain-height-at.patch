@@ -1,0 +1,227 @@
+diff --git a/src/3d/terrain/qgsdemterraingenerator.cpp b/src/3d/terrain/qgsdemterraingenerator.cpp
+index 69bae4cbec8..9768f9db6e4 100644
+--- a/src/3d/terrain/qgsdemterraingenerator.cpp
++++ b/src/3d/terrain/qgsdemterraingenerator.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include "qgsdemterraingenerator.h"
+ 
++#include <algorithm>
+ #include <functional>
+ #include <limits>
+ 
+@@ -89,11 +90,15 @@ QgsRectangle QgsDemTerrainGenerator::rootChunkExtent() const
+ 
+ float QgsDemTerrainGenerator::heightAt( double x, double y, const Qgs3DRenderContext &context ) const
+ {
+-  Q_UNUSED( context )
+-  if ( mHeightMapGenerator )
+-    return mHeightMapGenerator->heightAt( x, y );
+-  else
++  if ( !mHeightMapGenerator )
+     return std::numeric_limits<float>::quiet_NaN();
++
++  // The heights of the most detailed tiles the terrain shows: those of the deepest level of its
++  // quadtree, as the scene sets it up, or would.
++  int level = mMaxLevel;
++  if ( level < 0 && context.terrainSettings() )
++    level = Qgs3DUtils::maxZoomLevel( rootChunkExtent().width(), context.terrainSettings()->mapTileResolution(), context.terrainSettings()->maximumGroundError() );
++  return mHeightMapGenerator->heightAt( x, y, std::max( level, 0 ) );
+ }
+ 
+ static void heightMapMinMax( const QByteArray &heightMap, float &zMin, float &zMax )
+diff --git a/src/3d/terrain/qgsdemterraintileloader_p.cpp b/src/3d/terrain/qgsdemterraintileloader_p.cpp
+index bf47aee99e6..63696553535 100644
+--- a/src/3d/terrain/qgsdemterraintileloader_p.cpp
++++ b/src/3d/terrain/qgsdemterraintileloader_p.cpp
+@@ -15,6 +15,8 @@
+ 
+ #include "qgsdemterraintileloader_p.h"
+ 
++#include <algorithm>
++#include <cmath>
+ #include <limits>
+ #include <memory>
+ 
+@@ -43,13 +45,15 @@ using namespace Qt::StringLiterals;
+ ///@cond PRIVATE
+ 
+ QgsDemHeightMapGenerator::QgsDemHeightMapGenerator( QgsRasterLayer *dtm, const QgsTilingScheme &tilingScheme, int resolution, const QgsCoordinateTransformContext &transformContext )
+-  : mDtmExtent( dtm ? dtm->extent() : QgsRectangle() )
+-  , mClonedProvider( dtm ? qgis::down_cast<QgsRasterDataProvider *>( dtm->dataProvider()->clone() ) : nullptr )
++  : mClonedProvider( dtm ? qgis::down_cast<QgsRasterDataProvider *>( dtm->dataProvider()->clone() ) : nullptr )
+   , mTilingScheme( tilingScheme )
+   , mResolution( resolution )
+   , mDownloader( dtm ? nullptr : new QgsTerrainDownloader( transformContext ) )
+   , mTransformContext( transformContext )
+-{}
++{
++  // Height queries mostly come in groups, for the features of a layer or the items of a chunk
++  mHeightQueryTiles.setMaxCost( 256 );
++}
+ 
+ QgsDemHeightMapGenerator::~QgsDemHeightMapGenerator()
+ {}
+@@ -118,13 +122,7 @@ QFuture<QByteArray> QgsDemHeightMapGenerator::render( const QgsChunkNodeId &node
+ {
+   QgsEventTracing::addEvent( QgsEventTracing::AsyncBegin, u"3D"_s, u"DEM"_s, nodeId.text() );
+ 
+-  // extend the rect by half-pixel on each side? to get the values in "corners"
+-  QgsRectangle extent = mTilingScheme.tileToExtent( nodeId );
+-  float mapUnitsPerPixel = extent.width() / mResolution;
+-  extent.grow( mapUnitsPerPixel / 2 );
+-  // but make sure not to go beyond the root tile's full extent (returns invalid values)
+-  QgsRectangle rootTileExtent = mTilingScheme.tileToExtent( 0, 0, 0 );
+-  extent = extent.intersect( rootTileExtent );
++  const QgsRectangle extent = heightMapExtent( nodeId );
+ 
+   QFutureWatcher<QByteArray> *fw = new QFutureWatcher<QByteArray>( nullptr );
+   connect( fw, &QFutureWatcher<QByteArray>::finished, this, [this, fw]() { mJobs.remove( fw ); } );
+@@ -161,33 +159,71 @@ void QgsDemHeightMapGenerator::waitForFinished()
+   }
+ }
+ 
+-void QgsDemHeightMapGenerator::lazyLoadDtmCoarseData( int res, const QgsRectangle &rect )
++QgsRectangle QgsDemHeightMapGenerator::heightMapExtent( const QgsChunkNodeId &nodeId ) const
+ {
+-  QMutexLocker locker( &mLazyLoadDtmCoarseDataMutex );
+-  if ( !mDtmCoarseRasterBlock )
+-  {
+-    mDtmCoarseRasterBlock.reset( mClonedProvider->block( 1, rect, res, res ) );
+-  }
++  // extend the rect by half-pixel on each side? to get the values in "corners"
++  QgsRectangle extent = mTilingScheme.tileToExtent( nodeId );
++  float mapUnitsPerPixel = extent.width() / mResolution;
++  extent.grow( mapUnitsPerPixel / 2 );
++  // but make sure not to go beyond the root tile's full extent (returns invalid values)
++  QgsRectangle rootTileExtent = mTilingScheme.tileToExtent( 0, 0, 0 );
++  return extent.intersect( rootTileExtent );
+ }
+ 
+-float QgsDemHeightMapGenerator::heightAt( double x, double y )
++float QgsDemHeightMapGenerator::heightAt( double x, double y, int level )
+ {
+   if ( !mClonedProvider )
+     return std::numeric_limits<float>::quiet_NaN(); // TODO: calculate heights for online DTM
+ 
+-  // TODO: this is quite a primitive implementation: better to use heightmaps currently in use
+-  int res = 1024;
+-  lazyLoadDtmCoarseData( res, mDtmExtent );
+-
+-  int cellX = ( int ) ( ( x - mDtmExtent.xMinimum() ) / mDtmExtent.width() * res + .5f );
+-  int cellY = ( int ) ( ( mDtmExtent.yMaximum() - y ) / mDtmExtent.height() * res + .5f );
+-  cellX = std::clamp( cellX, 0, res - 1 );
+-  cellY = std::clamp( cellY, 0, res - 1 );
+-
+-  bool isNoData = false;
+-  const double val = mDtmCoarseRasterBlock->valueAndNoData( cellY, cellX, isNoData );
+-
+-  return isNoData ? std::numeric_limits<float>::quiet_NaN() : static_cast<float>( val );
++  // The heightmap of the tile holding the position, read as for rendering the tile: in the
++  // terrain's CRS, reprojected from the DEM's own CRS where they differ.
++  level = std::clamp( level, 0, 30 );
++  float tileX = 0;
++  float tileY = 0;
++  mTilingScheme.mapToTile( QgsPointXY( x, y ), level, tileX, tileY );
++  const int lastTile = ( 1 << level ) - 1;
++  const QgsChunkNodeId nodeId( level, std::clamp( static_cast<int>( std::floor( tileX ) ), 0, lastTile ), std::clamp( static_cast<int>( std::floor( tileY ) ), 0, lastTile ) );
++  const QgsRectangle extent = heightMapExtent( nodeId );
++
++  QMutexLocker locker( &mHeightQueryMutex );
++  const QString key = nodeId.text();
++  QByteArray *heightMap = mHeightQueryTiles.object( key );
++  if ( !heightMap )
++  {
++    // readDtmData() takes the provider
++    QByteArray data = readDtmData( mClonedProvider->clone(), extent, mResolution, mTilingScheme.crs(), mTilingScheme.fullExtent() );
++    if ( data.size() != static_cast<qsizetype>( mResolution ) * mResolution * static_cast<qsizetype>( sizeof( float ) ) )
++      return std::numeric_limits<float>::quiet_NaN();
++    heightMap = new QByteArray( std::move( data ) );
++    mHeightQueryTiles.insert( key, heightMap );
++  }
++  const float *heights = reinterpret_cast<const float *>( heightMap->constData() );
++
++  // Bilinear interpolation between the centers of the heightmap's cells, leaving out those without data
++  const double col = std::clamp( ( x - extent.xMinimum() ) / extent.width() * mResolution - 0.5, 0.0, mResolution - 1.0 );
++  const double row = std::clamp( ( extent.yMaximum() - y ) / extent.height() * mResolution - 0.5, 0.0, mResolution - 1.0 );
++  const int col0 = static_cast<int>( col );
++  const int row0 = static_cast<int>( row );
++  const int col1 = std::min( col0 + 1, mResolution - 1 );
++  const int row1 = std::min( row0 + 1, mResolution - 1 );
++  const double fx = col - col0;
++  const double fy = row - row0;
++
++  double sum = 0;
++  double weightSum = 0;
++  const auto addCell = [&]( int r, int c, double weight ) {
++    const float height = heights[r * mResolution + c];
++    if ( weight > 0 && !std::isnan( height ) )
++    {
++      sum += weight * height;
++      weightSum += weight;
++    }
++  };
++  addCell( row0, col0, ( 1 - fx ) * ( 1 - fy ) );
++  addCell( row0, col1, fx * ( 1 - fy ) );
++  addCell( row1, col0, ( 1 - fx ) * fy );
++  addCell( row1, col1, fx * fy );
++  return weightSum > 0 ? static_cast<float>( sum / weightSum ) : std::numeric_limits<float>::quiet_NaN();
+ }
+ 
+ /// @endcond
+diff --git a/src/3d/terrain/qgsdemterraintileloader_p.h b/src/3d/terrain/qgsdemterraintileloader_p.h
+index 35fb9d52316..0a6c83b765f 100644
+--- a/src/3d/terrain/qgsdemterraintileloader_p.h
++++ b/src/3d/terrain/qgsdemterraintileloader_p.h
+@@ -34,6 +34,7 @@
+ #include "qgsrectangle.h"
+ #include "qgstilingscheme.h"
+ 
++#include <QCache>
+ #include <QElapsedTimer>
+ #include <QFutureWatcher>
+ #include <QMutex>
+@@ -42,7 +43,6 @@
+ 
+ class QgsRasterDataProvider;
+ class QgsRasterLayer;
+-class QgsRasterBlock;
+ class QgsCoordinateTransformContext;
+ class QgsTerrainGenerator;
+ class QgsTerrainDownloader;
+@@ -71,12 +71,17 @@ class QgsDemHeightMapGenerator : public QObject
+     //! Returns resolution(number of height values on each side of tile)
+     int resolution() const { return mResolution; }
+ 
+-    //! returns height at given position (in terrain's CRS)
+-    float heightAt( double x, double y );
++    /**
++     * Returns the height at the given position, in the terrain's CRS, or NaN where the DEM has no data.
++     *
++     * The height is interpolated from the heightmap of the tile at the given \a level of the tiling
++     * scheme that contains the position, read as for rendering that tile.
++     */
++    float heightAt( double x, double y, int level );
+ 
+   private:
+-    //! dtm raster layer's extent in layer crs
+-    const QgsRectangle mDtmExtent;
++    //! Returns the extent read for the heightmap of a tile
++    QgsRectangle heightMapExtent( const QgsChunkNodeId &nodeId ) const;
+ 
+     //! cloned provider to be used in worker thread
+     std::unique_ptr<QgsRasterDataProvider> mClonedProvider;
+@@ -89,10 +94,9 @@ class QgsDemHeightMapGenerator : public QObject
+ 
+     QHash<QFutureWatcher<QByteArray> *, QFuture<QByteArray>> mJobs;
+ 
+-    void lazyLoadDtmCoarseData( int res, const QgsRectangle &rect );
+-    mutable QMutex mLazyLoadDtmCoarseDataMutex;
+-    //! used for height queries
+-    std::unique_ptr<QgsRasterBlock> mDtmCoarseRasterBlock;
++    //! Heightmaps read for height queries, by tile
++    QCache<QString, QByteArray> mHeightQueryTiles;
++    QMutex mHeightQueryMutex;
+ 
+     QgsCoordinateTransformContext mTransformContext;
+ };
