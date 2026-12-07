@@ -17,6 +17,7 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QGuiApplication>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLayout>
 #include <QMainWindow>
@@ -43,6 +44,14 @@ KadasSidePanelHost::KadasSidePanelHost( Edge edge, QWidget *parent )
   setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Expanding );
 
   setFeatures( QDockWidget::NoDockWidgetFeatures );
+
+  // Even without features, a dock keeps an (empty) title bar that pushes the
+  // panel below the top of the map canvas. Replace it with a zero-height
+  // widget; the empty layout gives it a valid 0x0 size hint.
+  QWidget *titleBar = new QWidget( this );
+  QHBoxLayout *titleBarLayout = new QHBoxLayout( titleBar );
+  titleBarLayout->setContentsMargins( 0, 0, 0, 0 );
+  setTitleBarWidget( titleBar );
 
   setObjectName( edge == Edge::Left ? QStringLiteral( "KadasSidePanelHostLeft" ) : QStringLiteral( "KadasSidePanelHostRight" ) );
 
