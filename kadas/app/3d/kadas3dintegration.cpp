@@ -211,11 +211,25 @@ Kadas3DMapCanvasWidget *Kadas3DIntegration::createNewMapCanvas3D( const QString 
   map->setOutputDpi( QGuiApplication::primaryScreen()->logicalDotsPerInch() );
   map->setRendererUsage( Qgis::RendererUsage::View );
 
+  // Set the final terrain before the scene exists. Replacing it afterwards deletes the
+  // terrain generator while layer chunk loaders may still query its heights from worker
+  // threads, which crashes (use after free in QgsDemHeightMapGenerator::heightAt).
+  std::unique_ptr<QgsAbstractTerrainSettings> terrainSettings;
+  const QString heightLayerId = QgsProject::instance()->readEntry( "Heightmap", "layer" );
+  if ( QgsRasterLayer *heightLayer = qobject_cast<QgsRasterLayer *>( QgsProject::instance()->mapLayer( heightLayerId ) ) )
   {
-    std::unique_ptr<QgsAbstractTerrainSettings> terrainSettings( map->terrainSettings()->clone() );
-    terrainSettings->setMaximumScreenError( 2.0 );
-    map->setTerrainSettings( terrainSettings.release() );
+    auto demTerrainSettings = std::make_unique<QgsDemTerrainSettings>();
+    demTerrainSettings->setLayer( heightLayer );
+    demTerrainSettings->setResolution( 32 );
+    demTerrainSettings->setSkirtHeight( 1000 );
+    terrainSettings = std::move( demTerrainSettings );
   }
+  else
+  {
+    terrainSettings.reset( map->terrainSettings()->clone() );
+  }
+  terrainSettings->setMaximumScreenError( 2.0 );
+  map->setTerrainSettings( terrainSettings.release() );
 
   connect( QgsProject::instance(), &QgsProject::transformContextChanged, map, [map] { map->setTransformContext( QgsProject::instance()->transformContext() ); } );
 
@@ -228,18 +242,6 @@ Kadas3DMapCanvasWidget *Kadas3DIntegration::createNewMapCanvas3D( const QString 
   const Qgis::VerticalAxisInversion axisInversion = settings.enumValue( QStringLiteral( "map3d/axisInversion" ), Qgis::VerticalAxisInversion::WhenDragging, QgsSettings::App );
   if ( canvasWidget->mapCanvas3D()->cameraController() )
     canvasWidget->mapCanvas3D()->cameraController()->setVerticalAxisInversion( axisInversion );
-
-
-  QString heightLayerId = QgsProject::instance()->readEntry( "Heightmap", "layer" );
-  QgsRasterLayer *heightLayer = qobject_cast<QgsRasterLayer *>( QgsProject::instance()->mapLayer( heightLayerId ) );
-  if ( heightLayer )
-  {
-    auto demTerrainSettings = std::make_unique<QgsDemTerrainSettings>();
-    demTerrainSettings->setLayer( qobject_cast<QgsRasterLayer *>( heightLayer ) );
-    demTerrainSettings->setResolution( 32 );
-    demTerrainSettings->setSkirtHeight( 1000 );
-    map->setTerrainSettings( demTerrainSettings.release() );
-  }
 
   return canvasWidget;
 }

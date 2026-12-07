@@ -48,13 +48,19 @@ project.
 
     static void ensure3DRenderer( QgsAnnotationLayer *layer );
 %Docstring
-Gives ``layer`` a 3D renderer, so that its items (text, markers and
-pictures) show as billboards in 3D map views. Annotation layers render
-nothing in 3D without one.
+Gives ``layer`` the 3D representation its items show up in.
 
-Does nothing for parametric layers, or when ``layer`` already carries a
-renderer, so a configuration restored from a project is never
-overwritten.
+Text, marker and picture items show as billboards, through an annotation
+3D renderer. That renderer draws no other item type, and a layer
+carrying any 3D renderer is left out of the map draped onto the terrain,
+so lines, polygons and MilX symbols on such a layer vanish from 3D map
+views. A layer holding any of those gets no 3D renderer, and loses an
+annotation 3D renderer it had: the whole layer is draped onto the
+terrain instead.
+
+Does nothing for parametric layers. A layer that only holds billboard
+items and already carries a renderer keeps it, so a configuration
+restored from a project is not overwritten.
 %End
 
     static void prepareLayerForSave( QgsAnnotationLayer *layer );

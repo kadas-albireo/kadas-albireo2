@@ -1,6 +1,10 @@
 set(TESTS
-    testkadasannotationcontrollers.cpp testkadasannotationlayerlock.cpp
-    testkadasannotationshadows.cpp testkadasmapitemtooltip.cpp
+    testkadasannotation3drenderer.cpp
+    testkadasannotationcontrollers.cpp
+    testkadasannotationlayerlock.cpp
+    testkadasannotationshadows.cpp
+    testkadasmapitemtooltip.cpp
+    testkadasmilx3dbillboards.cpp
     testkadasprojectmigration.cpp
 )
 
