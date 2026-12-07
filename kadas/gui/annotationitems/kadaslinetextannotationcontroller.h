@@ -36,7 +36,7 @@ class KADAS_GUI_EXPORT KadasLineTextAnnotationController : public KadasAnnotatio
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
     bool isEmpty( const QgsAnnotationItem *item ) const override;
 

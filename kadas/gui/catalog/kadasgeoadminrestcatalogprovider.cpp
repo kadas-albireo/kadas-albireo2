@@ -16,8 +16,6 @@
 #include <QDomDocument>
 #include <QDomElement>
 #include <QDomNodeList>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkRequest>
 #include <QUrlQuery>
 #include <QNetworkReply>
@@ -25,6 +23,7 @@
 #include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgssettings.h>
 
+#include "kadas/core/kadaslogger.h"
 #include "kadas/gui/kadascatalogbrowser.h"
 #include "kadas/gui/catalog/kadasgeoadminrestcatalogprovider.h"
 
@@ -35,6 +34,9 @@ KadasGeoAdminRestCatalogProvider::KadasGeoAdminRestCatalogProvider( const QStrin
 
 void KadasGeoAdminRestCatalogProvider::load()
 {
+  // The categories of a previous load must not be used if the catalog fails to load or has changed
+  mLayersEntriesMap.clear();
+
   QUrl url( mBaseUrl );
   QString lang = Kadas::locale( true );
   QUrlQuery query( url );
@@ -42,7 +44,8 @@ void KadasGeoAdminRestCatalogProvider::load()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
+  QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished );
 }
 
@@ -53,12 +56,14 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   reply->deleteLater();
   if ( reply->error() != QNetworkReply::NoError )
   {
+    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    reportReplyError( reply );
     emit finished();
     return;
   }
-  QJsonDocument doc;
-
-  QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+  // On failure the layers of the capabilities are still listed, as uncategorized
+  QVariantMap rootMap;
+  parseJsonReply( reply, QStringLiteral( "catalog" ), rootMap );
   QVariantList topCategories = rootMap.value( "results" ).toMap().value( "root" ).toMap().value( "children" ).toList();
   int topCategoriesIndice = 0;
 
@@ -100,7 +105,8 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-  QNetworkReply *replyWMS = QgsNetworkAccessManager::instance()->get( req );
+  KadasDebugMsgLevel( QString( "Requesting catalog capabilities from %1" ).arg( redactedUrl( url ) ), 2 );
+  QNetworkReply *replyWMS = sendRequest( req );
   replyWMS->setProperty( "url", url );
   connect( replyWMS, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished );
 }
@@ -113,14 +119,14 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   QString url = reply->property( "url" ).toString();
   if ( reply->error() != QNetworkReply::NoError )
   {
+    KadasDebugError( QString( "Error retrieving catalog from %1: %2" ).arg( redactedUrl( reply->request().url() ), redactedErrorString( reply ) ) );
+    reportReplyError( reply );
     emit finished();
     return;
   }
 
   QDomDocument doc;
-  doc.setContent( reply->readAll() );
-
-  if ( doc.isNull() )
+  if ( !parseCapabilitiesReply( reply, QStringLiteral( "catalog capabilities" ), QStringLiteral( "WMS_Capabilities" ), doc ) )
   {
     emit finished();
     return;
@@ -134,7 +140,7 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
   for ( int i = 0, n = layerItems.size(); i < n; ++i )
   {
     QDomNode layerItem = layerItems.at( i );
-    QMimeData *mimeData;
+    QMimeData *mimeData = nullptr;
     QString title = layerItem.firstChildElement( "Title" ).text();
     QString layerBodId = layerItem.firstChildElement( "Name" ).text();
 
@@ -145,7 +151,11 @@ void KadasGeoAdminRestCatalogProvider::replyWMSGeoAdminFinished()
       continue;
     }
 
-    parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData );
+    if ( !parseWMSLayerCapabilities( layerItem, title, imgFormats, parentCrs, url, "", QString(), mimeData ) )
+    {
+      KadasDebugMsgLevel( QString( "Layer '%1' of %2 skipped, it has no CRS" ).arg( layerBodId, redactedUrl( QUrl( url ) ) ), 1 );
+      continue;
+    }
 
     QStandardItem *parent;
     ResultEntry entry = mLayersEntriesMap.value( layerBodId );

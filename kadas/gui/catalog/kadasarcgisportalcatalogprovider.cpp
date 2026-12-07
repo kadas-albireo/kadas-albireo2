@@ -14,12 +14,14 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
+
 #include <QDir>
 #include <QDomDocument>
 #include <QDomNode>
 #include <QImageReader>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QNetworkCookie>
+#include <QNetworkCookieJar>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QUrlQuery>
@@ -64,6 +66,13 @@ void KadasArcGisPortalCatalogProvider::load()
 {
   mLayers.clear();
 
+  // The config only exists once a token url or OAuth2 was set up, i.e. not with agstoken cookie authentication
+  mAuthConfigExists = !mAuthId.isEmpty() && QgsApplication::authManager()->configIds().contains( mAuthId );
+  if ( !mAuthId.isEmpty() && !mAuthConfigExists )
+  {
+    KadasDebugMsgLevel( QString( "Auth config %1 does not exist, the catalog requests are sent without it" ).arg( mAuthId ), 1 );
+  }
+
   mPendingTasks = 1;
   QUrl url( mBaseUrl );
   QString lang = Kadas::locale( true ).toUpper();
@@ -73,9 +82,65 @@ void KadasArcGisPortalCatalogProvider::load()
   url.setQuery( query );
   QNetworkRequest req( url );
   req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-  QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  updateNetworkRequest( req );
+  KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( req.url() ) ), 1 );
+  QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::replyFinished );
+}
+
+void KadasArcGisPortalCatalogProvider::updateNetworkRequest( QNetworkRequest &req ) const
+{
+  if ( mAuthConfigExists && !QgsApplication::authManager()->updateNetworkRequest( req, mAuthId ) )
+  {
+    KadasDebugError( QString( "Could not add the authentication of auth config %1 to the request to %2, the request is sent unauthenticated" ).arg( mAuthId, redactedUrl( req.url() ) ) );
+  }
+}
+
+QString KadasArcGisPortalCatalogProvider::sentAuthentication( QNetworkReply *reply )
+{
+  // Only the scheme of an authorization header is logged, a header without scheme is the credential itself
+  const auto headerScheme = [reply]( const QByteArray &name ) {
+    const QByteArray value = reply->request().rawHeader( name ).trimmed();
+    const int schemeEnd = value.indexOf( ' ' );
+    return value.isEmpty() ? QStringLiteral( "none" ) : schemeEnd > 0 ? QString::fromLatin1( value.left( schemeEnd ) ) : QStringLiteral( "present (no scheme)" );
+  };
+  // Set by the auth config of the EsriToken method
+  const QString esriAuth = headerScheme( "X-Esri-Authorization" );
+  const QString auth = headerScheme( "Authorization" );
+  const QString tokenParameter = QUrlQuery( reply->request().url() ).hasQueryItem( "token" ) ? QStringLiteral( "yes" ) : QStringLiteral( "no" );
+  // The cookie jar adds its cookies while sending, they are not part of reply->request(). The portal login stores the token as agstoken cookie
+  bool agsTokenCookie = false;
+  if ( QNetworkCookieJar *jar = reply->manager() ? reply->manager()->cookieJar() : nullptr )
+  {
+    const QList<QNetworkCookie> cookies = jar->cookiesForUrl( reply->request().url() );
+    agsTokenCookie = std::any_of( cookies.cbegin(), cookies.cend(), []( const QNetworkCookie &cookie ) { return cookie.name() == "agstoken"; } );
+  }
+  return QStringLiteral( "Authorization: %1, X-Esri-Authorization: %2, token parameter: %3, agstoken cookie for url: %4" )
+    .arg( auth, esriAuth, tokenParameter, agsTokenCookie ? QStringLiteral( "yes" ) : QStringLiteral( "no" ) );
+}
+
+bool KadasArcGisPortalCatalogProvider::replySucceeded( QNetworkReply *reply, const QString &what, bool reportError )
+{
+  if ( reply->error() == QNetworkReply::NoError )
+  {
+    return true;
+  }
+
+  // Details needed to tell apart why a server refuses a request, never the credentials themselves
+  const QString sentAuth = sentAuthentication( reply );
+  const QString challenge = QString::fromLatin1( reply->rawHeader( "WWW-Authenticate" ) );
+  const QString protocol = reply->attribute( QNetworkRequest::Http2WasUsedAttribute ).toBool() ? QStringLiteral( "HTTP/2" ) : QStringLiteral( "HTTP/1.1" );
+  // Qt error strings embed the full request url (i.e. "Error transferring <url> - server replied: ..."), servers may echo it in the body
+  const QList<QUrl> urls { reply->request().url(), reply->url() };
+  const QString errorString = redactedText( reply->errorString(), urls );
+  const QString body = redactedText( QString::fromUtf8( reply->readAll().left( 300 ) ).simplified(), urls );
+  KadasDebugError( QString( "Error retrieving %1 from %2: %3 (HTTP status %4, %5, sent %6, WWW-Authenticate: '%7', reply: '%8')" )
+                     .arg( what, redactedUrl( reply->request().url() ), errorString, reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toString(), protocol, sentAuth, challenge, body ) );
+  if ( reportError )
+  {
+    reportReplyError( reply );
+  }
+  return false;
 }
 
 void KadasArcGisPortalCatalogProvider::replyFinished()
@@ -87,9 +152,15 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
   QString nextStart;
   QString num;
 
-  if ( reply->error() == QNetworkReply::NoError )
+  if ( replySucceeded( reply, QStringLiteral( "catalog" ) ) )
   {
-    QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+    QVariantMap rootMap;
+    if ( parseJsonReply( reply, QStringLiteral( "catalog" ), rootMap ) && jsonReplySucceeded( rootMap, reply, QStringLiteral( "catalog" ) ) )
+    {
+      KadasDebugMsgLevel(
+        QString( "Received %1 catalog entries from %2 (total %3)" ).arg( QString::number( rootMap["results"].toList().size() ), redactedUrl( reqUrl ), QString::number( rootMap["total"].toInt() ) ), 1
+      );
+    }
 
     for ( const QVariant &resultData : rootMap["results"].toList() )
     {
@@ -121,7 +192,8 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
       mLayers[id][resultMap["type"].toString().toLower()] = entry;
     }
 
-    if ( rootMap["nextStart"].toInt() >= 0 && rootMap["num"].toInt() >= 0 )
+    // nextStart is -1 on the last page. It is missing on error replies, which must not be paged further.
+    if ( rootMap.contains( "nextStart" ) && rootMap.contains( "num" ) && rootMap["nextStart"].toInt() >= 0 && rootMap["num"].toInt() >= 0 )
     {
       lastRequest = false;
       nextStart = rootMap["nextStart"].toString();
@@ -131,6 +203,7 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
   reply->deleteLater();
   if ( lastRequest )
   {
+    KadasDebugMsgLevel( QString( "Catalog listing complete, loading details of %1 layers" ).arg( mLayers.size() ), 1 );
     QStringList typeOrder = { "vector tile service", "wmts", "map service", "wms" };
     int pos = 0;
     for ( const QString &entry : mServicePreference.split( "," ) )
@@ -176,8 +249,9 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
     reqUrl.setQuery( query );
     QNetworkRequest req( reqUrl );
     req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
-    QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
-    QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+    updateNetworkRequest( req );
+    KadasDebugMsgLevel( QString( "Requesting next catalog page from %1" ).arg( redactedUrl( reqUrl ) ), 2 );
+    QNetworkReply *reply = sendRequest( req );
     connect( reply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::replyFinished );
   }
 }
@@ -195,8 +269,8 @@ void KadasArcGisPortalCatalogProvider::readWMTSDetail( const ResultEntry &entry 
 {
   mPendingTasks += 1;
   QNetworkRequest req( entry.detailUrl );
-  QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  updateNetworkRequest( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "entry", QVariant::fromValue<void *>( reinterpret_cast<void *>( new ResultEntry( entry ) ) ) );
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::readWMTSCapabilities );
 }
@@ -204,17 +278,33 @@ void KadasArcGisPortalCatalogProvider::readWMTSDetail( const ResultEntry &entry 
 void KadasArcGisPortalCatalogProvider::readWMTSCapabilities()
 {
   QNetworkReply *reply = qobject_cast<QNetworkReply *>( QObject::sender() );
+  reply->deleteLater();
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
-  QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
+  const QString what = QString( "WMTS details of catalog entry '%1'" ).arg( entry->title );
+  if ( !replySucceeded( reply, what ) )
+  {
+    delete entry;
+    endTask();
+    return;
+  }
+  QVariantMap rootMap;
+  if ( !parseJsonReply( reply, what, rootMap ) || !jsonReplySucceeded( rootMap, reply, what ) )
+  {
+    delete entry;
+    endTask();
+    return;
+  }
   QString layerIdentifier = rootMap["wmtsInfo"].toMap()["layerIdentifier"].toString();
 
   QString WMTSCapUrl = QString( entry->url ).replace( QRegularExpression( "/WMTS/.*$" ), "/WMTS/WMTSCapabilities.xml" );
   QNetworkRequest req( ( QUrl( WMTSCapUrl ) ) );
-  QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
-  QNetworkReply *capReply = QgsNetworkAccessManager::instance()->get( req );
+  updateNetworkRequest( req );
+  QNetworkReply *capReply = sendRequest( req );
   capReply->setProperty( "entry", QVariant::fromValue<void *>( reinterpret_cast<void *>( entry ) ) );
   capReply->setProperty( "layeridentifier", layerIdentifier );
-  KadasDebugMsgLevel( QString( "Reading WMTS capabilities %1 for layer %2" ).arg( WMTSCapUrl ).arg( layerIdentifier ), 2 );
+  // The url of the request may have been altered, i.e. by the token injection of KadasApplication
+  capReply->setProperty( "url", WMTSCapUrl );
+  KadasDebugMsgLevel( QString( "Reading WMTS capabilities %1 for layer %2" ).arg( redactedUrl( QUrl( WMTSCapUrl ) ), layerIdentifier ), 2 );
   connect( capReply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo );
 }
 
@@ -224,12 +314,13 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
   reply->deleteLater();
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
   QString layerIdentifier = reply->property( "layeridentifier" ).toString();
+  const QString url = reply->property( "url" ).toString();
   QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
 
-  if ( reply->error() == QNetworkReply::NoError )
+  const QString what = QString( "WMTS capabilities of catalog entry '%1'" ).arg( entry->title );
+  QDomDocument doc;
+  if ( replySucceeded( reply, what ) && parseCapabilitiesReply( reply, what, QStringLiteral( "Capabilities" ), doc ) )
   {
-    QDomDocument doc;
-    doc.setContent( reply->readAll() );
     if ( !doc.isNull() )
     {
       QDomNodeList layerItems = doc.firstChildElement( "Capabilities" ).firstChildElement( "Contents" ).elementsByTagName( "Layer" );
@@ -245,9 +336,13 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
       {
         QMap<QString, QString> tileMatrixSetMap = parseWMTSTileMatrixSets( doc );
         QMimeData *mimeData = nullptr;
-        parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, reply->request().url().toString(), "", QString( "&referer=%1" ).arg( referer ), entry->title, layerIdentifier, mAuthId, mimeData );
+        parseWMTSLayerCapabilities( layerItem, tileMatrixSetMap, url, "", QString( "&referer=%1" ).arg( referer ), entry->title, layerIdentifier, mAuthId, mimeData );
         QStringList sortIndices = entry->sortIndices.split( "/" );
         mBrowser->addItem( getCategoryItem( entry->category.split( "/" ), sortIndices ), entry->title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
+      }
+      else
+      {
+        KadasDebugMsgLevel( QString( "Layer '%1' of catalog entry '%2' not found in WMTS capabilities %3" ).arg( layerIdentifier, entry->title, redactedUrl( reply->request().url() ) ), 1 );
       }
     }
   }
@@ -260,8 +355,8 @@ void KadasArcGisPortalCatalogProvider::readWMSDetail( const ResultEntry &entry )
 {
   mPendingTasks += 1;
   QNetworkRequest req( entry.detailUrl );
-  QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
-  QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
+  updateNetworkRequest( req );
+  QNetworkReply *reply = sendRequest( req );
   reply->setProperty( "entry", QVariant::fromValue<void *>( reinterpret_cast<void *>( new ResultEntry( entry ) ) ) );
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::readWMSCapabilities );
 }
@@ -269,21 +364,34 @@ void KadasArcGisPortalCatalogProvider::readWMSDetail( const ResultEntry &entry )
 void KadasArcGisPortalCatalogProvider::readWMSCapabilities()
 {
   QNetworkReply *reply = qobject_cast<QNetworkReply *>( QObject::sender() );
+  reply->deleteLater();
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
-  QVariantMap rootMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-  QVariantList layers = rootMap["layers"].toList();
+  const QString what = QString( "WMS details of catalog entry '%1'" ).arg( entry->title );
+  // Without details the root layer of the service is listed, so a failure here is only logged and does not make the catalog incomplete
   QString layerName;
-  if ( !layers.isEmpty() )
+  if ( replySucceeded( reply, what, false ) )
   {
-    layerName = layers[0].toMap()["name"].toString();
+    QVariantMap rootMap;
+    if ( parseJsonReply( reply, what, rootMap, false ) && jsonReplySucceeded( rootMap, reply, what, false ) )
+    {
+      const QVariantList layers = rootMap["layers"].toList();
+      if ( !layers.isEmpty() )
+      {
+        layerName = layers[0].toMap()["name"].toString();
+      }
+    }
+  }
+  if ( layerName.isEmpty() )
+  {
+    KadasDebugMsgLevel( QString( "No layer name in the WMS details of catalog entry '%1', using the root layer of the service" ).arg( entry->title ), 1 );
   }
 
   QNetworkRequest req( QUrl( entry->url + "?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0" ) );
-  QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
-  QNetworkReply *capReply = QgsNetworkAccessManager::instance()->get( req );
+  updateNetworkRequest( req );
+  QNetworkReply *capReply = sendRequest( req );
   capReply->setProperty( "entry", QVariant::fromValue<void *>( reinterpret_cast<void *>( entry ) ) );
   capReply->setProperty( "layername", layerName );
-  KadasDebugMsgLevel( QString( "Reading WMS capabilities %1 for layer %2" ).arg( req.url().toString() ).arg( layerName ), 2 );
+  KadasDebugMsgLevel( QString( "Reading WMS capabilities %1 for layer %2" ).arg( redactedUrl( req.url() ), layerName ), 2 );
   connect( capReply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo );
 }
 
@@ -295,10 +403,10 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo()
   QString layerName = reply->property( "layername" ).toString();
   QString url = entry->url;
 
-  if ( reply->error() == QNetworkReply::NoError )
+  const QString what = QString( "WMS capabilities of catalog entry '%1'" ).arg( entry->title );
+  QDomDocument doc;
+  if ( replySucceeded( reply, what ) && parseCapabilitiesReply( reply, what, QStringLiteral( "WMS_Capabilities" ), doc ) )
   {
-    QDomDocument doc;
-    doc.setContent( reply->readAll() );
     QStringList imgFormats = parseWMSFormats( doc );
     QStringList parentCrs;
 
@@ -330,6 +438,10 @@ void KadasArcGisPortalCatalogProvider::readWMSCapabilitiesDo()
       QStringList sortIndices = entry->sortIndices.split( "/" );
       mBrowser->addItem( getCategoryItem( entry->category.split( "/" ), sortIndices ), entry->title, sortIndices.isEmpty() ? -1 : sortIndices.last().toInt(), true, mimeData );
     }
+    else
+    {
+      KadasDebugMsgLevel( QString( "Layer '%1' of catalog entry '%2' not found in WMS capabilities %3, or it has no CRS" ).arg( layerName, entry->title, redactedUrl( reply->request().url() ) ), 1 );
+    }
   }
 
   delete entry;
@@ -357,7 +469,8 @@ void KadasArcGisPortalCatalogProvider::readAMSCapabilities( const ResultEntry &e
   QUrl url( entry.url + "?f=json" );
 
   QNetworkRequest req( url );
-  QgsApplication::authManager()->updateNetworkRequest( req, mAuthId );
+  updateNetworkRequest( req );
+  KadasDebugMsgLevel( QString( "Reading map service capabilities %1 for catalog entry '%2'" ).arg( redactedUrl( req.url() ), entry.title ), 2 );
   QNetworkReply *reply = nam->get( req );
   reply->setProperty( "entry", QVariant::fromValue<void *>( reinterpret_cast<void *>( new ResultEntry( entry ) ) ) );
   connect( reply, &QNetworkReply::finished, this, &KadasArcGisPortalCatalogProvider::readAMSCapabilitiesDo );
@@ -370,13 +483,12 @@ void KadasArcGisPortalCatalogProvider::readAMSCapabilitiesDo()
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
   QString url = entry->url;
 
-  if ( reply->error() == QNetworkReply::NoError )
+  const QString what = QString( "map service capabilities of catalog entry '%1'" ).arg( entry->title );
+  if ( replySucceeded( reply, what ) )
   {
-    QVariantMap serviceInfoMap = QJsonDocument::fromJson( reply->readAll() ).object().toVariantMap();
-
-    if ( !serviceInfoMap["error"].isNull() )
+    QVariantMap serviceInfoMap;
+    if ( !parseJsonReply( reply, what, serviceInfoMap ) || !jsonReplySucceeded( serviceInfoMap, reply, what ) )
     {
-      // Something went wrong
       delete entry;
       endTask();
       return;
@@ -444,14 +556,14 @@ void KadasArcGisPortalCatalogProvider::readAMSCapabilitiesDo()
     {
       mimeDataUri.layerType = "vector";
       mimeDataUri.providerKey = "arcgisfeatureserver";
-      mimeDataUri.uri = QString( "crs='%1' url='%2' authcfg=%3" ).arg( crs.authid() ).arg( url ).arg( mAuthId );
+      mimeDataUri.uri = QString( "crs='%1' url='%2' authcfg=%3" ).arg( crs.authid(), url, mAuthId );
     }
     else
     {
       mimeDataUri.layerType = "raster";
       mimeDataUri.providerKey = "arcgismapserver";
       QString format = filteredEncodings.isEmpty() || filteredEncodings.contains( "png32" ) ? "png32" : filteredEncodings.values().front();
-      mimeDataUri.uri = QString( "crs='%1' format='%2' url='%3' layer='0' authcfg=%4" ).arg( crs.authid() ).arg( format ).arg( url ).arg( mAuthId );
+      mimeDataUri.uri = QString( "crs='%1' format='%2' url='%3' layer='0' authcfg=%4" ).arg( crs.authid(), format, url, mAuthId );
     }
 
     QMimeData *mimeData = QgsMimeDataUtils::encodeUriList( QgsMimeDataUtils::UriList() << mimeDataUri );
@@ -471,7 +583,7 @@ void KadasArcGisPortalCatalogProvider::addVTSlayer( const ResultEntry &entry )
 {
   QString gdiBaseUrl = QgsSettings().value( "kadas/gdiBaseUrl" ).toString();
   QString styleUrl = QString( "%1/sharing/rest/content/items/%2/resources/styles/root.json" ).arg( gdiBaseUrl, entry.id );
-  QString metadataUrl = QStringLiteral( "%1/home/item.html?id=%2" ).arg( gdiBaseUrl ).arg( entry.id );
+  QString metadataUrl = QStringLiteral( "%1/home/item.html?id=%2" ).arg( gdiBaseUrl, entry.id );
   QgsMimeDataUtils::Uri mimeDataUri;
   mimeDataUri.layerType = "vector";
   mimeDataUri.providerKey = "arcgisvectortileservice";

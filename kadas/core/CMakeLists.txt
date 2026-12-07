@@ -6,6 +6,7 @@ set(kadas_core_SRC
     kadasfileserver.cpp
     kadasguidegridutils.cpp
     kadaslatlontoutm.cpp
+    kadaslayerutils.cpp
     kadassettingstree.cpp
     kadasstatehistory.cpp
 )
@@ -20,6 +21,7 @@ set(kadas_core_HDR
     kadasguidegridutils.h
     kadaslatlontoutm.h
     kadaslogger.h
+    kadaslayerutils.h
     kadaspluginlayer.h
     kadassettingstree.h
     kadasstatehistory.h

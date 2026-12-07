@@ -61,6 +61,7 @@
 
 #include "kadas/core/kadas.h"
 #include "kadas/core/kadassettingstree.h"
+#include "kadas/core/kadaslogger.h"
 #include "kadas/gui/kadascataloglayersource.h"
 #include "kadas/gui/kadascatalogpreview.h"
 #include "kadas/gui/kadasclipboard.h"
@@ -476,10 +477,35 @@ void KadasMainWindow::init()
       KadasArcGisPortalCatalogProvider *portalprovider = new KadasArcGisPortalCatalogProvider( url, mCatalogBrowser, params, KadasPortalAuth::ESRI_AUTH_CFG_ID );
       mCatalogBrowser->addProvider( portalprovider );
     }
+    else
+    {
+      if ( !catalogUri.isEmpty() )
+      {
+        KadasDebugError(
+          QString( "Ignoring catalog with unknown type '%1': %2" ).arg( type, KadasCatalogProvider::redactedText( catalogUri, { QUrl( url ), QUrl::fromEncoded( "?" + catalogUri.toLocal8Bit() ) } ) )
+        );
+      }
+      continue;
+    }
+    KadasDebugMsgLevel( QString( "Added catalog provider of type %1 for %2" ).arg( type, KadasCatalogProvider::redactedUrl( QUrl( url ) ) ), 2 );
   }
 
   connect( mCatalogBrowser, &KadasCatalogBrowser::layerSelected, this, [this]( const QgsMimeDataUtils::Uri &uri, const QString &metadataUrl, const QVariantList &sublayers ) {
     addCatalogLayer( uri, metadataUrl, sublayers );
+  } );
+  connect( mCatalogBrowser, &KadasCatalogBrowser::loadFinished, this, [this]( bool empty, int errorCount, const QString &firstError ) {
+    if ( errorCount == 0 )
+    {
+      return;
+    }
+    if ( empty )
+    {
+      mInfoBar->pushWarning( tr( "Catalog" ), tr( "The catalog could not be loaded: %1. See the message log for details." ).arg( firstError ) );
+    }
+    else
+    {
+      mInfoBar->pushWarning( tr( "Catalog" ), tr( "The catalog is incomplete, %n request(s) failed: %1. See the message log for details.", nullptr, errorCount ).arg( firstError ) );
+    }
   } );
 
   // Parented to the canvas so its overlay item is torn down while the canvas
@@ -1372,8 +1398,18 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
     return;
   }
   QgsAbstractDataSourceWidget *dialog = provider->createDataSourceWidget( this, QgsGuiUtils::ModalDialogFlags, QgsProviderRegistry::WidgetMode::Standalone );
+  if ( !dialog )
+  {
+    return;
+  }
   dialog->setMapCanvas( mMapCanvas );
   dialog->setAttribute( Qt::WA_DeleteOnClose );
+  // Source select widgets are designed to be embedded in QGIS' data source manager, which provides the
+  // outer padding, so their top-level layout has zero margins. Restore the style's dialog margins when standalone.
+  if ( QLayout *layout = dialog->layout() )
+  {
+    layout->unsetContentsMargins();
+  }
   QString sourceProvider = provider->providerKey();
   // TODO
   //  connect(dialog, &QgsAbstractDataSourceWidget::addDatabaseLayers, kApp, &KadasApplication::addDatabaseLayers);
@@ -1390,7 +1426,11 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
       case Qgis::LayerType::VectorTile:
         kApp->addVectorTileLayer( uri, baseName );
         break;
+      case Qgis::LayerType::TiledScene:
+        kApp->addTiledSceneLayer( uri, baseName, providerKey );
+        break;
       default:
+        kApp->mainWindow()->messageBar()->pushWarning( tr( "Add layer" ), tr( "Layer type not supported" ) );
         break;
     }
   } );
@@ -1790,7 +1830,8 @@ void KadasMainWindow::addLocalPicture()
   QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
 
   QPair<QString, QgsAnnotationLayer *> pair = kApp->addImageItem( filename );
-  mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
+  if ( pair.second )
+    mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
 }
 
 void KadasMainWindow::addRemotePicture()
@@ -1850,7 +1891,8 @@ void KadasMainWindow::addRemotePicture()
     tempfile.flush();
 
     QPair<QString, QgsAnnotationLayer *> pair = kApp->addImageItem( tempfile.fileName() );
-    mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
+    if ( pair.second )
+      mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
     break;
   }
 }

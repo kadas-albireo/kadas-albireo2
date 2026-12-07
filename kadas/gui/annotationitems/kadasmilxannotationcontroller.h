@@ -31,7 +31,7 @@ class KADAS_GUI_EXPORT KadasMilxAnnotationController : public KadasAnnotationIte
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 
     QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const override;
 

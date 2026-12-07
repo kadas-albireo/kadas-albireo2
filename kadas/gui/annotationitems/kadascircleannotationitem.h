@@ -36,9 +36,9 @@ class KADAS_GUI_EXPORT KadasCircleAnnotationItem : public QgsAnnotationPolygonIt
     QString type() const override;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
-    KadasCircleAnnotationItem *clone() const override;
+    KadasCircleAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasCircleAnnotationItem *create();
+    static KadasCircleAnnotationItem *create() SIP_FACTORY;
 
     QgsPointXY center() const { return mCenter; }
     QgsPointXY ringPoint() const { return mRingPoint; }

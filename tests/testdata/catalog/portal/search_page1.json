@@ -1,0 +1,10 @@
+{
+  "total": 3,
+  "start": 1,
+  "num": 2,
+  "nextStart": 3,
+  "results": [
+    { "id": "wms1", "type": "WMS", "title": "Nested WMS", "url": "{{BASE}}/arcgis/services/Svc/MapServer/WMSServer", "tags": [] },
+    { "id": "vts1", "type": "Vector Tile Service", "title": "Vector tiles", "url": "{{BASE}}/arcgis/rest/services/VT/VectorTileServer", "tags": [] }
+  ]
+}

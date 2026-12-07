@@ -55,9 +55,9 @@ class KADAS_GUI_EXPORT KadasMilxAnnotationItem : public QgsAnnotationItem
     void render( QgsRenderContext &context, QgsFeedback *feedback ) override;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
-    KadasMilxAnnotationItem *clone() const override;
+    KadasMilxAnnotationItem *clone() const override SIP_FACTORY;
 
-    static KadasMilxAnnotationItem *create();
+    static KadasMilxAnnotationItem *create() SIP_FACTORY;
 
     /**
      * Write this item as a `<MilXGraphic>` DOM element (legacy MilXly schema).
@@ -69,7 +69,7 @@ class KADAS_GUI_EXPORT KadasMilxAnnotationItem : public QgsAnnotationItem
      * Construct a \c KadasMilxAnnotationItem from a `<MilXGraphic>` element.
      * \a crst projects source coordinates to EPSG:4326; caller takes ownership.
      */
-    static KadasMilxAnnotationItem *fromMilx( const QDomElement &itemElement, const QgsCoordinateTransform &crst, int symbolSize );
+    static KadasMilxAnnotationItem *fromMilx( const QDomElement &itemElement, const QgsCoordinateTransform &crst, int symbolSize ) SIP_FACTORY;
 
     /**
      * Serialize all `kadas:milx` items in \a annoLayer into \a milxLayerEl as a

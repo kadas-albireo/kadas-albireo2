@@ -30,7 +30,7 @@ class KADAS_GUI_EXPORT KadasGpxWaypointAnnotationController : public KadasMarker
 
     QString itemType() const override;
     QString itemName() const override;
-    QgsAnnotationItem *createItem() const override;
+    QgsAnnotationItem *createItem() const override SIP_FACTORY;
 };
 
 #endif // KADASGPXWAYPOINTANNOTATIONCONTROLLER_H

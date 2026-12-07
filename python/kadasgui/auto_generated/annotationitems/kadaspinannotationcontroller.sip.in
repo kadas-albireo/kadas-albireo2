@@ -26,7 +26,7 @@ Controller for KadasPinAnnotationItem (type id "kadas:pin").
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
@@ -35,7 +35,7 @@ Controller for KadasPinAnnotationItem (type id "kadas:pin").
     virtual QString tooltip( const QgsAnnotationItem *item, const QgsCoordinateReferenceSystem &itemCrs ) const;
 
 
-    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
+    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const /Factory/;
 
     virtual QStringList shadowIds( const QgsAnnotationItem *item ) const;
 

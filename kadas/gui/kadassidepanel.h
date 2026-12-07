@@ -47,7 +47,13 @@ class KADAS_GUI_EXPORT KadasSidePanel : public QFrame
 {
     Q_OBJECT
   public:
-    KadasSidePanel( QgsMapCanvas *canvas, KadasSidePanelHost::Edge edge = KadasSidePanelHost::Edge::Right );
+    /**
+     * Creates the panel and docks it into the host on the canvas window. The
+     * host takes ownership, so from Python the object is not deleted when the
+     * last reference goes away: call deleteLater() to undock it, as C++ tools
+     * delete theirs.
+     */
+    KadasSidePanel( QgsMapCanvas *canvas SIP_TRANSFERTHIS, KadasSidePanelHost::Edge edge = KadasSidePanelHost::Edge::Right );
     ~KadasSidePanel() override;
 
     //! Adds the first row: a bold title and a close button (emits closeRequested()).

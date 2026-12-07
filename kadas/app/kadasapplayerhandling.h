@@ -31,6 +31,7 @@ class QgsRasterLayer;
 class QgsMeshLayer;
 class QgsPluginLayer;
 class QgsVectorTileLayer;
+class QgsTiledSceneLayer;
 
 /**
  * Contains logic related to general layer handling in QGIS app.
@@ -108,6 +109,16 @@ class KadasAppLayerHandling
      * if the \a uri does not result in a valid point cloud layer.
      */
     static QgsPointCloudLayer *addPointCloudLayer( const QString &uri, const QString &baseName, const QString &provider, bool showWarningOnInvalid = true );
+
+    /**
+     * Adds a tiled scene layer from a given \a uri and \a provider.
+     *
+     * The \a baseName parameter will be used as the layer name (and shown in the map legend).
+     *
+     * If \a showWarningOnInvalid layers is TRUE then a user facing warning will be raised
+     * if the \a uri does not result in a valid tiled scene layer.
+     */
+    static QgsTiledSceneLayer *addTiledSceneLayer( const QString &uri, const QString &baseName, const QString &provider, bool showWarningOnInvalid = true );
 
     /**
      * Adds a plugin layer from a given \a uri and \a provider.

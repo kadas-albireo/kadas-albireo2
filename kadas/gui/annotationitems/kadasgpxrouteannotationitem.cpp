@@ -20,8 +20,10 @@
 #include <QPainter>
 #include <QPainterPath>
 
+#include <qgis/qgsclipper.h>
 #include <qgis/qgscoordinatetransform.h>
 #include <qgis/qgscurve.h>
+#include <qgis/qgsfeedback.h>
 #include <qgis/qgslinestring.h>
 #include <qgis/qgslinesymbol.h>
 #include <qgis/qgslinesymbollayer.h>
@@ -34,7 +36,7 @@
 
 
 KadasGpxRouteAnnotationItem::KadasGpxRouteAnnotationItem( QgsCurve *curve )
-  : QgsAnnotationLineItem( curve )
+  : QgsAnnotationLineItem( curve ? curve : new QgsLineString() )
 {
   setZIndex( KadasAnnotationZIndex::GpxRoute );
   mLabelFont.setPointSize( 10 );
@@ -67,15 +69,16 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
   if ( !curve || curve->numPoints() < 2 )
     return;
 
+  const double dpiScale = KadasAnnotationItemController::outputDpiScale( context );
   QFont font = mLabelFont;
-  font.setPointSizeF( font.pointSizeF() * KadasAnnotationItemController::outputDpiScale( context ) );
+  font.setPointSizeF( font.pointSizeF() * dpiScale );
   QFontMetrics metrics( font );
   const QSize labelSize = metrics.size( 0, mName );
 
   QPainterPath path;
   path.addText( QPointF( 0, 0 ), font, mName );
 
-  const double interval = labelSize.width() + 150;
+  const double interval = labelSize.width() + 150 * dpiScale;
   double walkDist = 0;
 
   QColor labelColor = mLabelColor.isValid() ? mLabelColor : ( symbol() ? symbol()->color() : QColor( Qt::yellow ) );
@@ -98,9 +101,22 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
     screenPoints << context.mapToPixel().transform( pt ).toQPointF();
   }
 
+  // Only label the part of each segment that is on screen, padded by a label width so labels straddling the edge still show.
+  // A context without an output size (mapWidth() == 0) is not clipped.
+  const QgsMapToPixel &m2p = context.mapToPixel();
+  const bool clipToView = m2p.mapWidth() > 0 && m2p.mapHeight() > 0;
+  const double margin = labelSize.width() + labelSize.height();
+  const double visibleXMin = -margin;
+  const double visibleXMax = m2p.mapWidth() + margin;
+  const double visibleYMin = -margin;
+  const double visibleYMax = m2p.mapHeight() + margin;
+
   QPainter *painter = context.painter();
   for ( int i = 0, n = screenPoints.size(); i < n - 1; ++i )
   {
+    if ( context.renderingStopped() || ( feedback && feedback->isCanceled() ) )
+      return;
+
     const QPointF &p1 = screenPoints[i];
     const QPointF &p2 = screenPoints[i + 1];
     const double dx = p2.x() - p1.x();
@@ -108,7 +124,28 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
     const double dist = std::sqrt( dx * dx + dy * dy );
     if ( dist <= 0 )
       continue;
-    while ( walkDist < dist )
+
+    // Distances along the segment where it enters and leaves the visible area.
+    double visibleFrom = 0;
+    double visibleTo = dist;
+    if ( clipToView )
+    {
+      double x0 = p1.x(), y0 = p1.y(), x1 = p2.x(), y1 = p2.y();
+      if ( QgsClipper::clipLineSegment( visibleXMin, visibleXMax, visibleYMin, visibleYMax, x0, y0, x1, y1 ) )
+      {
+        visibleFrom = std::hypot( x0 - p1.x(), y0 - p1.y() );
+        visibleTo = std::hypot( x1 - p1.x(), y1 - p1.y() );
+      }
+      else
+      {
+        visibleFrom = visibleTo = dist;
+      }
+    }
+    // Skip the label positions before the visible part, keeping the spacing.
+    if ( walkDist < visibleFrom )
+      walkDist += std::ceil( ( visibleFrom - walkDist ) / interval ) * interval;
+
+    while ( walkDist < visibleTo )
     {
       QPointF dir( dx / dist, dy / dist );
       double angle = std::atan2( dir.y(), dir.x() ) / M_PI * 180.;
@@ -126,7 +163,7 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
       painter->translate( pos );
       painter->rotate( angle );
       painter->setBrush( QBrush( strokeColor ) );
-      painter->setPen( QPen( bufferColor, 2 ) );
+      painter->setPen( QPen( bufferColor, 2 * dpiScale ) );
       painter->drawPath( path );
       painter->setBrush( QBrush( labelColor ) );
       painter->setPen( Qt::NoPen );
@@ -135,6 +172,9 @@ void KadasGpxRouteAnnotationItem::render( QgsRenderContext &context, QgsFeedback
 
       walkDist += interval;
     }
+    // Skip the label positions after the visible part.
+    if ( walkDist < dist )
+      walkDist += std::ceil( ( dist - walkDist ) / interval ) * interval;
     walkDist -= dist;
   }
 }

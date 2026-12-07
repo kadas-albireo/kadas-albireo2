@@ -83,7 +83,9 @@
 #include "kadas/app/devtools/kadasdevelopertoolsdockwidget.h"
 #include "kadas/app/auth/kadasportalauth.h"
 #include "kadas/core/kadas.h"
+#include "kadas/core/kadaslayerutils.h"
 #include "kadas/core/kadassettingstree.h"
+#include "kadas/gui/kadascatalogprovider.h"
 #include "kadas/gui/kadasattributetabledialog.h"
 #include "kadas/gui/kadasclipboard.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontrollers.h"
@@ -627,17 +629,27 @@ QgsPointCloudLayer *KadasApplication::addPointCloudLayer( const QString &uri, co
   return KadasAppLayerHandling::addPointCloudLayer( uri, baseName, providerKey, !quiet );
 }
 
+QgsTiledSceneLayer *KadasApplication::addTiledSceneLayer( const QString &uri, const QString &baseName, const QString &providerKey, bool quiet )
+{
+  return KadasAppLayerHandling::addTiledSceneLayer( uri, baseName, providerKey, !quiet );
+}
+
 QPair<QString, QgsAnnotationLayer *> KadasApplication::addImageItem( const QString &filename ) const
 {
-  const QString attachedPath = QgsProject::instance()->createAttachedFile( QFileInfo( filename ).fileName() );
-  QFile( attachedPath ).remove();
-  QFile( filename ).copy( attachedPath );
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
-
   const bool isSvg = filename.endsWith( QLatin1String( ".svg" ), Qt::CaseInsensitive );
   const Qgis::PictureFormat format = isSvg ? Qgis::PictureFormat::SVG : Qgis::PictureFormat::Raster;
   const KadasAnnotationLayerRegistry::StandardLayer standardLayer = isSvg ? KadasAnnotationLayerRegistry::StandardLayer::SymbolsLayer : KadasAnnotationLayerRegistry::StandardLayer::PicturesLayer;
   QgsAnnotationLayer *layer = KadasAnnotationLayerRegistry::getOrCreateAnnotationLayer( standardLayer );
+  if ( KadasLayerUtils::isLocked( layer ) )
+  {
+    mMainWindow->messageBar()->pushMessage( KadasLayerUtils::lockedMessage( layer ), Qgis::Info, mMainWindow->messageTimeout() );
+    return {};
+  }
+
+  const QString attachedPath = QgsProject::instance()->createAttachedFile( QFileInfo( filename ).fileName() );
+  QFile( attachedPath ).remove();
+  QFile( filename ).copy( attachedPath );
+  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
 
   const QgsCoordinateTransform canvasToLayer( mMainWindow->mapCanvas()->mapSettings().destinationCrs(), layer->crs(), QgsProject::instance()->transformContext() );
   const QgsPointXY center = canvasToLayer.transform( mMainWindow->mapCanvas()->extent().center() );
@@ -1389,6 +1401,12 @@ QgsMapTool *KadasApplication::paste( QgsPointXY *mapPos )
   QgsCoordinateReferenceSystem mapCrs = canvas->mapSettings().destinationCrs();
   if ( KadasClipboard::instance()->hasFormat( "image/svg+xml" ) )
   {
+    QgsAnnotationLayer *layer = KadasAnnotationLayerRegistry::getOrCreateAnnotationLayer( KadasAnnotationLayerRegistry::StandardLayer::SymbolsLayer );
+    if ( KadasLayerUtils::isLocked( layer ) )
+    {
+      displayMessage( KadasLayerUtils::lockedMessage( layer ) );
+      return nullptr;
+    }
     const QMimeData *mimeData = QApplication::clipboard()->mimeData();
     QString filename = QgsProject::instance()->createAttachedFile( "pasted_image.svg" );
     QFile file( filename );
@@ -1396,7 +1414,6 @@ QgsMapTool *KadasApplication::paste( QgsPointXY *mapPos )
     {
       file.write( mimeData->data( "image/svg+xml" ) );
       file.close();
-      QgsAnnotationLayer *layer = KadasAnnotationLayerRegistry::getOrCreateAnnotationLayer( KadasAnnotationLayerRegistry::StandardLayer::SymbolsLayer );
       const QgsCoordinateTransform mapToLayer( mapCrs, layer->crs(), QgsProject::instance()->transformContext() );
       const QgsPointXY layerPos = mapToLayer.transform( pastePos );
       auto *item = new QgsAnnotationPictureItem( Qgis::PictureFormat::SVG, filename, QgsRectangle( layerPos.x(), layerPos.y(), layerPos.x(), layerPos.y() ) );
@@ -1425,9 +1442,14 @@ QgsMapTool *KadasApplication::paste( QgsPointXY *mapPos )
         image = qvariant_cast<QImage>( mimeData->imageData() );
       if ( image.isNull() )
         return nullptr;
+      QgsAnnotationLayer *layer = KadasAnnotationLayerRegistry::getOrCreateAnnotationLayer( KadasAnnotationLayerRegistry::StandardLayer::PicturesLayer );
+      if ( KadasLayerUtils::isLocked( layer ) )
+      {
+        displayMessage( KadasLayerUtils::lockedMessage( layer ) );
+        return nullptr;
+      }
       QString filename = QgsProject::instance()->createAttachedFile( "pasted_image.png" );
       image.save( filename );
-      QgsAnnotationLayer *layer = KadasAnnotationLayerRegistry::getOrCreateAnnotationLayer( KadasAnnotationLayerRegistry::StandardLayer::PicturesLayer );
       const QgsCoordinateTransform mapToLayer( mapCrs, layer->crs(), QgsProject::instance()->transformContext() );
       const QgsPointXY layerPos = mapToLayer.transform( pastePos );
       auto *item = new QgsAnnotationPictureItem( Qgis::PictureFormat::Raster, filename, QgsRectangle( layerPos.x(), layerPos.y(), layerPos.x(), layerPos.y() ) );
@@ -1487,6 +1509,11 @@ void KadasApplication::handleItemPicked( const KadasFeaturePicker::PickResult &r
 {
   if ( !result.annotationLayer )
   {
+    return;
+  }
+  if ( KadasLayerUtils::isLocked( result.annotationLayer ) )
+  {
+    displayMessage( KadasLayerUtils::lockedMessage( result.annotationLayer ) );
     return;
   }
   if ( result.annotationItemId.isEmpty() )
@@ -1744,12 +1771,10 @@ void KadasApplication::preprocessNetworkRequest( QNetworkRequest *request )
   {
     return;
   }
-  KadasDebugMsgLevel( QString( "preprocessNetworkRequest: got url %1" ).arg( url.url() ), 2 );
   // Extract the token from the esri_auth cookie, if such cookie exists in the pool
   const QList<QNetworkCookie> cookies = nam->cookieJar()->cookiesForUrl( request->url() );
   for ( const QNetworkCookie &cookie : cookies )
   {
-    KadasDebugMsgLevel( QString( "preprocessNetworkRequest: got cookie %1 for url %2" ).arg( QString::fromUtf8( cookie.toRawForm() ) ).arg( url.url() ), 2 );
     QByteArray data = QUrl::fromPercentEncoding( cookie.toRawForm() ).toLocal8Bit();
     if ( data.startsWith( "agstoken=" ) )
     {
@@ -1760,7 +1785,7 @@ void KadasApplication::preprocessNetworkRequest( QNetworkRequest *request )
         query.addQueryItem( "token", tokenMatch.captured( 1 ) );
         url.setQuery( query );
         request->setUrl( url );
-        KadasDebugMsgLevel( QString( "preprocessNetworkRequest: url altered to %1" ).arg( url.toString() ), 2 );
+        KadasDebugMsgLevel( QString( "preprocessNetworkRequest: url altered to %1" ).arg( KadasCatalogProvider::redactedUrl( url ) ), 2 );
         break;
       }
     }
