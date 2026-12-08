@@ -338,6 +338,10 @@ bool KadasSidePanelHost::eventFilter( QObject *watched, QEvent *event )
     else if ( mArmedAnchor.valid && !mApplying )
     {
       // Re-anchor after QGIS has handled the resize and updated the output size.
+      // Hold the thaw until then: the dock can keep growing over several layout
+      // passes, and a settle timer firing first would disarm the anchor and
+      // leave the map at the extent QGIS kept, i.e. zoomed out.
+      mSettleTimer->stop();
       QMetaObject::invokeMethod( this, &KadasSidePanelHost::applyArmedAnchor, Qt::QueuedConnection );
     }
   }
@@ -367,7 +371,11 @@ void KadasSidePanelHost::applyArmedAnchor()
 
   const QSize outputSize = mCanvas->mapSettings().outputSize();
   if ( outputSize.isEmpty() )
+  {
+    // Nothing to anchor against, but the settle timer may be stopped: thaw.
+    mSettleTimer->start();
     return;
+  }
 
   // Keep the scale and the anchored edge fixed; the vertical extent is
   // unchanged because the panel only affects the canvas width.
