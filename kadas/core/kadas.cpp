@@ -323,8 +323,8 @@ void Kadas::setGdalEnvVar( const char *name, const std::optional<QString> &value
   {
     // Setting cleared: put back what the variable held before KADAS set it, and leave alone
     // a variable KADAS did not set
-    const auto it = sValuesBefore.constFind( name );
-    if ( it == sValuesBefore.constEnd() )
+    const auto it = sValuesBefore.find( name );
+    if ( it == sValuesBefore.end() )
     {
       return;
     }
