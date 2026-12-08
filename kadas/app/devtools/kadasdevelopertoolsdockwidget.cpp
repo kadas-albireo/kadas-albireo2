@@ -3,9 +3,12 @@
 
 #include <qgis/qgsnetworklogger.h>
 #include <qgis/qgsnetworkloggerpanelwidget.h>
-#include <qgis/qgssettingstreewidget.h>
+#include <qgis/qgssettingstree.h>
+
+#include "kadas/core/kadassettingstree.h"
 
 #include "kadasdevelopertoolsdockwidget.h"
+#include "kadassettingseditorwidget.h"
 
 KadasDeveloperToolsDockWidget::KadasDeveloperToolsDockWidget( QgsNetworkLogger *networkLogger, QWidget *parent )
   : QDockWidget( parent )
@@ -21,9 +24,9 @@ KadasDeveloperToolsDockWidget::KadasDeveloperToolsDockWidget( QgsNetworkLogger *
   mNetworkLoggerPanelWidget = new QgsNetworkLoggerPanelWidget( mNetworkLogger, mTabWidget );
   mTabWidget->addTab( mNetworkLoggerPanelWidget, tr( "Network Logger" ) );
 
-  // Create and add advanced settings editor
-  mSettingsTreeWidget = new QgsSettingsTreeWidget( mTabWidget );
-  mTabWidget->addTab( mSettingsTreeWidget, tr( "Settings" ) );
+  // Kadas registers its settings in its own tree, apart from the QGIS one
+  mTabWidget->addTab( new KadasSettingsEditorWidget( KadasSettingsTree::treeRoot(), mTabWidget ), tr( "Kadas Settings" ) );
+  mTabWidget->addTab( new KadasSettingsEditorWidget( QgsSettingsTree::treeRoot(), mTabWidget ), tr( "QGIS Settings" ) );
 
   QDockWidget::setWidget( mTabWidget );
   QDockWidget::setStyleSheet( "#mToolbar { background-color: white }" );
@@ -32,7 +35,6 @@ KadasDeveloperToolsDockWidget::KadasDeveloperToolsDockWidget( QgsNetworkLogger *
 KadasDeveloperToolsDockWidget::~KadasDeveloperToolsDockWidget()
 {
   delete mNetworkLoggerPanelWidget;
-  delete mSettingsTreeWidget;
   delete mTabWidget;
 }
 
