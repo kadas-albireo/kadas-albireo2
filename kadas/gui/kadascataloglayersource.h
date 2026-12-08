@@ -25,6 +25,7 @@
 #include "kadas/gui/kadas_gui.h"
 
 class QgsCoordinateReferenceSystem;
+class QgsSettingsEntryString;
 
 /**
  * What a layer for a catalog entry is created from: the provider, the source
@@ -71,6 +72,9 @@ struct KADAS_GUI_EXPORT KadasCatalogLayerSource
      * QVariant for entries which carry no sublayers.
      */
     static KadasCatalogLayerSource resolve( const QString &providerKey, const QString &adjustedUri, const QVariant &sublayerId, const QString &name );
+
+    //! Image format adjustUri() picks when the entry supports it
+    static const QgsSettingsEntryString *settingsLastWmsImageEncoding SIP_SKIP;
 };
 
 #endif // KADASCATALOGLAYERSOURCE_H

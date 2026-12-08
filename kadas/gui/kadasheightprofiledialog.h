@@ -40,6 +40,10 @@ class QwtPlotPicker;
 
 class QgsRubberBand;
 class KadasMapToolHeightProfile;
+class QgsSettingsEntryDouble;
+class QgsSettingsEntryInteger;
+class QgsSettingsEntryVariant;
+class QgsSettingsTreeNode;
 
 
 class KADAS_GUI_EXPORT KadasHeightProfileDialog : public QDialog
@@ -73,6 +77,11 @@ class KADAS_GUI_EXPORT KadasHeightProfileDialog : public QDialog
 
   private:
     class ScaleDraw;
+    static QgsSettingsTreeNode *sTreeWindow;
+    static const QgsSettingsEntryVariant *settingsGeometry;
+    static const QgsSettingsEntryDouble *settingsObserverHeight;
+    static const QgsSettingsEntryDouble *settingsTargetHeight;
+    static const QgsSettingsEntryInteger *settingsSamples;
     enum HeightMode
     {
       HeightRelToGround,

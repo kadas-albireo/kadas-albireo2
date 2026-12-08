@@ -24,14 +24,15 @@
 #include <QUrlQuery>
 
 #include <qgis/qgscoordinatereferencesystem.h>
-#include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsmimedatautils.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgsnetworkaccessmanager.h>
+#include <qgis/qgssettingsentryimpl.h>
 
-#include "kadas/core/kadaslogger.h"
 #include "kadas/core/kadas.h"
-#include "kadas/gui/kadascatalogbrowser.h"
+#include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/catalog/kadasvbscatalogprovider.h"
+#include "kadas/gui/kadascatalogbrowser.h"
 
 KadasVBSCatalogProvider::KadasVBSCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser, const QMap<QString, QString> & /*params*/ )
   : KadasCatalogProvider( browser )
@@ -54,7 +55,7 @@ void KadasVBSCatalogProvider::load()
   query.addQueryItem( "timestamp", QString::number( QDateTime::currentSecsSinceEpoch() ) );
   url.setQuery( query );
   QNetworkRequest req( url );
-  req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
   QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasVBSCatalogProvider::replyFinished );
@@ -141,7 +142,7 @@ void KadasVBSCatalogProvider::readWMTSCapabilitiesDo()
   reply->deleteLater();
   EntryMap *entries = reinterpret_cast<EntryMap *>( reply->property( "entries" ).value<void *>() );
   const QString url = reply->property( "url" ).toString();
-  QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
+  QString referer = KadasSettingsTree::settingsSearchReferer->value();
 
   if ( reply->error() != QNetworkReply::NoError )
   {

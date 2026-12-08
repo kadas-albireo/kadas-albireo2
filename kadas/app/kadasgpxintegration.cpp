@@ -28,7 +28,9 @@
 #include <qgis/qgsmultilinestring.h>
 #include <qgis/qgsmultipoint.h>
 #include <qgis/qgsproject.h>
+#include <qgis/qgssettingsentryimpl.h>
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/annotationitems/kadasannotationcontrollerregistry.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontroller.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
@@ -103,13 +105,13 @@ void KadasGpxIntegration::toggleAnnotation( bool active, Variant variant )
 
 void KadasGpxIntegration::openGpx()
 {
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QStringList filenames = QFileDialog::getOpenFileNames( kApp->mainWindow(), tr( "Import GPX" ), lastDir, tr( "GPX Files (*.gpx)" ) );
   if ( filenames.isEmpty() )
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filenames[0] ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filenames[0] ).absolutePath() );
 
   QStringList errors;
   for ( const QString &filename : filenames )
@@ -257,13 +259,13 @@ void KadasGpxIntegration::saveGpx()
     return;
   }
 
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QString filename = QFileDialog::getSaveFileName( kApp->mainWindow(), tr( "Export to GPX" ), QDir( lastDir ).absoluteFilePath( selectedLayer->name() + ".gpx" ), tr( "GPX Files (*.gpx)" ) );
   if ( filename.isEmpty() )
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
   if ( !filename.endsWith( ".gpx", Qt::CaseInsensitive ) )
   {
     filename += ".gpx";

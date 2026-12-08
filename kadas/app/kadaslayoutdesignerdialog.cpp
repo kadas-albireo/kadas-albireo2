@@ -31,14 +31,14 @@
 #include <QWidgetAction>
 
 #include <qgis/qgsdockwidget.h>
-#include <qgis/qgsgui.h>
 #include <qgis/qgsfileutils.h>
+#include <qgis/qgsgui.h>
 #include <qgis/qgslayoutaddpagesdialog.h>
 #include <qgis/qgslayoutguidewidget.h>
 #include <qgis/qgslayoutimageexportoptionsdialog.h>
 #include <qgis/qgslayoutitemguiregistry.h>
-#include <qgis/qgslayoutitemslistview.h>
 #include <qgis/qgslayoutitemmap.h>
+#include <qgis/qgslayoutitemslistview.h>
 #include <qgis/qgslayoutitemwidget.h>
 #include <qgis/qgslayoutmanager.h>
 #include <qgis/qgslayoutmousehandles.h>
@@ -46,6 +46,7 @@
 #include <qgis/qgslayoutpdfexportoptionsdialog.h>
 #include <qgis/qgslayoutpropertieswidget.h>
 #include <qgis/qgslayoutruler.h>
+#include <qgis/qgslayoutundostack.h>
 #include <qgis/qgslayoutview.h>
 #include <qgis/qgslayoutviewtooladditem.h>
 #include <qgis/qgslayoutviewtooladdnodeitem.h>
@@ -54,20 +55,33 @@
 #include <qgis/qgslayoutviewtoolpan.h>
 #include <qgis/qgslayoutviewtoolselect.h>
 #include <qgis/qgslayoutviewtoolzoom.h>
-#include <qgis/qgslayoutundostack.h>
 #include <qgis/qgsmessagebar.h>
 #include <qgis/qgspanelwidget.h>
 #include <qgis/qgspanelwidgetstack.h>
 #include <qgis/qgsprintlayout.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsprojectviewsettings.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrycore.h>
 
 #include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadasapplication.h"
 #include "kadaslayoutappmenuprovider.h"
 #include "kadaslayoutdesignerdialog.h"
 #include "kadasmainwindow.h"
+
+QgsSettingsTreeNode *KadasLayoutDesignerDialog::sTreeLayoutDesigner = KadasSettingsTree::sTreeApp->createChildNode( QStringLiteral( "LayoutDesigner" ) );
+const QgsSettingsEntryBool *KadasLayoutDesignerDialog::settingsShowRulers
+  = new QgsSettingsEntryBool( QStringLiteral( "showRulers" ), sTreeLayoutDesigner, true, QStringLiteral( "Whether the layout designer shows rulers." ) );
+const QgsSettingsEntryVariant *KadasLayoutDesignerDialog::settingsGeometry
+  = new QgsSettingsEntryVariant( QStringLiteral( "geometry" ), sTreeLayoutDesigner, QByteArray(), QStringLiteral( "Geometry of the layout designer window." ) );
+const QgsSettingsEntryVariant *KadasLayoutDesignerDialog::settingsState
+  = new QgsSettingsEntryVariant( QStringLiteral( "state" ), sTreeLayoutDesigner, QByteArray(), QStringLiteral( "Toolbar and dock state of the layout designer window." ) );
+const QgsSettingsEntryString *KadasLayoutDesignerDialog::settingsLastTemplateDir
+  = new QgsSettingsEntryString( QStringLiteral( "lastComposerTemplateDir" ), KadasSettingsTree::sTreeApp, QDir::homePath(), QStringLiteral( "Last directory a layout template was loaded from or saved to." ) );
+const QgsSettingsEntryString *KadasLayoutDesignerDialog::settingsLastExportDir
+  = new QgsSettingsEntryString( QStringLiteral( "lastLayoutExportDir" ), KadasSettingsTree::sTreeApp, QDir::homePath(), QStringLiteral( "Last directory a layout was exported to." ) );
 
 
 //add some nice zoom levels for zoom comboboxes
@@ -93,8 +107,6 @@ KadasLayoutDesignerDialog::KadasLayoutDesignerDialog( QWidget *parent, Qt::Windo
   {
     initializeRegistry();
   }
-  QgsSettings settings;
-
   setupUi( this );
   mTitle = tr( "Kadas Layout Designer" );
 
@@ -125,7 +137,7 @@ KadasLayoutDesignerDialog::KadasLayoutDesignerDialog( QWidget *parent, Qt::Windo
   viewLayout->addWidget( mVerticalRuler, 1, 0 );
 
   //initial state of rulers
-  bool showRulers = settings.value( QStringLiteral( "LayoutDesigner/showRulers" ), true, QgsSettings::App ).toBool();
+  bool showRulers = settingsShowRulers->value();
   mActionShowRulers->setChecked( showRulers );
   mHorizontalRuler->setVisible( showRulers );
   mVerticalRuler->setVisible( showRulers );
@@ -683,8 +695,7 @@ void KadasLayoutDesignerDialog::showRulers( bool visible )
   mVerticalRuler->setVisible( visible );
   mRulerLayoutFix->setVisible( visible );
 
-  QgsSettings settings;
-  settings.setValue( QStringLiteral( "LayoutDesigner/showRulers" ), visible, QgsSettings::App );
+  settingsShowRulers->setValue( visible );
 }
 
 void KadasLayoutDesignerDialog::showGrid( bool visible )
@@ -976,8 +987,7 @@ void KadasLayoutDesignerDialog::undoRedoOccurredForItems( const QSet<QString> &i
 void KadasLayoutDesignerDialog::saveAsTemplate()
 {
   //show file dialog
-  QgsSettings settings;
-  QString lastSaveDir = settings.value( QStringLiteral( "lastComposerTemplateDir" ), QDir::homePath(), QgsSettings::App ).toString();
+  QString lastSaveDir = settingsLastTemplateDir->value();
   QString saveFileName = QFileDialog::getSaveFileName( this, tr( "Save template" ), lastSaveDir, tr( "Layout templates" ) + " (*.qpt *.QPT)" );
   if ( saveFileName.isEmpty() )
     return;
@@ -989,7 +999,7 @@ void KadasLayoutDesignerDialog::saveAsTemplate()
     QString saveFileNameWithSuffix = saveFileName.append( ".qpt" );
     saveFileInfo = QFileInfo( saveFileNameWithSuffix );
   }
-  settings.setValue( QStringLiteral( "lastComposerTemplateDir" ), saveFileInfo.absolutePath(), QgsSettings::App );
+  settingsLastTemplateDir->setValue( saveFileInfo.absolutePath() );
 
   QgsReadWriteContext context;
   context.setPathResolver( QgsProject::instance()->pathResolver() );
@@ -1004,8 +1014,7 @@ void KadasLayoutDesignerDialog::addItemsFromTemplate()
   if ( !currentLayout() )
     return;
 
-  QgsSettings settings;
-  QString openFileDir = settings.value( QStringLiteral( "lastComposerTemplateDir" ), QDir::homePath(), QgsSettings::App ).toString();
+  QString openFileDir = settingsLastTemplateDir->value();
   QString openFileString = QFileDialog::getOpenFileName( nullptr, tr( "Load template" ), openFileDir, tr( "Layout templates" ) + " (*.qpt *.QPT)" );
 
   if ( openFileString.isEmpty() )
@@ -1014,7 +1023,7 @@ void KadasLayoutDesignerDialog::addItemsFromTemplate()
   }
 
   QFileInfo openFileInfo( openFileString );
-  settings.setValue( QStringLiteral( "LastComposerTemplateDir" ), openFileInfo.absolutePath(), QgsSettings::App );
+  settingsLastTemplateDir->setValue( openFileInfo.absolutePath() );
 
   QFile templateFile( openFileString );
   if ( !templateFile.open( QIODevice::ReadOnly ) )
@@ -1395,23 +1404,20 @@ QgsLayoutView *KadasLayoutDesignerDialog::view()
 
 void KadasLayoutDesignerDialog::saveWindowState()
 {
-  QgsSettings settings;
-  settings.setValue( QStringLiteral( "LayoutDesigner/geometry" ), saveGeometry(), QgsSettings::App );
+  settingsGeometry->setValue( saveGeometry() );
   // store the toolbar/dock widget settings using Qt settings API
-  settings.setValue( QStringLiteral( "LayoutDesigner/state" ), saveState(), QgsSettings::App );
+  settingsState->setValue( saveState() );
 }
 
 void KadasLayoutDesignerDialog::restoreWindowState()
 {
   // restore the toolbar and dock widgets positions using Qt settings API
-  QgsSettings settings;
-
-  if ( !restoreState( settings.value( QStringLiteral( "LayoutDesigner/state" ), QByteArray() ).toByteArray() ) )
+  if ( !restoreState( settingsState->value().toByteArray() ) )
   {
     KadasDebugMsgLevel( QStringLiteral( "restore of layout UI state failed" ), 2 );
   }
   // restore window geometry
-  if ( !restoreGeometry( settings.value( QStringLiteral( "LayoutDesigner/geometry" ), QgsSettings::App ).toByteArray() ) )
+  if ( !restoreGeometry( settingsGeometry->value().toByteArray() ) )
   {
     KadasDebugMsgLevel( QStringLiteral( "restore of layout UI geometry failed" ), 2 );
     // default to 80% of screen size, at 10% from top left corner
@@ -1657,9 +1663,7 @@ QVector<double> KadasLayoutDesignerDialog::predefinedScales() const
   if ( !hasProjectScales || projectScales.isEmpty() )
   {
     // default to global map tool scales
-    QgsSettings settings;
-    QString scalesStr( settings.value( QStringLiteral( "Map/scales" ), Qgis::defaultProjectScales() ).toString() );
-    QStringList scales = scalesStr.split( ',' );
+    const QStringList scales = QgsSettingsRegistryCore::settingsMapScales->value();
 
     for ( auto scaleIt = scales.constBegin(); scaleIt != scales.constEnd(); ++scaleIt )
     {
@@ -1696,8 +1700,7 @@ QString KadasLayoutDesignerDialog::defaultExportPath() const
     return projectHome;
 
   // last priority - app setting last export folder, with homepath as backup
-  QgsSettings s;
-  return QgsFileUtils::findClosestExistingPath( s.value( QStringLiteral( "lastLayoutExportDir" ), QDir::homePath(), QgsSettings::App ).toString() );
+  return QgsFileUtils::findClosestExistingPath( settingsLastExportDir->value() );
 }
 
 void KadasLayoutDesignerDialog::setLastExportPath( const QString &path ) const
@@ -1710,7 +1713,7 @@ void KadasLayoutDesignerDialog::setLastExportPath( const QString &path ) const
     savePath = path;
 
   QgsProject::instance()->writeEntry( QStringLiteral( "Layouts" ), QStringLiteral( "/lastLayoutExportDir" ), savePath );
-  QgsSettings().setValue( QStringLiteral( "lastLayoutExportDir" ), savePath, QgsSettings::App );
+  settingsLastExportDir->setValue( savePath );
 }
 
 void KadasLayoutDesignerDialog::updateWindowTitle()

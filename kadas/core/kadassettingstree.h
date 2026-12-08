@@ -41,10 +41,36 @@ class KADAS_CORE_EXPORT KadasSettingsTree
     static inline QgsSettingsTreeNode *sTreePortal = treeRoot()->createChildNode( QStringLiteral( "portal" ) );
     static inline QgsSettingsTreeNode *sTreePlugins = treeRoot()->createChildNode( QStringLiteral( "plugins" ) );
     static inline QgsSettingsTreeNode *sTreeGpx = treeRoot()->createChildNode( QStringLiteral( "gpx" ) );
+    static inline QgsSettingsTreeNode *sTreeSearch = treeRoot()->createChildNode( QStringLiteral( "search" ) );
+    static inline QgsSettingsTreeNode *sTreeIamAuth = treeRoot()->createChildNode( QStringLiteral( "iamauth" ) );
+    static inline QgsSettingsTreeNode *sTreeMilx = treeRoot()->createChildNode( QStringLiteral( "milx" ) );
+    static inline QgsSettingsTreeNode *sTreeUi = treeRoot()->createChildNode( QStringLiteral( "UI" ) );
+    static inline QgsSettingsTreeNode *sTreeWindows = treeRoot()->createChildNode( QStringLiteral( "Windows" ) );
+    //! Settings stored by QgsSettings in its App section
+    static inline QgsSettingsTreeNode *sTreeApp = treeRoot()->createChildNode( QStringLiteral( "app" ) );
+    //! Kadas settings kept under the "Qgis" group inherited from QGIS 2
+    static inline QgsSettingsTreeNode *sTreeLegacyQgis = treeRoot()->createChildNode( QStringLiteral( "Qgis" ) );
 
-    //! Whether map tools display the numeric input widget while digitizing. Key preserved as "kadas/showNumericInput".
+    // Settings shared across libraries. Their keys are kept as they were, deployments set them in their settings files.
+
+    //! Whether map tools display the numeric input widget while digitizing.
     static inline QgsSettingsEntryBool *settingsShowNumericInput
-      = new QgsSettingsEntryBool( QStringLiteral( "show-numeric-input" ), sTreeKadas, false, QStringLiteral( "Whether map tools display the numeric input widget while digitizing." ) );
+      = new QgsSettingsEntryBool( QStringLiteral( "showNumericInput" ), sTreeKadas, false, QStringLiteral( "Whether map tools display the numeric input widget while digitizing." ) );
+    static inline const QgsSettingsEntryBool *settingsIsOffline
+      = new QgsSettingsEntryBool( QStringLiteral( "isOffline" ), sTreeKadas, false, QStringLiteral( "Whether the last connectivity check found Kadas offline." ) );
+    static inline const QgsSettingsEntryInteger *settingsMeasureDecimals
+      = new QgsSettingsEntryInteger( QStringLiteral( "measure_decimals" ), sTreeKadas, 2, QStringLiteral( "Number of decimals of measurements." ) );
+    static inline const QgsSettingsEntryString *settingsGdiBaseUrl = new QgsSettingsEntryString( QStringLiteral( "gdiBaseUrl" ), sTreeKadas, QString(), QStringLiteral( "Base URL of the GDI services." ) );
+    static inline const QgsSettingsEntryString *settingsSearchReferer
+      = new QgsSettingsEntryString( QStringLiteral( "referer" ), sTreeSearch, QStringLiteral( "http://localhost" ), QStringLiteral( "Referer header sent to search and catalog services." ) );
+    static inline const QgsSettingsEntryString *settingsLastImportExportDir
+      = new QgsSettingsEntryString( QStringLiteral( "lastImportExportDir" ), sTreeUi, QStringLiteral( "." ), QStringLiteral( "Last directory used to import or export files." ) );
+    static inline const QgsSettingsEntryInteger *settingsDefaultMeasureColorRed
+      = new QgsSettingsEntryInteger( QStringLiteral( "default_measure_color_red" ), sTreeLegacyQgis, 255, QStringLiteral( "Red component of the measurement color." ) );
+    static inline const QgsSettingsEntryInteger *settingsDefaultMeasureColorGreen
+      = new QgsSettingsEntryInteger( QStringLiteral( "default_measure_color_green" ), sTreeLegacyQgis, 0, QStringLiteral( "Green component of the measurement color." ) );
+    static inline const QgsSettingsEntryInteger *settingsDefaultMeasureColorBlue
+      = new QgsSettingsEntryInteger( QStringLiteral( "default_measure_color_blue" ), sTreeLegacyQgis, 0, QStringLiteral( "Blue component of the measurement color." ) );
 
 #endif
 

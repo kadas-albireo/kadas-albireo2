@@ -32,11 +32,20 @@
 
 #include <qgis/qgsmessagebar.h>
 #include <qgis/qgsnetworkaccessmanager.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
+
+#include "kadas/core/kadassettingstree.h"
 
 #include "kadasapplication.h"
 #include "kadasmainwindow.h"
 #include <iamauth/kadasiamauth.h>
+
+const QgsSettingsEntryString *KadasIamAuth::settingsLoginUrl
+  = new QgsSettingsEntryString( QStringLiteral( "loginurl" ), KadasSettingsTree::sTreeIamAuth, QString(), QStringLiteral( "URL of the IAM login page, IAM authentication is disabled when empty." ) );
+const QgsSettingsEntryString *KadasIamAuth::settingsLogoutUrl
+  = new QgsSettingsEntryString( QStringLiteral( "logouturl" ), KadasSettingsTree::sTreeIamAuth, QString(), QStringLiteral( "URL of the IAM logout page." ) );
+const QgsSettingsEntryString *KadasIamAuth::settingsCookieUrls
+  = new QgsSettingsEntryString( QStringLiteral( "cookieurls" ), KadasSettingsTree::sTreeIamAuth, QString(), QStringLiteral( "Semicolon separated URLs the IAM cookies are set for." ) );
 
 
 class StackedDialog : public QDialog
@@ -112,7 +121,7 @@ KadasIamAuth::KadasIamAuth( QToolButton *loginButton, QToolButton *logoutButton,
 {
   mLogoutButton->hide();
 #ifdef Q_OS_WIN
-  if ( QgsSettings().value( "/iamauth/loginurl", "" ).toString().isEmpty() )
+  if ( settingsLoginUrl->value().isEmpty() )
 #else
   if ( true )
 #endif
@@ -139,7 +148,7 @@ void KadasIamAuth::performLogin()
   mLoginDialog->resize( 1000, 480 );
 
   WebWidget *webWidget = new WebWidget();
-  webWidget->navigate( QgsSettings().value( "/iamauth/loginurl", "" ).toString() );
+  webWidget->navigate( settingsLoginUrl->value() );
   connect( webWidget, SIGNAL( NavigateComplete( QString ) ), this, SLOT( checkLoginComplete( QString ) ) );
   connect( webWidget, SIGNAL( NewWindow3( IDispatch **, bool &, uint, QString, QString ) ), this, SLOT( handleNewWindow( IDispatch **, bool &, uint, QString, QString ) ) );
   connect( webWidget, SIGNAL( WindowClosing( bool, bool & ) ), this, SLOT( handleWindowClose( bool, bool & ) ) );
@@ -169,7 +178,7 @@ void KadasIamAuth::checkLoginComplete( QString /*addr*/ )
         mLoginDialog->deleteLater();
         mLoginDialog = nullptr;
         QNetworkCookieJar *jar = QgsNetworkAccessManager::instance()->cookieJar();
-        QStringList cookieUrls = QgsSettings().value( "/iamauth/cookieurls", "" ).toString().split( ";" );
+        QStringList cookieUrls = settingsCookieUrls->value().split( ";" );
         for ( const QString &url : cookieUrls )
         {
           jar->setCookiesFromUrl( QList<QNetworkCookie>() << QNetworkCookie( cookie.toLocal8Bit() ), url );
@@ -210,7 +219,7 @@ void KadasIamAuth::handleWindowClose( bool /*isChild*/, bool & /*cancel*/ )
 
 void KadasIamAuth::performLogout()
 {
-  QString url = QgsSettings().value( "/iamauth/logouturl", "" ).toString();
+  QString url = settingsLogoutUrl->value();
   if ( url.isEmpty() )
   {
     return;
@@ -227,7 +236,7 @@ void KadasIamAuth::checkLogoutComplete()
   if ( reply->error() == QNetworkReply::NoError )
   {
     QNetworkCookieJar *jar = QgsNetworkAccessManager::instance()->cookieJar();
-    QStringList cookieUrls = QgsSettings().value( "/iamauth/cookieurls", "" ).toString().split( ";" );
+    QStringList cookieUrls = settingsCookieUrls->value().split( ";" );
     for ( const QString &url : cookieUrls )
     {
       QList<QNetworkCookie> cookies = jar->cookiesForUrl( url );

@@ -26,6 +26,7 @@ class QStandardItem;
 class QStandardItemModel;
 class QTreeView;
 class QgsFilterLineEdit;
+class QgsSettingsEntryString;
 
 #include "kadas/gui/milx/kadasmilxclient.h"
 
@@ -81,6 +82,8 @@ class KADAS_GUI_EXPORT KadasMilxLibrary : public QFrame
     void itemClicked( const QModelIndex &index );
 
   private:
+    static const QgsSettingsEntryString *settingsGalleryPath;
+
     QStandardItemModel *loadLibrary( const QSize &viewIconSize );
     static QStandardItem *addItem(
       QStandardItem *parent,

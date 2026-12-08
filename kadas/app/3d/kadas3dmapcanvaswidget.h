@@ -23,6 +23,7 @@
 
 #include "qgsdockablewidgethelper.h"
 #include "qgsrectangle.h"
+#include "qgssettingsentryenumflag.h"
 #include "qgssettingsentryimpl.h"
 
 #include "kadas/core/kadassettingstree.h"
@@ -56,6 +57,21 @@ class Kadas3DMapCanvasWidget : public QWidget
     static const inline QgsSettingsEntryBool *sSettingCanvasDocked = new QgsSettingsEntryBool( QStringLiteral( "canvas-docked" ), sTree3D, true );
     static const inline QgsSettingsEntryBool *sSettingLayerTreeVisible = new QgsSettingsEntryBool( QStringLiteral( "layer-tree-visible" ), sTree3D, false );
     static const inline QgsSettingsEntryBool *sSettingNavigationVisible = new QgsSettingsEntryBool( QStringLiteral( "navigation-visible" ), sTree3D, false );
+
+    // Default 3D view settings, under the QgsSettings App section where QGIS keeps them
+    static inline QgsSettingsTreeNode *sTreeMap3D = KadasSettingsTree::sTreeApp->createChildNode( QStringLiteral( "map3d" ) );
+    static const inline QgsSettingsEntryEnumFlag<Qgis::NavigationMode> *sSettingDefaultNavigation = new QgsSettingsEntryEnumFlag<
+      Qgis::NavigationMode>( QStringLiteral( "defaultNavigation" ), sTreeMap3D, Qgis::NavigationMode::TerrainBased, QStringLiteral( "Camera navigation mode of new 3D views." ) );
+    static const inline QgsSettingsEntryDouble *sSettingDefaultMovementSpeed
+      = new QgsSettingsEntryDouble( QStringLiteral( "defaultMovementSpeed" ), sTreeMap3D, 5, QStringLiteral( "Camera movement speed of new 3D views." ) );
+    static const inline QgsSettingsEntryEnumFlag<Qgis::Map3DProjectionType> *sSettingDefaultProjection = new QgsSettingsEntryEnumFlag<
+      Qgis::Map3DProjectionType>( QStringLiteral( "defaultProjection" ), sTreeMap3D, Qgis::Map3DProjectionType::Perspective, QStringLiteral( "Camera projection of new 3D views." ) );
+    static const inline QgsSettingsEntryInteger *sSettingDefaultFieldOfView
+      = new QgsSettingsEntryInteger( QStringLiteral( "defaultFieldOfView" ), sTreeMap3D, 45, QStringLiteral( "Camera field of view of new 3D views, in degrees." ) );
+    static const inline QgsSettingsEntryEnumFlag<Qgis::VerticalAxisInversion> *sSettingAxisInversion = new QgsSettingsEntryEnumFlag<
+      Qgis::VerticalAxisInversion>( QStringLiteral( "axisInversion" ), sTreeMap3D, Qgis::VerticalAxisInversion::WhenDragging, QStringLiteral( "When the vertical camera axis is inverted." ) );
+    static const inline QgsSettingsEntryDouble *sSettingGpuMemoryLimit
+      = new QgsSettingsEntryDouble( QStringLiteral( "gpuMemoryLimit" ), sTreeMap3D, 500.0, QStringLiteral( "Graphics memory a 3D layer may use, in MB." ) );
 
     Kadas3DMapCanvasWidget( const QString &name, bool isDocked );
 

@@ -52,6 +52,9 @@ class KadasTemporalController;
 class KadasSidePanelHost;
 class KadasCatalogPreview;
 class KadasRibbonSplitButton;
+class QgsSettingsEntryBool;
+class QgsSettingsEntryString;
+class QgsSettingsEntryVariant;
 struct KadasCatalogLayerSource;
 
 
@@ -167,6 +170,15 @@ class KadasMainWindow : public QMainWindow, private Ui::KadasWindowBase, private
     void setCatalogVisible( bool visible );
 
   private:
+    static const QgsSettingsEntryBool *settingsMapAntialiasing;
+    static const QgsSettingsEntryBool *settingsMapTileRendering;
+    static const QgsSettingsEntryInteger *settingsMapUpdateInterval;
+    static const QgsSettingsEntryBool *settingsEnableRenderCaching;
+    static const QgsSettingsEntryBool *settingsParallelRendering;
+    static const QgsSettingsEntryBool *settingsIgnoreDpiScale;
+    static const QgsSettingsEntryString *settingsGeodataCatalogs;
+    static const QgsSettingsEntryVariant *settingsWindowGeometry;
+
     bool eventFilter( QObject *obj, QEvent *ev ) override;
     void dropEvent( QDropEvent *event ) override;
     void dragEnterEvent( QDragEnterEvent *event ) override;

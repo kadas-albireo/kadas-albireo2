@@ -27,6 +27,7 @@
 
 class QgsMapCanvas;
 class QgsFillSymbol;
+class QgsSettingsEntryString;
 
 class KADAS_GUI_EXPORT KadasLocationSearchFilter : public QgsLocatorFilter
 {
@@ -47,6 +48,8 @@ class KADAS_GUI_EXPORT KadasLocationSearchFilter : public QgsLocatorFilter
 
   private:
     QgsMapCanvas *mMapCanvas = nullptr;
+    static const QgsSettingsEntryString *settingsServiceUrl;
+    static const QgsSettingsEntryString *settingsOfflineServiceUrl;
     static const int sResultCountLimit;
     static const QByteArray sGeoAdminUrl;
 

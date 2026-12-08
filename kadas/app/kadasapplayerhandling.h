@@ -32,6 +32,7 @@ class QgsMeshLayer;
 class QgsPluginLayer;
 class QgsVectorTileLayer;
 class QgsTiledSceneLayer;
+class QgsSettingsEntryString;
 
 /**
  * Contains logic related to general layer handling in QGIS app.
@@ -226,6 +227,8 @@ class KadasAppLayerHandling
     static void onVectorLayerStyleLoaded( QgsVectorLayer *vl, const QgsMapLayer::StyleCategories categories );
 
   private:
+    static const QgsSettingsEntryString *settingsLastQlrDir;
+
     template<typename T> static T *addLayerPrivate( Qgis::LayerType type, const QString &uri, const QString &baseName, const QString &providerKey, bool guiWarnings = true );
 
     /**

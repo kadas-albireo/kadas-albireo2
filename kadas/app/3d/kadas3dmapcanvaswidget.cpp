@@ -37,7 +37,6 @@
 #include "qgsmaptoolextent.h"
 #include "qgsmessagebar.h"
 #include "qgsapplication.h"
-#include "qgssettings.h"
 #include "qgsgui.h"
 #include "qgsmapthemecollection.h"
 #include "qgsshortcutsmanager.h"
@@ -66,8 +65,6 @@ Kadas3DMapCanvasWidget::Kadas3DMapCanvasWidget( const QString &name, bool isDock
   : QWidget( nullptr )
   , mCanvasName( name )
 {
-  const QgsSettings setting;
-
   QToolBar *toolBar = new QToolBar( this );
   // toolBar->setIconSize( QgisApp::instance()->iconSize( true ) );
 
@@ -293,7 +290,7 @@ Kadas3DMapCanvasWidget::Kadas3DMapCanvasWidget( const QString &name, bool isDock
   hLayout->addWidget( mNavigationWidget );
   hLayout->setStretch( 1, 4 );
 
-  toggleNavigationWidget( setting.value( QStringLiteral( "/3D/navigationWidget/visibility" ), false, QgsSettings::Gui ).toBool() );
+  toggleNavigationWidget( sSettingNavigationVisible->value() );
 
   layout->addLayout( hLayout );
   // layout->addWidget( mAnimationWidget );
@@ -653,8 +650,7 @@ void Kadas3DMapCanvasWidget::onGpuMemoryLimitReached()
   if ( mGpuMemoryLimitReachedReported )
     return;
 
-  const QgsSettings settings;
-  double memLimit = settings.value( QStringLiteral( "map3d/gpuMemoryLimit" ), 500.0, QgsSettings::App ).toDouble();
+  double memLimit = sSettingGpuMemoryLimit->value();
   mMessageBar->pushMessage(
     tr(
       "A map layer has used all graphics memory allowed (%1 MB). "

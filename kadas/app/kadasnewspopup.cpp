@@ -14,8 +14,9 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <qgis/qgsapplication.h>
 #include <qgis/qgsnetworkaccessmanager.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include <QDesktopServices>
 #include <QDialogButtonBox>
@@ -33,7 +34,14 @@
 #include <QAxWidget>
 #endif
 
+#include "kadas/core/kadassettingstree.h"
+
 #include "kadasnewspopup.h"
+
+const QgsSettingsEntryString *KadasNewsPopup::settingsPortalNewsUrl
+  = new QgsSettingsEntryString( QStringLiteral( "portalNewsUrl" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "URL of the portal news, the news popup is disabled when empty." ) );
+const QgsSettingsEntryString *KadasNewsPopup::settingsLastPortalNewsVer
+  = new QgsSettingsEntryString( QStringLiteral( "lastPortalNewsVer" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "Version of the last portal news shown." ) );
 
 KadasNewsPopup *KadasNewsPopup::sInstance = nullptr;
 
@@ -77,14 +85,13 @@ class KadasNewsWebView : public QWidget
 
 bool KadasNewsPopup::isConfigured()
 {
-  return !QgsSettings().value( "kadas/portalNewsUrl" ).toString().isEmpty();
+  return !settingsPortalNewsUrl->value().isEmpty();
 }
 
 void KadasNewsPopup::showIfNewsAvailable( bool force )
 {
-  QgsSettings settings;
-  QString portalNewsUrl = settings.value( "kadas/portalNewsUrl" ).toString();
-  QString lastPortalNewsVer = settings.value( "kadas/lastPortalNewsVer" ).toString();
+  QString portalNewsUrl = settingsPortalNewsUrl->value();
+  QString lastPortalNewsVer = settingsLastPortalNewsVer->value();
   if ( portalNewsUrl.isEmpty() )
   {
     return;
@@ -98,7 +105,7 @@ void KadasNewsPopup::showIfNewsAvailable( bool force )
     if ( !results.isEmpty() )
     {
       QVariantMap chosenResult = results[0].toMap();
-      QString lang = QgsSettings().value( "/locale/userLocale", "en" ).toString().left( 2 ).toUpper();
+      QString lang = QgsApplication::settingsLocaleUserLocale->valueWithDefaultOverride( QStringLiteral( "en" ) ).left( 2 ).toUpper();
       QString langTag = "lang:" + lang;
       // Search result matching the current lang
       for ( const QVariant &result : results )
@@ -137,7 +144,7 @@ void KadasNewsPopup::showIfNewsAvailable( bool force )
         if ( sInstance == nullptr )
         {
           QDesktopServices::openUrl( url );
-          QgsSettings().setValue( "kadas/lastPortalNewsVer", version );
+          settingsLastPortalNewsVer->setValue( version );
           //          sInstance = new KadasNewsPopup( url );
           //          sInstance->show();
         }

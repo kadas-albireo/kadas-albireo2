@@ -21,28 +21,29 @@
 #include <QUrlQuery>
 
 #include <qgis/qgsannotationlayer.h>
+#include <qgis/qgsannotationlineitem.h>
+#include <qgis/qgsannotationmarkeritem.h>
+#include <qgis/qgsannotationpolygonitem.h>
 #include <qgis/qgsarcgisrestutils.h>
-#include <qgis/qgsdatasourceuri.h>
 #include <qgis/qgscoordinatetransform.h>
+#include <qgis/qgsdatasourceuri.h>
+#include <qgis/qgsfillsymbol.h>
+#include <qgis/qgsfillsymbollayer.h>
+#include <qgis/qgsjsonutils.h>
 #include <qgis/qgslinestring.h>
 #include <qgis/qgslogger.h>
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmaplayer.h>
-#include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsmultisurface.h>
+#include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgspolygon.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrasterlayer.h>
-#include <qgis/qgssettings.h>
-#include <qgis/qgsfillsymbol.h>
-#include <qgis/qgsfillsymbollayer.h>
-#include <qgis/qgsannotationmarkeritem.h>
-#include <qgis/qgsannotationlineitem.h>
-#include <qgis/qgsannotationpolygonitem.h>
-#include <qgis/qgsjsonutils.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 
 #include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/search/kadasmapserverfindsearchprovider.h"
 
 
@@ -142,7 +143,7 @@ void KadasMapServerFindSearchProvider::fetchResults( const QString &string, cons
 
     url.setQuery( query );
     QNetworkRequest req( url );
-    req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+    req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
     QNetworkReply *reply = QgsNetworkAccessManager::instance()->get( req );
     ++pendingReplies;
     connect( feedback, &QgsFeedback::canceled, reply, &QNetworkReply::abort );

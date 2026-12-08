@@ -28,18 +28,24 @@
 #include <qgis/qgsfeaturestore.h>
 #include <qgis/qgsgeometryrubberband.h>
 #include <qgis/qgsmapcanvas.h>
+#include <qgis/qgsmaptool.h>
 #include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsproject.h>
+#include <qgis/qgsrasteridentifyresult.h>
+#include <qgis/qgsrasterlayer.h>
 #include <qgis/qgsrendercontext.h>
 #include <qgis/qgsrenderer.h>
-#include <qgis/qgsrasterlayer.h>
-#include <qgis/qgsrasteridentifyresult.h>
-#include <qgis/qgssettings.h>
 #include <qgis/qgsrubberband.h>
+#include <qgis/qgssettingsentryimpl.h>
 #include <qgis/qgsvectorlayer.h>
+
+#include "kadas/core/kadassettingstree.h"
 
 #include "kadasguidegridlayer.h"
 #include "kadasmapidentifydialog.h"
+
+const QgsSettingsEntryString *KadasMapIdentifyDialog::settingsIdentifyUrl
+  = new QgsSettingsEntryString( QStringLiteral( "identifyurl" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "URL of the identify service queried for the clicked position." ) );
 
 
 const int KadasMapIdentifyDialog::sGeometryRole = Qt::UserRole + 1;
@@ -178,7 +184,7 @@ void KadasMapIdentifyDialog::collectInfo( const QgsPointXY &mapPos )
 
   // Prepare for vector layers
   QgsRenderContext renderContext = QgsRenderContext::fromMapSettings( mCanvas->mapSettings() );
-  double radiusmm = QgsSettings().value( "/Map/searchRadiusMM", Qgis::DEFAULT_SEARCH_RADIUS_MM ).toDouble();
+  double radiusmm = QgsMapTool::settingSearchRadiusMM->value();
   radiusmm = radiusmm > 0 ? radiusmm : Qgis::DEFAULT_SEARCH_RADIUS_MM;
   double radiusmu = radiusmm * renderContext.scaleFactor() * renderContext.mapToPixel().mapUnitsPerPixel();
   QgsRectangle filterRect;
@@ -311,7 +317,7 @@ void KadasMapIdentifyDialog::collectInfo( const QgsPointXY &mapPos )
   // Raster layer query
   if ( !rlayerIds.isEmpty() )
   {
-    QUrl identifyUrl( QgsSettings().value( "kadas/identifyurl", "" ).toString() );
+    QUrl identifyUrl( settingsIdentifyUrl->value() );
     QUrlQuery query( identifyUrl );
     query.addQueryItem( "geometryType", "esriGeometryPoint" );
     query.addQueryItem( "geometry", QString( "%1,%2" ).arg( worldPos.x(), 0, 'f', 10 ).arg( worldPos.y(), 0, 'f', 10 ) );

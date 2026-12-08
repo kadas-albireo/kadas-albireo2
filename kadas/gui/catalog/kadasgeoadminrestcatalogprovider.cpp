@@ -21,11 +21,12 @@
 #include <QNetworkReply>
 
 #include <qgis/qgsnetworkaccessmanager.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaslogger.h"
-#include "kadas/gui/kadascatalogbrowser.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/catalog/kadasgeoadminrestcatalogprovider.h"
+#include "kadas/gui/kadascatalogbrowser.h"
 
 KadasGeoAdminRestCatalogProvider::KadasGeoAdminRestCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser, const QMap<QString, QString> & /*params*/ )
   : KadasCatalogProvider( browser )
@@ -43,7 +44,7 @@ void KadasGeoAdminRestCatalogProvider::load()
   query.addQueryItem( "lang", lang );
   url.setQuery( query );
   QNetworkRequest req( url );
-  req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( url ) ), 1 );
   QNetworkReply *reply = sendRequest( req );
   connect( reply, &QNetworkReply::finished, this, &KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished );
@@ -104,7 +105,7 @@ void KadasGeoAdminRestCatalogProvider::replyGeoCatalogFinished()
   query.addQueryItem( "lang", lang );
   url.setQuery( query );
   QNetworkRequest req( url );
-  req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
   KadasDebugMsgLevel( QString( "Requesting catalog capabilities from %1" ).arg( redactedUrl( url ) ), 2 );
   QNetworkReply *replyWMS = sendRequest( req );
   replyWMS->setProperty( "url", url );

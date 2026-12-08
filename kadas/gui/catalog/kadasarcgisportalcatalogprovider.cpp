@@ -30,14 +30,15 @@
 #include <qgis/qgsapplication.h>
 #include <qgis/qgsauthmanager.h>
 #include <qgis/qgscoordinatereferencesystem.h>
-#include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsmimedatautils.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgsnetworkaccessmanager.h>
+#include <qgis/qgssettingsentryimpl.h>
 
-#include "kadas/core/kadaslogger.h"
 #include "kadas/core/kadas.h"
-#include "kadas/gui/kadascatalogbrowser.h"
+#include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/catalog/kadasarcgisportalcatalogprovider.h"
+#include "kadas/gui/kadascatalogbrowser.h"
 
 KadasArcGisPortalCatalogProvider::KadasArcGisPortalCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser, const QMap<QString, QString> &params, const QString &authId )
   : KadasCatalogProvider( browser )
@@ -81,7 +82,7 @@ void KadasArcGisPortalCatalogProvider::load()
   query.addQueryItem( "timestamp", QString::number( QDateTime::currentSecsSinceEpoch() ) );
   url.setQuery( query );
   QNetworkRequest req( url );
-  req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
   updateNetworkRequest( req );
   KadasDebugMsgLevel( QString( "Requesting catalog from %1" ).arg( redactedUrl( req.url() ) ), 1 );
   QNetworkReply *reply = sendRequest( req );
@@ -248,7 +249,7 @@ void KadasArcGisPortalCatalogProvider::replyFinished()
     query.addQueryItem( "num", num );
     reqUrl.setQuery( query );
     QNetworkRequest req( reqUrl );
-    req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+    req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
     updateNetworkRequest( req );
     KadasDebugMsgLevel( QString( "Requesting next catalog page from %1" ).arg( redactedUrl( reqUrl ) ), 2 );
     QNetworkReply *reply = sendRequest( req );
@@ -315,7 +316,7 @@ void KadasArcGisPortalCatalogProvider::readWMTSCapabilitiesDo()
   ResultEntry *entry = reinterpret_cast<ResultEntry *>( reply->property( "entry" ).value<void *>() );
   QString layerIdentifier = reply->property( "layeridentifier" ).toString();
   const QString url = reply->property( "url" ).toString();
-  QString referer = QgsSettings().value( "search/referer", "http://localhost" ).toString();
+  QString referer = KadasSettingsTree::settingsSearchReferer->value();
 
   const QString what = QString( "WMTS capabilities of catalog entry '%1'" ).arg( entry->title );
   QDomDocument doc;
@@ -581,7 +582,7 @@ void KadasArcGisPortalCatalogProvider::readAMSCapabilitiesDo()
 
 void KadasArcGisPortalCatalogProvider::addVTSlayer( const ResultEntry &entry )
 {
-  QString gdiBaseUrl = QgsSettings().value( "kadas/gdiBaseUrl" ).toString();
+  QString gdiBaseUrl = KadasSettingsTree::settingsGdiBaseUrl->value();
   QString styleUrl = QString( "%1/sharing/rest/content/items/%2/resources/styles/root.json" ).arg( gdiBaseUrl, entry.id );
   QString metadataUrl = QStringLiteral( "%1/home/item.html?id=%2" ).arg( gdiBaseUrl, entry.id );
   QgsMimeDataUtils::Uri mimeDataUri;

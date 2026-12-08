@@ -25,6 +25,8 @@ class QAction;
 class QToolButton;
 class KadasMainWindow;
 class KadasGpsMarker;
+class QgsSettingsEntryInteger;
+class QgsSettingsEntryString;
 
 class KadasGpsIntegration : public QObject
 {
@@ -39,6 +41,8 @@ class KadasGpsIntegration : public QObject
 
   private:
     static bool sSimulatorEnabled;
+    static const QgsSettingsEntryString *settingsGpsPort;
+    static const QgsSettingsEntryInteger *settingsGpsAutocenterTolerance;
 
     void connectGPS();
     void disconnectGPS();

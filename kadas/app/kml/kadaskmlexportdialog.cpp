@@ -15,15 +15,16 @@
  ***************************************************************************/
 
 #include <qgis/qgslayertree.h>
-#include <qgis/qgssettings.h>
 #include <qgis/qgsvectorlayer.h>
 
 #include <QPushButton>
 #include <QFileDialog>
 
 #include <qgis/qgsannotationlayer.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaspluginlayer.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/maptools/kadasmaptoolselectrect.h"
 #include "kadasapplication.h"
 #include "kadasmainwindow.h"
@@ -129,7 +130,7 @@ void KadasKMLExportDialog::selectFile()
   filters.append( tr( "KMZ File (*.kmz)" ) );
   filters.append( tr( "KML File (*.kml)" ) );
 
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QString selectedFilter;
 
   QString filename = QFileDialog::getSaveFileName( 0, tr( "Select Output" ), lastDir, filters.join( ";;" ), &selectedFilter );
@@ -137,7 +138,7 @@ void KadasKMLExportDialog::selectFile()
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
   if ( selectedFilter == filters[0] && !filename.endsWith( ".kmz", Qt::CaseInsensitive ) )
   {
     filename += ".kmz";

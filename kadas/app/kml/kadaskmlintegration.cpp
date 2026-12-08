@@ -22,6 +22,9 @@
 #include <QShortcut>
 
 #include <qgis/qgsmessagebar.h>
+#include <qgis/qgssettingsentryimpl.h>
+
+#include "kadas/core/kadassettingstree.h"
 
 #include "kadasapplication.h"
 #include "kadasmainwindow.h"
@@ -89,7 +92,7 @@ void KadasKmlIntegration::importFromKml()
 {
   kApp->unsetMapTool();
 
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QString selectedFilter;
 
   QString filename = QFileDialog::getOpenFileName( kApp->mainWindow(), tr( "Select KML/KMZ File" ), lastDir, tr( "KML Files (*.kml *.kmz)" ), &selectedFilter );
@@ -97,7 +100,7 @@ void KadasKmlIntegration::importFromKml()
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
 
   QString errMsg;
   kApp->setOverrideCursor( Qt::BusyCursor );

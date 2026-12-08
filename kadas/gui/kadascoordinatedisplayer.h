@@ -31,6 +31,7 @@ class QLineEdit;
 class QToolButton;
 class QgsCoordinateReferenceSystem;
 class QgsMapCanvas;
+class QgsSettingsEntryInteger;
 
 class KADAS_GUI_EXPORT KadasCoordinateDisplayer : public QWidget
 {
@@ -41,6 +42,8 @@ class KADAS_GUI_EXPORT KadasCoordinateDisplayer : public QWidget
     QString getDisplayString( const QgsPointXY &p, const QgsCoordinateReferenceSystem &crs );
 
   private:
+    static const QgsSettingsEntryInteger *settingsHeightUnit;
+
     enum TargetFormat
     {
       LV03,

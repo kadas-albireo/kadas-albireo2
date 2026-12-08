@@ -35,7 +35,7 @@
 #include <qgis/qgsmultipolygon.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrubberband.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/gui/kadassidepanel.h"
 #include "kadas/gui/kadasfeaturepicker.h"
@@ -77,9 +77,9 @@ class KadasMeasureLabelsOverlay : public QgsMapCanvasItem
       if ( mLabels.isEmpty() )
         return;
 
-      const int red = QgsSettings().value( "/Qgis/default_measure_color_red", 255 ).toInt();
-      const int green = QgsSettings().value( "/Qgis/default_measure_color_green", 0 ).toInt();
-      const int blue = QgsSettings().value( "/Qgis/default_measure_color_blue", 0 ).toInt();
+      const int red = KadasSettingsTree::settingsDefaultMeasureColorRed->value();
+      const int green = KadasSettingsTree::settingsDefaultMeasureColorGreen->value();
+      const int blue = KadasSettingsTree::settingsDefaultMeasureColorBlue->value();
 
       QFont font = painter->font();
       font.setPixelSize( 10 );
@@ -209,10 +209,10 @@ void KadasMapToolMeasure::activate()
   mUnitComboBox->addItem( tr( "Metric" ), static_cast<int>( Qgis::DistanceUnit::Meters ) );
   mUnitComboBox->addItem( tr( "Imperial" ), static_cast<int>( Qgis::DistanceUnit::Feet ) );
   mUnitComboBox->addItem( tr( "Nautical" ), static_cast<int>( Qgis::DistanceUnit::NauticalMiles ) );
-  const int defUnit = QgsSettings().value( "/kadas/last_measure_unit", static_cast<int>( Qgis::DistanceUnit::Meters ) ).toInt();
+  const int defUnit = settingsLastMeasureUnit->value();
   mUnitComboBox->setCurrentIndex( mUnitComboBox->findData( defUnit ) );
   connect( mUnitComboBox, qOverload<int>( &QComboBox::currentIndexChanged ), this, [this]( int ) {
-    QgsSettings().setValue( "/kadas/last_measure_unit", mUnitComboBox->currentData().toInt() );
+    settingsLastMeasureUnit->setValue( mUnitComboBox->currentData().toInt() );
     recomputeReadout();
   } );
   mSidePanel->addRow( tr( "Unit" ), mUnitComboBox );
@@ -220,9 +220,9 @@ void KadasMapToolMeasure::activate()
   if ( mMeasureMode == MeasureMode::MeasureLine )
   {
     mAzimuthCheckbox = new QCheckBox( tr( "Azimuth" ) );
-    mAzimuthCheckbox->setChecked( QgsSettings().value( "kadas/last_azimuth_enabled", true ).toBool() );
+    mAzimuthCheckbox->setChecked( settingsLastAzimuthEnabled->value() );
     connect( mAzimuthCheckbox, &QCheckBox::toggled, this, [this]( bool enabled ) {
-      QgsSettings().setValue( "/kadas/last_azimuth_enabled", enabled );
+      settingsLastAzimuthEnabled->setValue( enabled );
       mNorthComboBox->setEnabled( enabled );
       mAngleUnitComboBox->setEnabled( enabled );
       recomputeReadout();
@@ -245,11 +245,11 @@ void KadasMapToolMeasure::activate()
     mAngleUnitComboBox->addItem( tr( "Radians" ), static_cast<int>( Qgis::AngleUnit::Radians ) );
     mAngleUnitComboBox->addItem( tr( "Gradians" ), static_cast<int>( Qgis::AngleUnit::Gon ) );
     mAngleUnitComboBox->addItem( tr( "Angular Mil" ), static_cast<int>( Qgis::AngleUnit::MilNATO ) );
-    const int defAngleUnit = std::max( 0, QgsSettings().value( "/kadas/last_azimuth_unit", static_cast<int>( Qgis::AngleUnit::MilNATO ) ).toInt() );
+    const int defAngleUnit = std::max( 0, settingsLastAzimuthUnit->value() );
     mAngleUnitComboBox->setCurrentIndex( mAngleUnitComboBox->findData( defAngleUnit ) );
     mAngleUnitComboBox->setEnabled( mAzimuthCheckbox->isChecked() );
     connect( mAngleUnitComboBox, qOverload<int>( &QComboBox::currentIndexChanged ), this, [this]( int ) {
-      QgsSettings().setValue( "/kadas/last_azimuth_unit", mAngleUnitComboBox->currentData().toInt() );
+      settingsLastAzimuthUnit->setValue( mAngleUnitComboBox->currentData().toInt() );
       recomputeReadout();
     } );
     mSidePanel->addRow( tr( "Angle unit" ), mAngleUnitComboBox );
@@ -369,14 +369,14 @@ void KadasMapToolMeasure::onShapeCaptured( const QgsGeometry &geometry, const Qg
 
 QString KadasMapToolMeasure::formatLength( double meters, Qgis::DistanceUnit unit ) const
 {
-  const int decimals = QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt();
+  const int decimals = KadasSettingsTree::settingsMeasureDecimals->value();
   const double v = meters * QgsUnitTypes::fromUnitToUnitFactor( Qgis::DistanceUnit::Meters, unit );
   return QgsUnitTypes::formatDistance( v, decimals, unit );
 }
 
 QString KadasMapToolMeasure::formatArea( double sqMeters, Qgis::AreaUnit unit ) const
 {
-  const int decimals = QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt();
+  const int decimals = KadasSettingsTree::settingsMeasureDecimals->value();
   const double v = sqMeters * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AreaUnit::SquareMeters, unit );
   if ( unit == Qgis::AreaUnit::SquareMeters )
   {
@@ -389,7 +389,7 @@ QString KadasMapToolMeasure::formatArea( double sqMeters, Qgis::AreaUnit unit ) 
 
 QString KadasMapToolMeasure::formatAngle( double radians, Qgis::AngleUnit unit ) const
 {
-  const int decimals = QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt();
+  const int decimals = KadasSettingsTree::settingsMeasureDecimals->value();
   const double v = radians * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Radians, unit );
   return QgsUnitTypes::formatAngle( v, decimals, unit );
 }

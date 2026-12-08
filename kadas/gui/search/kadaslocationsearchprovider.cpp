@@ -42,11 +42,17 @@
 #include <qgis/qgsmarkersymbollayer.h>
 #include <qgis/qgsmulticurve.h>
 #include <qgis/qgsmultisurface.h>
-#include <qgis/qgssettings.h>
 #include <qgis/qgsnetworkaccessmanager.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/search/kadaslocationsearchprovider.h"
+
+const QgsSettingsEntryString *KadasLocationSearchFilter::settingsServiceUrl
+  = new QgsSettingsEntryString( QStringLiteral( "locationsearchurl" ), KadasSettingsTree::sTreeSearch, QStringLiteral( "https://api3.geo.admin.ch/rest/services/api/SearchServer" ), QStringLiteral( "URL of the location search service used when online." ) );
+const QgsSettingsEntryString *KadasLocationSearchFilter::settingsOfflineServiceUrl
+  = new QgsSettingsEntryString( QStringLiteral( "locationofflinesearchurl" ), KadasSettingsTree::sTreeSearch, QStringLiteral( "http://localhost:5000/SearchServerCh" ), QStringLiteral( "URL of the location search service used when offline." ) );
 
 
 const int KadasLocationSearchFilter::sResultCountLimit = 50;
@@ -99,13 +105,13 @@ void KadasLocationSearchFilter::fetchResults( const QString &string, const QgsLo
     return;
 
   QString serviceUrl;
-  if ( QgsSettings().value( "/kadas/isOffline" ).toBool() )
+  if ( KadasSettingsTree::settingsIsOffline->value() )
   {
-    serviceUrl = QgsSettings().value( "search/locationofflinesearchurl", "http://localhost:5000/SearchServerCh" ).toString();
+    serviceUrl = settingsOfflineServiceUrl->value();
   }
   else
   {
-    serviceUrl = QgsSettings().value( "search/locationsearchurl", "https://api3.geo.admin.ch/rest/services/api/SearchServer" ).toString();
+    serviceUrl = settingsServiceUrl->value();
   }
 
   KadasDebugMsgLevel( serviceUrl, 2 );
@@ -125,7 +131,7 @@ void KadasLocationSearchFilter::fetchResults( const QString &string, const QgsLo
   url.setQuery( query );
 
   QNetworkRequest req( url );
-  req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
 
   // Perform the request synchronously on this locator worker thread with QgsBlockingNetworkRequest
   QgsBlockingNetworkRequest blockingRequest;

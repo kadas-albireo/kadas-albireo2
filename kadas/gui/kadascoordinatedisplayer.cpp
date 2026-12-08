@@ -23,9 +23,13 @@
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmapsettings.h>
 #include <qgis/qgsproject.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/kadascoordinatedisplayer.h"
+
+const QgsSettingsEntryInteger *KadasCoordinateDisplayer::settingsHeightUnit
+  = new QgsSettingsEntryInteger( QStringLiteral( "heightUnit" ), KadasSettingsTree::sTreeLegacyQgis, 0, QStringLiteral( "Index of the height unit shown with the cursor coordinates." ) );
 
 KadasCoordinateDisplayer::KadasCoordinateDisplayer( QToolButton *crsButton, QLineEdit *coordLineEdit, QLineEdit *heightLineEdit, QComboBox *heightCombo, QgsMapCanvas *mapCanvas, QWidget *parent )
   : QWidget( parent )
@@ -74,7 +78,7 @@ KadasCoordinateDisplayer::KadasCoordinateDisplayer( QToolButton *crsButton, QLin
   connect( mHeightSelectionCombo, qOverload<int>( &QComboBox::currentIndexChanged ), this, &KadasCoordinateDisplayer::heightUnitChanged );
   connect( QgsProject::instance(), &QgsProject::readProject, this, &KadasCoordinateDisplayer::readProjectSettings );
 
-  mHeightSelectionCombo->setCurrentIndex( QgsSettings().value( "/Qgis/heightUnit", 0 ).toInt() );
+  mHeightSelectionCombo->setCurrentIndex( settingsHeightUnit->value() );
 
   syncProjectCrs();
   int displayFormat = QgsProject::instance()->readNumEntry( "crsdisplay", "format" );
@@ -186,7 +190,7 @@ void KadasCoordinateDisplayer::displayFormatChanged( QAction *action )
 
 void KadasCoordinateDisplayer::heightUnitChanged( int idx )
 {
-  QgsSettings().setValue( "/Qgis/heightUnit", idx );
+  settingsHeightUnit->setValue( idx );
   KadasCoordinateFormat::instance()->setHeightDisplayUnit( static_cast<Qgis::DistanceUnit>( mHeightSelectionCombo->itemData( idx ).toInt() ) );
   updateHeight();
 }

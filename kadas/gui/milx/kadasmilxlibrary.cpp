@@ -26,10 +26,15 @@
 #include <QVBoxLayout>
 #include <QtConcurrentRun>
 
+#include <qgis/qgsapplication.h>
 #include <qgis/qgsfilterlineedit.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/milx/kadasmilxlibrary.h"
+
+const QgsSettingsEntryString *KadasMilxLibrary::settingsGalleryPath
+  = new QgsSettingsEntryString( QStringLiteral( "milx_gallery_path" ), KadasSettingsTree::sTreeMilx, QString(), QStringLiteral( "Directory of the MilX symbol gallery, the bundled one is used when empty." ) );
 
 const int KadasMilxLibrary::SymbolXmlRole = Qt::UserRole + 1;
 const int KadasMilxLibrary::SymbolMilitaryNameRole = Qt::UserRole + 2;
@@ -252,9 +257,9 @@ QStandardItemModel *KadasMilxLibrary::loadLibrary( const QSize &viewIconSize )
 #endif
   if ( !QDir( galleryPath ).exists() )
   {
-    galleryPath = QgsSettings().value( "/milx/milx_gallery_path", "" ).toString();
+    galleryPath = settingsGalleryPath->value();
   }
-  QString lang = QgsSettings().value( "/locale/userLocale", "en" ).toString().left( 2 ).toUpper();
+  QString lang = QgsApplication::settingsLocaleUserLocale->valueWithDefaultOverride( QStringLiteral( "en" ) ).left( 2 ).toUpper();
 
   QDir galleryDir( galleryPath );
   if ( galleryDir.exists() )

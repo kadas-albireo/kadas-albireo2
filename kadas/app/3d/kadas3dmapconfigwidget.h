@@ -28,6 +28,9 @@ class KadasSkyboxRenderingSettingsWidget;
 class KadasShadowRenderingSettingsWidget;
 class Qgs3DMapCanvas;
 class QgsSkyboxSettings;
+class QgsSettingsEntryInteger;
+class QgsSettingsEntryVariant;
+class QgsSettingsTreeNode;
 
 class Kadas3DMapConfigWidget : public QWidget, private Ui::Map3DConfigWidget
 {
@@ -52,6 +55,10 @@ class Kadas3DMapConfigWidget : public QWidget, private Ui::Map3DConfigWidget
     void on3DAxisChanged();
 
   private:
+    static QgsSettingsTreeNode *sTreeWindow;
+    static const QgsSettingsEntryInteger *settingsTab;
+    static const QgsSettingsEntryVariant *settingsOptionsSplitState;
+
     Qgs3DMapSettings *mMap = nullptr;
     QgsMapCanvas *mMainCanvas = nullptr;
     Qgs3DMapCanvas *m3DMapCanvas = nullptr;

@@ -27,10 +27,14 @@
 #include <QVBoxLayout>
 
 #include <qgis/qgsnetworkaccessmanager.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadas.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/kadasprojecttemplateselectiondialog.h"
+
+const QgsSettingsEntryString *KadasProjectTemplateSelectionDialog::settingsServiceUrl
+  = new QgsSettingsEntryString( QStringLiteral( "project_template_service" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "URL of the service listing online project templates." ) );
 
 
 KadasProjectTemplateSelectionDialog::KadasProjectTemplateSelectionDialog( QWidget *parent )
@@ -38,8 +42,8 @@ KadasProjectTemplateSelectionDialog::KadasProjectTemplateSelectionDialog( QWidge
 {
   mUi.setupUi( this );
 
-  QString serviceUrl = QgsSettings().value( "kadas/project_template_service" ).toString();
-  bool offline = QgsSettings().value( "/kadas/isOffline" ).toBool();
+  QString serviceUrl = settingsServiceUrl->value();
+  bool offline = KadasSettingsTree::settingsIsOffline->value();
   if ( !offline && !serviceUrl.isEmpty() )
   {
     QNetworkRequest req( serviceUrl );
@@ -68,7 +72,7 @@ void KadasProjectTemplateSelectionDialog::parseServiceReply()
 
   if ( reply->error() == QNetworkReply::NoError )
   {
-    QString serviceUrl = QgsSettings().value( "kadas/project_template_service" ).toString();
+    QString serviceUrl = settingsServiceUrl->value();
     QString baseUrl = serviceUrl.replace( QRegularExpression( "/rest/search/?\?.*$" ), "/rest/content/items/" );
     QByteArray response = reply->readAll();
     QJsonDocument doc = QJsonDocument::fromJson( response );

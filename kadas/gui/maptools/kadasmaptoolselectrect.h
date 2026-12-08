@@ -22,6 +22,8 @@
 
 #include "kadas/gui/kadas_gui.h"
 
+class QgsSettingsEntryInteger;
+
 class KADAS_GUI_EXPORT KadasMapToolSelectRect : public QgsMapTool
 {
     Q_OBJECT
@@ -47,6 +49,8 @@ class KADAS_GUI_EXPORT KadasMapToolSelectRect : public QgsMapTool
     void rectChangeComplete( const QgsRectangle &rect );
 
   private:
+    static const QgsSettingsEntryInteger *settingsSnappingRadius;
+
     bool mResizeAllowed = true;
     bool mShowReferenceWhenMoving = true;
     QgsRectangle mRect;

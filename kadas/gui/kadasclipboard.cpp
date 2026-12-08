@@ -21,11 +21,17 @@
 
 #include <qgis/qgsfeaturestore.h>
 #include <qgis/qgsgeometry.h>
-#include <qgis/qgssettings.h>
 #include <qgis/qgsmapsettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/kadasclipboard.h"
+
+const QgsSettingsEntryBool *KadasClipboard::settingsCopyGeometryAsWkt
+  = new QgsSettingsEntryBool( QStringLiteral( "copyGeometryAsWKT" ), KadasSettingsTree::sTreeLegacyQgis, true, QStringLiteral( "Whether copied features carry their geometry as WKT in the plain text clipboard." ) );
+const QgsSettingsEntryString *KadasClipboard::settingsNullValue
+  = new QgsSettingsEntryString( QStringLiteral( "nullValue" ), KadasSettingsTree::sTreeLegacyQgis, QStringLiteral( "NULL" ), QStringLiteral( "Text NULL values are copied as in the plain text clipboard." ) );
 
 KadasClipboard *KadasClipboard::instance()
 {
@@ -84,8 +90,7 @@ void KadasClipboard::setStoredFeatures( const QgsFeatureStore &featureStore )
   clear();
 
   // Also store plaintext version
-  QgsSettings settings;
-  bool copyWKT = settings.value( "Qgis/copyGeometryAsWKT", true ).toBool();
+  bool copyWKT = settingsCopyGeometryAsWkt->value();
 
   QStringList textLines;
   QStringList textFields;
@@ -113,7 +118,7 @@ void KadasClipboard::setStoredFeatures( const QgsFeatureStore &featureStore )
       }
       else
       {
-        textFields.append( settings.value( "Qgis/nullValue", "NULL" ).toString() );
+        textFields.append( settingsNullValue->value() );
       }
     }
     for ( const QVariant &attr : feature.attributes() )
