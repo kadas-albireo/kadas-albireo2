@@ -421,7 +421,10 @@ void KadasSidePanelHost::resizeEvent( QResizeEvent *event )
 
   // Only a width change moves the canvas edge. One caused by our own reflow
   // (panel added or removed, begin/endPanelResize) is re-anchored by its caller.
-  if ( mApplyingLayout || event->size().width() == event->oldSize().width() )
+  // A hidden host takes no space. Until first shown it also holds the pending
+  // resize Qt gives every widget; grab() delivers it but clears the flag only
+  // once the event returns, so a grab() started from here recurses forever.
+  if ( mApplyingLayout || !isVisible() || event->size().width() == event->oldSize().width() )
     return;
 
   if ( mSeparatorDrag )
