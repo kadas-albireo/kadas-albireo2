@@ -21,7 +21,7 @@ Configura il numero di posizioni decimali mostrati nei valori di misura.
 
 ## Agganciare a vertici durante il disegno
 
-Lo **snapping** viene effettuato a tutti i vertici delle geometrie nella mappa.
+Lo **snapping** viene effettuato a tutti i vertici dei layer vettoriali e degli oggetti disegnati nella mappa. È attivato per impostazione predefinita.
 
 ## Ignora la scala dei caratteri del sistema
 

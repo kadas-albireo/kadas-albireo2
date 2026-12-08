@@ -21,7 +21,7 @@ Configure le nombre de décimales affichées pour les valeurs mesurées.
 
 ## Aimenter aux noeuds lors du dessin
 
-L' **accrochage** accède à tous les nœuds des géométries vectorielles présentes sur la carte.
+L' **accrochage** accède à tous les nœuds des couches vectorielles et des objets dessinés présents sur la carte. Il est activé par défaut.
 
 ## Ignorer l'échelle des polices du système
 

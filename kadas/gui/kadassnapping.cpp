@@ -18,14 +18,25 @@
 
 #include <qgis/qgsannotationlayer.h>
 #include <qgis/qgsmapcanvas.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingstreenode.h>
 #include <qgis/qgssnappingconfig.h>
 #include <qgis/qgssnappingutils.h>
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
 
-const QString KadasSnapping::sEnabledKey = QStringLiteral( "/kadas/snapping_enabled" );
-const QString KadasSnapping::sToleranceKey = QStringLiteral( "/kadas/snapping_tolerance" );
+QgsSettingsTreeNode *KadasSnapping::sTreeSnapping = KadasSettingsTree::sTreeKadas->createChildNode( QStringLiteral( "snapping" ) );
+
+const QgsSettingsEntryBool *KadasSnapping::settingsEnabled = new QgsSettingsEntryBool( QStringLiteral( "enabled" ), sTreeSnapping, true, QStringLiteral( "Whether to snap while drawing." ) );
+
+const QgsSettingsEntryEnumFlag<Qgis::SnappingTypes> *KadasSnapping::settingsType
+  = new QgsSettingsEntryEnumFlag<Qgis::SnappingTypes>( QStringLiteral( "type" ), sTreeSnapping, Qgis::SnappingTypes( Qgis::SnappingType::Vertex ), QStringLiteral( "What to snap to while drawing." ) );
+
+const QgsSettingsEntryInteger *KadasSnapping::settingsTolerance
+  = new QgsSettingsEntryInteger( QStringLiteral( "tolerance" ), sTreeSnapping, 10, QStringLiteral( "Snapping tolerance in screen pixels." ), Qgis::SettingsOptions(), 1 );
+
+const QgsSettingsEntryBool *KadasSnapping::settingsIntersection
+  = new QgsSettingsEntryBool( QStringLiteral( "intersection" ), sTreeSnapping, false, QStringLiteral( "Whether to also snap to the intersections of segments." ) );
 
 KadasSnapping::AnnotationFilter::AnnotationFilter( const QgsAnnotationLayer *excludeLayer, const QString &excludeItemId )
   : mExcludeLayer( excludeLayer )
@@ -42,26 +53,6 @@ bool KadasSnapping::AnnotationFilter::acceptMatch( const QgsPointLocator::Match 
   return !( layer == mExcludeLayer && match.itemId() == mExcludeItemId );
 }
 
-bool KadasSnapping::enabled()
-{
-  return QgsSettings().value( sEnabledKey, false ).toBool();
-}
-
-void KadasSnapping::setEnabled( bool enabled )
-{
-  QgsSettings().setValue( sEnabledKey, enabled );
-}
-
-int KadasSnapping::tolerancePixels()
-{
-  return QgsSettings().value( sToleranceKey, sDefaultTolerancePixels ).toInt();
-}
-
-void KadasSnapping::setTolerancePixels( int pixels )
-{
-  QgsSettings().setValue( sToleranceKey, pixels );
-}
-
 void KadasSnapping::applyCanvasConfig( QgsMapCanvas *canvas )
 {
   if ( !canvas )
@@ -72,10 +63,10 @@ void KadasSnapping::applyCanvasConfig( QgsMapCanvas *canvas )
   // has to rebuild the point-locator indexes.
   QgsSnappingConfig config = canvas->snappingUtils()->config();
   config.setMode( Qgis::SnappingMode::AllLayers );
-  config.setTypeFlag( Qgis::SnappingType::Vertex | Qgis::SnappingType::Segment );
+  config.setTypeFlag( settingsType->value() );
   config.setUnits( Qgis::MapToolUnit::Pixels );
-  config.setTolerance( tolerancePixels() );
-  config.setIntersectionSnapping( true );
+  config.setTolerance( settingsTolerance->value() );
+  config.setIntersectionSnapping( settingsIntersection->value() );
   config.setEnabled( true );
   canvas->snappingUtils()->setConfig( config );
 }
@@ -86,7 +77,7 @@ KadasSnapping::KadasSnapping( QgsMapCanvas *canvas )
 
 QgsPointLocator::Match KadasSnapping::snapToMap( const QgsPointXY &mapPoint, const QgsAnnotationLayer *excludeLayer, const QString &excludeItemId ) const
 {
-  if ( !mCanvas || !enabled() )
+  if ( !mCanvas || !settingsEnabled->value() )
     return QgsPointLocator::Match();
 
   AnnotationFilter filter( excludeLayer, excludeItemId );

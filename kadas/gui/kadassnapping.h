@@ -19,34 +19,47 @@
 
 #include <QString>
 
+#include <qgis/qgis.h>
 #include <qgis/qgspointlocator.h>
+#include <qgis/qgssettingsentryenumflag.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/gui/kadas_gui.h"
 
 class QgsAnnotationLayer;
 class QgsMapCanvas;
+class QgsSettingsTreeNode;
 
 /**
  * \ingroup gui
  * \brief Simple on/off snapping used while drawing/editing annotations.
  *
- * Snaps to vector and annotation layers through the canvas \c QgsSnappingUtils.
+ * Snaps to all vector and annotation layers through the canvas \c QgsSnappingUtils.
  *
- * State (on/off + pixel tolerance) is a global application setting persisted in
- * \c QgsSettings and shared with the ribbon UI through the static accessors.
+ * The on/off state is a user setting, toggled in the settings tab. The snapping
+ * types, tolerance and intersection snapping are application settings, set in
+ * the [kadas] section of settings_full.ini.
  */
 class KADAS_GUI_EXPORT KadasSnapping
 {
   public:
-    //! Whether snapping-while-drawing is enabled (QgsSettings /kadas/snapping_enabled).
-    static bool enabled();
-    static void setEnabled( bool enabled );
+#ifndef SIP_RUN
+    static QgsSettingsTreeNode *sTreeSnapping;
 
-    //! Snapping tolerance in screen pixels (QgsSettings /kadas/snapping_tolerance).
-    static int tolerancePixels();
-    static void setTolerancePixels( int pixels );
+    //! Whether snapping-while-drawing is enabled, toggled in the settings tab.
+    static const QgsSettingsEntryBool *settingsEnabled;
 
-    //! Applies the shared snapping configuration (types, intersection, tolerance) to \a canvas.
+    //! What to snap to. Stored as Qgis::SnappingType names joined by "|", e.g. "Vertex|Segment".
+    static const QgsSettingsEntryEnumFlag<Qgis::SnappingTypes> *settingsType;
+
+    //! Snapping tolerance in screen pixels.
+    static const QgsSettingsEntryInteger *settingsTolerance;
+
+    //! Whether to also snap to the intersections of segments.
+    static const QgsSettingsEntryBool *settingsIntersection;
+#endif
+
+    //! Applies the snapping application settings (types, tolerance, intersection) to \a canvas.
     static void applyCanvasConfig( QgsMapCanvas *canvas );
 
     explicit KadasSnapping( QgsMapCanvas *canvas );
@@ -61,10 +74,6 @@ class KADAS_GUI_EXPORT KadasSnapping
     QgsPointLocator::Match snapToMap( const QgsPointXY &mapPoint, const QgsAnnotationLayer *excludeLayer = nullptr, const QString &excludeItemId = QString() ) const;
 
   private:
-    static const QString sEnabledKey;
-    static const QString sToleranceKey;
-    static constexpr int sDefaultTolerancePixels = 10;
-
 #ifndef SIP_RUN
     //! Rejects the item being drawn and parametric overlays (guide grid, bullseye, ...)
     class AnnotationFilter : public QgsPointLocator::MatchFilter

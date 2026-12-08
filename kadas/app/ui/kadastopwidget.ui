@@ -1377,34 +1377,6 @@ Sight</string>
            </widget>
           </item>
           <item>
-           <widget class="KadasRibbonButton" name="mSnappingButton">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>80</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>80</width>
-              <height>80</height>
-             </size>
-            </property>
-            <property name="text">
-             <string>Snapping</string>
-            </property>
-            <property name="checkable">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
            <spacer name="horizontalSpacer_2">
             <property name="minimumSize">
              <size>
@@ -1988,20 +1960,10 @@ Sight</string>
               </property>
              </widget>
             </item>
-            <item row="2" column="0">
-             <widget class="QLabel" name="mSnappingToleranceLabel">
+            <item row="2" column="0" colspan="2">
+             <widget class="QCheckBox" name="mSnappingCheckbox">
               <property name="text">
-               <string>Snapping tolerance (px):</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="1">
-             <widget class="QSpinBox" name="mSnappingToleranceSpin">
-              <property name="minimum">
-               <number>1</number>
-              </property>
-              <property name="maximum">
-               <number>100</number>
+               <string>Snap to vertices when drawing</string>
               </property>
              </widget>
             </item>
