@@ -26,7 +26,7 @@ Controller for stock \c :py:class:`QgsAnnotationMarkerItem` (type id \c
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
@@ -53,6 +53,8 @@ Controller for stock \c :py:class:`QgsAnnotationMarkerItem` (type id \c
 
 
     virtual KadasEditContext getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const;
+
+    virtual bool snapsWhileEditing( const KadasEditContext &editContext ) const;
 
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &newPoint, const KadasAnnotationItemContext &ctx );
 

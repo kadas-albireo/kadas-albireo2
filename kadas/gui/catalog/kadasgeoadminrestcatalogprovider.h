@@ -25,7 +25,7 @@ class KADAS_GUI_EXPORT KadasGeoAdminRestCatalogProvider : public KadasCatalogPro
 {
     Q_OBJECT
   public:
-    KadasGeoAdminRestCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser, const QMap<QString, QString> &params );
+    KadasGeoAdminRestCatalogProvider( const QString &baseUrl, KadasCatalogBrowser *browser SIP_TRANSFERTHIS, const QMap<QString, QString> &params );
     void load() override;
   private slots:
     void replyGeoCatalogFinished();

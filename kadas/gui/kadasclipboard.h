@@ -51,7 +51,7 @@ class KADAS_GUI_EXPORT KadasClipboard : public QObject
     bool hasFormat( const QString &format ) const;
 
     // Sets the clipboard contents
-    void setMimeData( QMimeData *mimeData );
+    void setMimeData( QMimeData *mimeData SIP_TRANSFER );
 
     // Retreives the clipboard contents
     const QMimeData *mimeData();

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0" xmlns="http://www.opengis.net/wms" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <Service>
+    <Name>WMS</Name>
+    <Title>WMS BGDI</Title>
+  </Service>
+  <Capability>
+    <Request>
+      <GetMap>
+        <Format>image/jpeg</Format>
+        <Format>image/png</Format>
+      </GetMap>
+    </Request>
+    <Layer>
+      <Title>WMS BGDI</Title>
+      <CRS>EPSG:2056</CRS>
+      <CRS>EPSG:21781</CRS>
+      <CRS>EPSG:4326</CRS>
+      <Layer>
+        <Name>ch.swisstopo.pixelkarte-farbe</Name>
+        <Title>National Maps (color)</Title>
+        <CRS>EPSG:2056</CRS>
+      </Layer>
+      <Layer>
+        <Name>ch.swisstopo.swissimage</Name>
+        <Title>SWISSIMAGE</Title>
+        <CRS>EPSG:21781</CRS>
+      </Layer>
+      <Layer>
+        <Name>org.epsg.grid_2056</Name>
+        <Title>Coordinate grid LV95</Title>
+        <Layer>
+          <Name>org.epsg.grid_2056</Name>
+          <Title>Coordinate grid LV95</Title>
+        </Layer>
+      </Layer>
+      <Layer>
+        <Name>ch.bafu.not-in-catalog</Name>
+        <Title>Layer missing in the catalog</Title>
+        <CRS>EPSG:2056</CRS>
+      </Layer>
+    </Layer>
+  </Capability>
+</WMS_Capabilities>

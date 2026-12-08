@@ -1,0 +1,7 @@
+{
+  "results": [
+    { "type": "wms", "serviceUrl": "{{BASE}}/vbs/wms", "layerName": "plain", "category": "Category", "title": "VBS plain", "position": "1/1", "metadataUrl": "" },
+    { "type": "wms", "serviceUrl": "{{BASE}}/vbs/wms", "layerName": "nested", "category": "Category", "title": "VBS nested", "position": "1/2", "metadataUrl": "" },
+    { "type": "wmts", "serviceUrl": "{{BASE}}/vbs/wmts", "layerName": "Tiles", "category": "Category", "title": "VBS tiles", "position": "1/3", "metadataUrl": "" }
+  ]
+}

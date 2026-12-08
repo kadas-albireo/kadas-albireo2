@@ -42,6 +42,7 @@ class QgsNetworkLogger;
 class QgsSettingsEntryBool;
 class QgsPointCloudLayer;
 class QgsPrintLayout;
+class QgsTiledSceneLayer;
 class QgsRasterLayer;
 class QgsVectorLayer;
 class QgsVectorTileLayer;
@@ -51,7 +52,7 @@ class KadasGpxIntegration;
 class KadasLayerRefreshManager;
 class KadasMainWindow;
 class KadasMapToolPan;
-class KadasMessageLogViewer;
+class KadasMessageLogDockWidget;
 class KadasDeveloperToolsDockWidget;
 class KadasPluginInterface;
 class KadasPortalAuth;
@@ -76,6 +77,7 @@ class KadasApplication : public QgsApplication
 
     KadasMainWindow *mainWindow() const { return mMainWindow; }
     KadasPythonIntegration *pythonIntegration() const { return mPythonIntegration; }
+    KadasPortalAuth *portalAuth() const { return mPortalAuth; }
     KadasLayerRefreshManager *layerRefreshManager() const { return mLayerRefreshManager; }
 
     QgsRasterLayer *addRasterLayer( const QString &uri, const QString &baseName, const QString &providerKey, bool quiet = false, int insOffset = 0, bool adjustInsertionPoint = true ) const;
@@ -84,6 +86,7 @@ class KadasApplication : public QgsApplication
     void addRasterLayers( const QStringList &layerUris, bool quiet = false ) const;
     QgsVectorTileLayer *addVectorTileLayer( const QString &url, const QString &baseName, bool quiet = false, bool forceUpdateUriSources = true, int insOffset = 0, bool adjustInsertionPoint = true );
     QgsPointCloudLayer *addPointCloudLayer( const QString &uri, const QString &baseName, const QString &providerKey, bool quiet = false );
+    QgsTiledSceneLayer *addTiledSceneLayer( const QString &uri, const QString &baseName, const QString &providerKey, bool quiet = false );
     QPair<QString, QgsAnnotationLayer *> addImageItem( const QString &filename ) const;
     bool askUserForDatumTransform( const QgsCoordinateReferenceSystem &sourceCrs, const QgsCoordinateReferenceSystem &destinationCrs, const QgsMapLayer *layer );
     bool checkTasksDependOnProject();
@@ -158,7 +161,7 @@ class KadasApplication : public QgsApplication
     KadasPythonIntegration *mPythonIntegration = nullptr;
     KadasMainWindow *mMainWindow = nullptr;
     KadasLayerRefreshManager *mLayerRefreshManager = nullptr;
-    KadasMessageLogViewer *mMessageLogViewer = nullptr;
+    KadasMessageLogDockWidget *mMessageLogDockWidget = nullptr;
     bool mBlockActiveLayerChanged = false;
     KadasMapToolPan *mMapToolPan = nullptr;
     QList<QgsMapLayerConfigWidgetFactory *> mMapLayerPanelFactories;

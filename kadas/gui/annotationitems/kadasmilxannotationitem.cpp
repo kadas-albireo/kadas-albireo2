@@ -110,6 +110,11 @@ void KadasMilxAnnotationItem::render( QgsRenderContext &context, QgsFeedback *fe
   if ( mPoints.isEmpty() || mMssString.isEmpty() )
     return;
 
+  // A 3D map view shows a single point symbol as a billboard (KadasMilx3DBillboards). Drawn into
+  // the map draped onto the terrain too, it would show twice, the second copy lying flat.
+  if ( !isMultiPoint() && context.testFlag( Qgis::RenderContextFlag::Render3DMap ) )
+    return;
+
   // Thread-safety: render() may run off the GUI thread; KadasMilxClient
   // funnels all calls through its mutex-guarded, thread-dispatching client.
 

@@ -25,6 +25,7 @@
 
 class QDomDocument;
 class QgsAnnotationPictureItem;
+class QgsMapLayer;
 
 /**
  * \ingroup gui
@@ -44,6 +45,7 @@ class KADAS_GUI_EXPORT KadasAnnotationProjectIntegration : public QObject
 
   private slots:
     void onProjectRead( const QDomDocument &doc );
+    void onLayersAdded( const QList<QgsMapLayer *> &layers );
 
   private:
     // Live paths captured by prepareForSave(), restored by stripAfterSave().

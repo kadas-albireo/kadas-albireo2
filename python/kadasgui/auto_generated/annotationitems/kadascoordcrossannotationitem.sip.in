@@ -39,14 +39,14 @@ would round to 0/0).
 
     virtual QgsRectangle boundingBox( QgsRenderContext &context ) const;
 
-    virtual KadasCoordCrossAnnotationItem *clone() const;
+    virtual KadasCoordCrossAnnotationItem *clone() const /Factory/;
 
     virtual bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const;
 
     virtual bool readXml( const QDomElement &element, const QgsReadWriteContext &context );
 
 
-    static KadasCoordCrossAnnotationItem *create();
+    static KadasCoordCrossAnnotationItem *create() /Factory/;
 
     const QStringList &shadowIds() const;
     void setShadowIds( const QStringList &ids );

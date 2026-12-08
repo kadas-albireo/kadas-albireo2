@@ -127,6 +127,9 @@ void KadasSidePanelHost::addPanel( QWidget *panel )
   // so coalescing both into a single reflow avoids the host momentarily
   // emptying and the canvas flashing to full width and back.
   scheduleReflow();
+  // The host owns its panels. addWidget() would reparent too, but be explicit
+  // about it since panels are created without a parent.
+  panel->setParent( this );
   // Panels expand vertically to fill the host, so simply append them.
   mLayout->addWidget( panel );
   updateVisibility();

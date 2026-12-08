@@ -227,6 +227,21 @@ KadasAnnotationProjectIntegration::KadasAnnotationProjectIntegration( QObject *p
   : QObject( parent )
 {
   connect( QgsProject::instance(), &QgsProject::readProject, this, &KadasAnnotationProjectIntegration::onProjectRead );
+  connect( QgsProject::instance(), &QgsProject::layersAdded, this, &KadasAnnotationProjectIntegration::onLayersAdded );
+}
+
+void KadasAnnotationProjectIntegration::onLayersAdded( const QList<QgsMapLayer *> &layers )
+{
+  for ( QgsMapLayer *layer : layers )
+  {
+    QgsAnnotationLayer *annoLayer = qobject_cast<QgsAnnotationLayer *>( layer );
+    if ( !annoLayer )
+      continue;
+    // Which 3D representation shows a layer's items depends on what they are, so it has
+    // to follow them: a MilX symbol drawn into a billboard layer would vanish from 3D.
+    KadasAnnotationLayerHelpers::ensure3DRenderer( annoLayer );
+    connect( annoLayer, &QgsAnnotationLayer::itemsChanged, annoLayer, [annoLayer] { KadasAnnotationLayerHelpers::ensure3DRenderer( annoLayer ); } );
+  }
 }
 
 void KadasAnnotationProjectIntegration::prepareForSave()

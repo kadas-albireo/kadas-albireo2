@@ -33,10 +33,10 @@ Annotation item for a GPX waypoint (type id \c "kadas:gpxwaypoint").
 
     virtual bool readXml( const QDomElement &element, const QgsReadWriteContext &context );
 
-    virtual KadasGpxWaypointAnnotationItem *clone() const;
+    virtual KadasGpxWaypointAnnotationItem *clone() const /Factory/;
 
 
-    static KadasGpxWaypointAnnotationItem *create();
+    static KadasGpxWaypointAnnotationItem *create() /Factory/;
 
     QString name() const;
     void setName( const QString &name );

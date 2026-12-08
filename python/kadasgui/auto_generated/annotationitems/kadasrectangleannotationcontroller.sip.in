@@ -25,7 +25,7 @@ Controller for KadasRectangleAnnotationItem (type id "kadas:rectangle").
 
     virtual QString itemName() const;
 
-    virtual QgsAnnotationItem *createItem() const;
+    virtual QgsAnnotationItem *createItem() const /Factory/;
 
 
     virtual QList<KadasNode> nodes( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
@@ -53,6 +53,8 @@ Controller for KadasRectangleAnnotationItem (type id "kadas:rectangle").
 
     virtual KadasEditContext getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const;
 
+    virtual bool snapsWhileEditing( const KadasEditContext &editContext ) const;
+
     virtual void beginEdit( const QgsAnnotationItem *item, const KadasEditContext &editContext, const KadasAnnotationItemContext &ctx );
 
     virtual void edit( QgsAnnotationItem *item, const KadasEditContext &editContext, const QgsPointXY &newPoint, const KadasAnnotationItemContext &ctx );
@@ -79,7 +81,7 @@ Controller for KadasRectangleAnnotationItem (type id "kadas:rectangle").
     virtual KadasAnnotationStyleEditor *createStyleEditor( QWidget *parent = 0 ) const;
 
 
-    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const;
+    virtual QList<QgsAnnotationItem *> generateShadows( const QgsAnnotationItem *item, const KadasAnnotationItemContext &ctx ) const /Factory/;
 
     virtual QStringList shadowIds( const QgsAnnotationItem *item ) const;
 

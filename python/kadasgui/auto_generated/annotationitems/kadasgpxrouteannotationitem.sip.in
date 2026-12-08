@@ -21,7 +21,7 @@ Annotation item for a GPX route (type id \c "kadas:gpxroute").
 #include "kadas/gui/annotationitems/kadasgpxrouteannotationitem.h"
 %End
   public:
-    explicit KadasGpxRouteAnnotationItem( QgsCurve *curve );
+    explicit KadasGpxRouteAnnotationItem( QgsCurve *curve /Transfer/ );
     KadasGpxRouteAnnotationItem();
 
     static QString itemTypeId();
@@ -34,10 +34,10 @@ Annotation item for a GPX route (type id \c "kadas:gpxroute").
 
     virtual bool readXml( const QDomElement &element, const QgsReadWriteContext &context );
 
-    virtual KadasGpxRouteAnnotationItem *clone() const;
+    virtual KadasGpxRouteAnnotationItem *clone() const /Factory/;
 
 
-    static KadasGpxRouteAnnotationItem *create();
+    static KadasGpxRouteAnnotationItem *create() /Factory/;
 
     QString name() const;
     void setName( const QString &name );

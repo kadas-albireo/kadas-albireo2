@@ -50,6 +50,12 @@ class KadasRibbonSplitButton : public QObject
     //! Builds the dropdown gallery and restores the last-used tool. Call once after all addAction() calls.
     void finish();
 
+    //! Returns the ribbon button this split button drives.
+    QToolButton *button() const { return mButton; }
+
+    //! Returns the tool a click on the main area runs, or NULLPTR before finish().
+    QAction *currentAction() const { return mCurrentAction; }
+
   private:
     void setCurrentAction( QAction *action, bool persist );
 

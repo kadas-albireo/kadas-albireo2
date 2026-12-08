@@ -25,6 +25,7 @@
 #include <QRegularExpression>
 #include <QShortcut>
 #include <QSplitter>
+#include <QToolButton>
 #include <QUrlQuery>
 
 #include <gdal.h>
@@ -48,7 +49,6 @@
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrasterlayer.h>
 #include <qgis/qgsscalecombobox.h>
-#include <qgis/qgssnappingutils.h>
 #include <qgis/qgssourceselectproviderregistry.h>
 #include <qgis/qgssourceselectprovider.h>
 #include <qgis/qgsvectortilelayer.h>
@@ -61,17 +61,18 @@
 
 #include "kadas/core/kadas.h"
 #include "kadas/core/kadassettingstree.h"
+#include "kadas/core/kadaslogger.h"
 #include "kadas/gui/kadascataloglayersource.h"
 #include "kadas/gui/kadascatalogpreview.h"
 #include "kadas/gui/kadasclipboard.h"
 #include "kadas/gui/kadascoordinatedisplayer.h"
 #include "kadas/gui/kadascrsselection.h"
+#include "kadas/gui/kadassnapping.h"
 #include "kadas/gui/kadassidepanelhost.h"
 #include "kadas/gui/annotationitems/kadasannotationcontrollerregistry.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontroller.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerregistry.h"
 #include "kadas/gui/annotationitems/kadaspinannotationitem.h"
-#include "kadas/gui/maptools/kadasmaptooleditannotationitem.h"
 #include "kadas/gui/maptools/kadasmaptooleditannotationitem.h"
 #include "kadas/gui/kadasprojecttemplateselectiondialog.h"
 #include "kadas/gui/kadasmapwidget.h"
@@ -258,8 +259,10 @@ void KadasMainWindow::init()
   mSpinBoxDecimalPlaces->setValue( QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt() );
   connect( mSpinBoxDecimalPlaces, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onDecimalPlacesChanged );
 
-  mSnappingCheckbox->setChecked( QgsSettings().value( "/kadas/snapping_enabled", false ).toBool() );
-  connect( mSnappingCheckbox, &QCheckBox::toggled, this, &KadasMainWindow::onSnappingChanged );
+  mSnappingButton->setChecked( KadasSnapping::enabled() );
+  connect( mSnappingButton, &QAbstractButton::toggled, this, &KadasMainWindow::onSnappingChanged );
+  mSnappingToleranceSpin->setValue( KadasSnapping::tolerancePixels() );
+  connect( mSnappingToleranceSpin, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onSnappingToleranceChanged );
 
   mInfoBar = new QgsMessageBar( mMapCanvas );
   mInfoBar->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Minimum );
@@ -285,6 +288,10 @@ void KadasMainWindow::init()
   mAddServiceButton->setMenu( addServiceMenu );
 
   mMapCanvas->installEventFilter( this );
+  // Filters see mouse events even on disabled buttons, so those can be dragged onto a favorite too.
+  const QList<KadasRibbonButton *> ribbonButtons = findChildren<KadasRibbonButton *>();
+  for ( KadasRibbonButton *button : ribbonButtons )
+    button->installEventFilter( this );
   // Watched for Enter only, to clear the host's resize cursor (see eventFilter).
   // The host margin next to the panel border reads as part of the panel edge:
   // watch it too, so the resize does not require pixel-precise aiming.
@@ -328,14 +335,7 @@ void KadasMainWindow::init()
   mLayerTreeView->setMenuProvider( new KadasLayerTreeViewMenuProvider( mLayerTreeView ) );
   connect( mLayerTreeView, &QAbstractItemView::doubleClicked, this, &KadasMainWindow::layerTreeViewDoubleClicked );
 
-  QgsSnappingConfig snappingConfig;
-  snappingConfig.setMode( Qgis::SnappingMode::AllLayers );
-  snappingConfig.setTypeFlag( Qgis::SnappingType::Vertex );
-  int snappingRadius = QgsSettings().value( "/kadas/snapping_radius", 10 ).toInt();
-  snappingConfig.setTolerance( snappingRadius );
-  snappingConfig.setUnits( Qgis::MapToolUnit::Pixels );
-  snappingConfig.setEnabled( true );
-  mMapCanvas->snappingUtils()->setConfig( snappingConfig );
+  KadasSnapping::applyCanvasConfig( mMapCanvas );
 
   // KML
   mKmlIntegration = new KadasKmlIntegration( mKMLButton, this );
@@ -466,10 +466,35 @@ void KadasMainWindow::init()
       KadasArcGisPortalCatalogProvider *portalprovider = new KadasArcGisPortalCatalogProvider( url, mCatalogBrowser, params, KadasPortalAuth::ESRI_AUTH_CFG_ID );
       mCatalogBrowser->addProvider( portalprovider );
     }
+    else
+    {
+      if ( !catalogUri.isEmpty() )
+      {
+        KadasDebugError(
+          QString( "Ignoring catalog with unknown type '%1': %2" ).arg( type, KadasCatalogProvider::redactedText( catalogUri, { QUrl( url ), QUrl::fromEncoded( "?" + catalogUri.toLocal8Bit() ) } ) )
+        );
+      }
+      continue;
+    }
+    KadasDebugMsgLevel( QString( "Added catalog provider of type %1 for %2" ).arg( type, KadasCatalogProvider::redactedUrl( QUrl( url ) ) ), 2 );
   }
 
   connect( mCatalogBrowser, &KadasCatalogBrowser::layerSelected, this, [this]( const QgsMimeDataUtils::Uri &uri, const QString &metadataUrl, const QVariantList &sublayers ) {
     addCatalogLayer( uri, metadataUrl, sublayers );
+  } );
+  connect( mCatalogBrowser, &KadasCatalogBrowser::loadFinished, this, [this]( bool empty, int errorCount, const QString &firstError ) {
+    if ( errorCount == 0 )
+    {
+      return;
+    }
+    if ( empty )
+    {
+      mInfoBar->pushWarning( tr( "Catalog" ), tr( "The catalog could not be loaded: %1. See the message log for details." ).arg( firstError ) );
+    }
+    else
+    {
+      mInfoBar->pushWarning( tr( "Catalog" ), tr( "The catalog is incomplete, %n request(s) failed: %1. See the message log for details.", nullptr, errorCount ).arg( firstError ) );
+    }
   } );
 
   // Parented to the canvas so its overlay item is torn down while the canvas
@@ -519,7 +544,86 @@ bool KadasMainWindow::eventFilter( QObject *obj, QEvent *ev )
   {
     updateWidgetPositions();
   }
+  else if ( KadasRibbonButton *button = qobject_cast<KadasRibbonButton *>( obj ) )
+  {
+    return handleRibbonButtonDrag( button, ev );
+  }
   return false;
+}
+
+bool KadasMainWindow::handleRibbonButtonDrag( KadasRibbonButton *button, QEvent *ev )
+{
+  switch ( ev->type() )
+  {
+    case QEvent::MouseButtonPress:
+    {
+      // Let the press through: it may still turn out to be a plain click.
+      const QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( ev );
+      mRibbonButtonDragged = false;
+      mDragStartPos.reset();
+      if ( mouseEvent->button() == Qt::LeftButton && ribbonButtonDragAction( button ) )
+        mDragStartPos = mouseEvent->position().toPoint();
+      return false;
+    }
+
+    case QEvent::MouseMove:
+    {
+      const QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( ev );
+      if ( !mDragStartPos || mouseEvent->buttons() != Qt::LeftButton || ( *mDragStartPos - mouseEvent->position().toPoint() ).manhattanLength() < QApplication::startDragDistance() )
+        return false;
+      mDragStartPos.reset();
+      QAction *action = ribbonButtonDragAction( button );
+      if ( !action )
+        return false;
+
+      QMimeData *mimeData = new QMimeData();
+      mimeData->setData( "application/qgis-kadas-button", action->objectName().toLocal8Bit() );
+      QDrag *drag = new QDrag( this );
+      drag->setMimeData( mimeData );
+      drag->setPixmap( button->icon().pixmap( 32, 32 ) );
+      drag->setHotSpot( QPoint( 16, 16 ) );
+      // Set before exec(): some platforms deliver the release while the drag is still running.
+      mRibbonButtonDragged = true;
+      drag->exec( Qt::CopyAction );
+      // The press left the button down: release it, so whatever ends the drag can't click it.
+      button->setDown( false );
+      return true;
+    }
+
+    case QEvent::MouseButtonRelease:
+      if ( mRibbonButtonDragged )
+      {
+        mRibbonButtonDragged = false;
+        return true;
+      }
+      mDragStartPos.reset();
+      return false;
+
+    default:
+      return false;
+  }
+}
+
+QAction *KadasMainWindow::ribbonButtonDragAction( KadasRibbonButton *button ) const
+{
+  if ( button->objectName().startsWith( "mFavoriteButton" ) )
+    return nullptr;
+
+  // A split button has no default action: it puts its current tool on the favorite.
+  QAction *action = button->defaultAction();
+  for ( const KadasRibbonSplitButton *splitButton : mRibbonSplitButtons )
+  {
+    if ( splitButton->button() == button )
+    {
+      action = splitButton->currentAction();
+      break;
+    }
+  }
+
+  // A favorite only triggers its action, so one that just opens a sub-menu (e.g. Image) would do nothing there.
+  if ( !action || action->menu() )
+    return nullptr;
+  return action;
 }
 
 const QgsSettingsEntryInteger *KadasMainWindow::layersWidgetWidthSetting() const
@@ -595,37 +699,6 @@ void KadasMainWindow::updateWidgetPositions()
 
   // Move loading label
   mLoadingLabel->move( mMapCanvas->width() - 5 - mLoadingLabel->width(), mMapCanvas->height() - 5 - mLoadingLabel->height() );
-}
-
-void KadasMainWindow::mousePressEvent( QMouseEvent *event )
-{
-  if ( event->buttons() == Qt::LeftButton )
-  {
-    KadasRibbonButton *button = dynamic_cast<KadasRibbonButton *>( childAt( event->position().toPoint() ) );
-    if ( button && !button->objectName().startsWith( "mFavoriteButton" ) )
-    {
-      mDragStartPos = event->position().toPoint();
-    }
-  }
-}
-
-void KadasMainWindow::mouseMoveEvent( QMouseEvent *event )
-{
-  if ( event->buttons() == Qt::LeftButton && !mDragStartPos.isNull() && ( mDragStartPos - event->position().toPoint() ).manhattanLength() >= QApplication::startDragDistance() )
-  {
-    KadasRibbonButton *button = dynamic_cast<KadasRibbonButton *>( childAt( event->position().toPoint() ) );
-    if ( button && !button->objectName().startsWith( "mFavoriteButton" ) && button->defaultAction() )
-    {
-      QMimeData *mimeData = new QMimeData();
-      mimeData->setData( "application/qgis-kadas-button", button->defaultAction()->objectName().toLocal8Bit() );
-      QDrag *drag = new QDrag( this );
-      drag->setMimeData( mimeData );
-      drag->setPixmap( button->icon().pixmap( 32, 32 ) );
-      drag->setHotSpot( QPoint( 16, 16 ) );
-      drag->exec( Qt::CopyAction );
-      mDragStartPos = QPoint();
-    }
-  }
 }
 
 void KadasMainWindow::dragEnterEvent( QDragEnterEvent *event )
@@ -897,6 +970,7 @@ void KadasMainWindow::configureButtons()
   othersSplit->addAction( mAnnotationIntegration->actionNewTextAlongLine() );
   othersSplit->addAction( mAnnotationIntegration->actionNewCoordinateCross() );
   othersSplit->finish();
+  mRibbonSplitButtons = { markersSplit, shapesSplit, othersSplit };
 
   setActionToButton( mActionGuideGrid, mGuideGridButton, QKeySequence( Qt::CTRL | Qt::Key_D, Qt::CTRL | Qt::Key_G ), [this] {
     return new KadasMapToolGuideGrid( mMapCanvas, mLayerTreeView, mLayerTreeView->currentLayer() );
@@ -1044,6 +1118,7 @@ KadasRibbonButton *KadasMainWindow::addRibbonButton( QWidget *tabWidget )
   sizePolicy.setVerticalStretch( 0 );
   sizePolicy.setHeightForWidth( button->sizePolicy().hasHeightForWidth() );
   button->setSizePolicy( sizePolicy );
+  button->installEventFilter( this );
 
   QHBoxLayout *layout = dynamic_cast<QHBoxLayout *>( tabWidget->layout() );
   layout->insertWidget( layout->count() - 1, button );
@@ -1232,8 +1307,18 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
     return;
   }
   QgsAbstractDataSourceWidget *dialog = provider->createDataSourceWidget( this, QgsGuiUtils::ModalDialogFlags, QgsProviderRegistry::WidgetMode::Standalone );
+  if ( !dialog )
+  {
+    return;
+  }
   dialog->setMapCanvas( mMapCanvas );
   dialog->setAttribute( Qt::WA_DeleteOnClose );
+  // Source select widgets are designed to be embedded in QGIS' data source manager, which provides the
+  // outer padding, so their top-level layout has zero margins. Restore the style's dialog margins when standalone.
+  if ( QLayout *layout = dialog->layout() )
+  {
+    layout->unsetContentsMargins();
+  }
   QString sourceProvider = provider->providerKey();
   // TODO
   //  connect(dialog, &QgsAbstractDataSourceWidget::addDatabaseLayers, kApp, &KadasApplication::addDatabaseLayers);
@@ -1250,7 +1335,11 @@ void KadasMainWindow::showSourceSelectDialog( const QString &providerName )
       case Qgis::LayerType::VectorTile:
         kApp->addVectorTileLayer( uri, baseName );
         break;
+      case Qgis::LayerType::TiledScene:
+        kApp->addTiledSceneLayer( uri, baseName, providerKey );
+        break;
       default:
+        kApp->mainWindow()->messageBar()->pushWarning( tr( "Add layer" ), tr( "Layer type not supported" ) );
         break;
     }
   } );
@@ -1360,7 +1449,13 @@ void KadasMainWindow::onDecimalPlacesChanged( int places )
 
 void KadasMainWindow::onSnappingChanged( bool enabled )
 {
-  QgsSettings().setValue( "/kadas/snapping_enabled", enabled );
+  KadasSnapping::setEnabled( enabled );
+}
+
+void KadasMainWindow::onSnappingToleranceChanged( int tolerance )
+{
+  KadasSnapping::setTolerancePixels( tolerance );
+  KadasSnapping::applyCanvasConfig( mMapCanvas );
 }
 
 void KadasMainWindow::onNumericInputCheckboxToggled( bool checked )
@@ -1650,7 +1745,8 @@ void KadasMainWindow::addLocalPicture()
   QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
 
   QPair<QString, QgsAnnotationLayer *> pair = kApp->addImageItem( filename );
-  mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
+  if ( pair.second )
+    mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
 }
 
 void KadasMainWindow::addRemotePicture()
@@ -1710,7 +1806,8 @@ void KadasMainWindow::addRemotePicture()
     tempfile.flush();
 
     QPair<QString, QgsAnnotationLayer *> pair = kApp->addImageItem( tempfile.fileName() );
-    mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
+    if ( pair.second )
+      mMapCanvas->setMapTool( new KadasMapToolEditAnnotationItem( mapCanvas(), pair.second, pair.first ) );
     break;
   }
 }

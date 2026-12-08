@@ -40,11 +40,11 @@ class KADAS_GUI_EXPORT KadasCoordCrossAnnotationItem : public QgsAnnotationMarke
     void render( QgsRenderContext &context, QgsFeedback *feedback ) override;
     QgsRectangle boundingBox() const override;
     QgsRectangle boundingBox( QgsRenderContext &context ) const override;
-    KadasCoordCrossAnnotationItem *clone() const override;
+    KadasCoordCrossAnnotationItem *clone() const override SIP_FACTORY;
     bool writeXml( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const override;
     bool readXml( const QDomElement &element, const QgsReadWriteContext &context ) override;
 
-    static KadasCoordCrossAnnotationItem *create();
+    static KadasCoordCrossAnnotationItem *create() SIP_FACTORY;
 
     const QStringList &shadowIds() const { return mShadow.ids(); }
     void setShadowIds( const QStringList &ids ) { mShadow.setIds( ids ); }

@@ -28,6 +28,7 @@
 #include "kadas/core/kadasstatehistory.h"
 #include "kadas/gui/kadas_gui.h"
 #include "kadas/gui/kadasattributetypes.h"
+#include "kadas/gui/kadassnapping.h"
 
 class KadasAnnotationItemController;
 class KadasAnnotationStyleEditor;
@@ -39,6 +40,7 @@ class QBoxLayout;
 class QgsAnnotationItem;
 class QgsAnnotationLayer;
 class QgsRubberBand;
+class QgsSnapIndicator;
 
 /**
  * \ingroup gui
@@ -52,6 +54,7 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     KadasMapToolEditAnnotationItem( QgsMapCanvas *canvas, QgsAnnotationLayer *layer, const QString &itemId );
     //! Create a new annotation item via \a controller, then keep editing it.
     KadasMapToolEditAnnotationItem( QgsMapCanvas *canvas, KadasAnnotationItemController *controller, QgsAnnotationLayer *layer );
+    ~KadasMapToolEditAnnotationItem() override;
 
     void activate() override;
     void deactivate() override;
@@ -69,7 +72,7 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     void setItemFactory( std::function<QgsAnnotationItem *()> factory ) SIP_SKIP { mItemFactory = std::move( factory ); }
 
     //! Inserts a custom widget into the bottom-bar top row; call before \c activate(), ownership transfers.
-    void setExtraTopWidget( QWidget *widget ) { mExtraTopWidget = widget; }
+    void setExtraTopWidget( QWidget *widget SIP_TRANSFER ) { mExtraTopWidget = widget; }
 
     //! The annotation item the tool is currently driving (may be null).
     QgsAnnotationItem *currentItem() const { return mItem; }
@@ -84,12 +87,13 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     /**
      * Create-mode: redirects subsequent items to \a layer. An item that is not a
      * finished annotation yet is discarded rather than carried over, since it
-     * lives in the CRS of the layer it was started on.
+     * lives in the CRS of the layer it was started on. A null \a layer leaves
+     * the tool with nothing to draw into until another layer is set.
      */
     void setTargetLayer( QgsAnnotationLayer *layer );
 
   signals:
-    //! Create-mode: emitted after setTargetLayer() switched to another layer.
+    //! Create-mode: emitted after setTargetLayer() switched to another layer, possibly none.
     void targetLayerChanged( QgsAnnotationLayer *layer );
     //! Create-mode: emitted whenever a part is finalized.
     void partFinished();
@@ -164,6 +168,16 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     // Preview band drawn above all layers; the layer is repainted only at commit points, never per mouse move.
     QgsRubberBand *mTempRubberBand = nullptr;
 
+    // Snap indicator drawn while snapping is active; owned here, cleared on deactivate.
+    QgsSnapIndicator *mSnapIndicator = nullptr;
+
+    //! Snaps \a mapPoint to nearby geometry (excluding the edited item) and drives the snap indicator.
+    QgsPointXY snapAndIndicate( const QgsPointXY &mapPoint );
+    //! Hides the snap indicator (e.g. when not drawing/dragging).
+    void clearSnapIndicator();
+    //! Invalidates the layer's snap index after in-place item edits.
+    void invalidateSnapIndex();
+
     class HandlesOverlay;
     HandlesOverlay *mHandles = nullptr;
 
@@ -212,6 +226,8 @@ class KADAS_GUI_EXPORT KadasMapToolEditAnnotationItem : public QgsMapTool
     void inputChanged();
     //! Ends the session once the edited item's layer is no longer drawn on the canvas.
     void closeIfTargetLayerHidden();
+    //! Stops editing or drawing into the target layer once it gets locked.
+    void targetLayerPropertyChanged( const QString &key );
 };
 
 #endif // KADASMAPTOOLEDITANNOTATIONITEM_H

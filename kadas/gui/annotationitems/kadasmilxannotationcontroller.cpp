@@ -325,6 +325,11 @@ QgsPointXY KadasMilxAnnotationController::positionFromDrawAttribs( const QgsAnno
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasMilxAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid() && editContext.vidx.part == 0 && editContext.vidx.ring == 0;
+}
+
 KadasEditContext KadasMilxAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const auto *milx = static_cast<const KadasMilxAnnotationItem *>( item );

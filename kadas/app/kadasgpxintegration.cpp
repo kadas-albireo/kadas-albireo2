@@ -135,11 +135,6 @@ bool KadasGpxIntegration::importGpx( const QString &filename, QString &errorMsg 
 {
   kApp->unsetMapTool();
 
-  const QString layerName = QFileInfo( filename ).baseName();
-  const QgsCoordinateReferenceSystem wgs84( QStringLiteral( "EPSG:4326" ) );
-  QgsAnnotationLayer *layer = KadasAnnotationLayerHelpers::createLayer( layerName, wgs84 );
-  QgsProject::instance()->addMapLayer( layer );
-
   QFile file( filename );
   if ( !file.open( QIODevice::ReadOnly ) )
   {
@@ -153,6 +148,12 @@ bool KadasGpxIntegration::importGpx( const QString &filename, QString &errorMsg 
     errorMsg = tr( "Failed to read input file." );
     return false;
   }
+
+  const QString layerName = QFileInfo( filename ).completeBaseName();
+  const QgsCoordinateReferenceSystem wgs84( QStringLiteral( "EPSG:4326" ) );
+  QgsAnnotationLayer *layer = KadasAnnotationLayerHelpers::createLayer( layerName, wgs84 );
+  QgsProject::instance()->addMapLayer( layer );
+
   const QDomNodeList wpts = doc.elementsByTagName( "wpt" );
   for ( int i = 0, n = wpts.size(); i < n; ++i )
   {
@@ -165,9 +166,12 @@ bool KadasGpxIntegration::importGpx( const QString &filename, QString &errorMsg 
     waypoint->setName( name );
     layer->addItem( waypoint );
   }
-  const auto readRouteParts = []( const QDomElement &el, const QString &tagName ) {
+  // Reads the points under ptsParent; returns nullptr when there are too few to draw a line.
+  const auto readLine = []( const QDomElement &ptsParent, const QString &ptTagName ) -> QgsLineString * {
+    const QDomNodeList pts = ptsParent.elementsByTagName( ptTagName );
+    if ( pts.size() < 2 )
+      return nullptr;
     auto *line = new QgsLineString();
-    const QDomNodeList pts = ( tagName == QStringLiteral( "trk" ) ) ? el.firstChildElement( "trkseg" ).elementsByTagName( "trkpt" ) : el.elementsByTagName( "rtept" );
     for ( int j = 0, m = pts.size(); j < m; ++j )
     {
       const QDomElement ptEl = pts.at( j ).toElement();
@@ -177,27 +181,38 @@ bool KadasGpxIntegration::importGpx( const QString &filename, QString &errorMsg 
     }
     return line;
   };
+  const auto addRoute = [layer]( QgsLineString *line, const QString &name, const QString &number ) {
+    auto *route = new KadasGpxRouteAnnotationItem( line );
+    route->setName( name );
+    route->setNumber( number );
+    layer->addItem( route );
+  };
   const QDomNodeList rtes = doc.elementsByTagName( "rte" );
   for ( int i = 0, n = rtes.size(); i < n; ++i )
   {
     const QDomElement rteEl = rtes.at( i ).toElement();
-    const QString name = rteEl.firstChildElement( "name" ).text();
-    const QString number = rteEl.firstChildElement( "number" ).text();
-    auto *route = new KadasGpxRouteAnnotationItem( readRouteParts( rteEl, QStringLiteral( "rte" ) ) );
-    route->setName( name );
-    route->setNumber( number );
-    layer->addItem( route );
+    if ( QgsLineString *line = readLine( rteEl, QStringLiteral( "rtept" ) ) )
+      addRoute( line, rteEl.firstChildElement( "name" ).text(), rteEl.firstChildElement( "number" ).text() );
   }
+  // A track is broken into segments wherever the recording paused; each becomes its own route rather than being joined across the gap.
   const QDomNodeList trks = doc.elementsByTagName( "trk" );
   for ( int i = 0, n = trks.size(); i < n; ++i )
   {
     const QDomElement trkEl = trks.at( i ).toElement();
+    QList<QgsLineString *> lines;
+    for ( QDomElement segEl = trkEl.firstChildElement( "trkseg" ); !segEl.isNull(); segEl = segEl.nextSiblingElement( "trkseg" ) )
+    {
+      if ( QgsLineString *line = readLine( segEl, QStringLiteral( "trkpt" ) ) )
+        lines.append( line );
+    }
     const QString name = trkEl.firstChildElement( "name" ).text();
     const QString number = trkEl.firstChildElement( "number" ).text();
-    auto *route = new KadasGpxRouteAnnotationItem( readRouteParts( trkEl, QStringLiteral( "trk" ) ) );
-    route->setName( name );
-    route->setNumber( number );
-    layer->addItem( route );
+    for ( int j = 0, m = lines.size(); j < m; ++j )
+    {
+      // Number the segments so the routes of a split track can be told apart.
+      const QString segName = m > 1 && !name.isEmpty() ? QStringLiteral( "%1 (%2/%3)" ).arg( name ).arg( j + 1 ).arg( m ) : name;
+      addRoute( lines[j], segName, number );
+    }
   }
   return true;
 }
@@ -234,7 +249,13 @@ void KadasGpxIntegration::saveGpx()
   {
     return;
   }
+
   QgsMapLayer *selectedLayer = layerSelectionWidget->getSelectedLayer();
+  if ( !selectedLayer )
+  {
+    kApp->mainWindow()->messageBar()->pushMessage( tr( "GPX export failed" ), tr( "No layer selected" ), Qgis::Critical, 5 );
+    return;
+  }
 
   QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
   QString filename = QFileDialog::getSaveFileName( kApp->mainWindow(), tr( "Export to GPX" ), QDir( lastDir ).absoluteFilePath( selectedLayer->name() + ".gpx" ), tr( "GPX Files (*.gpx)" ) );

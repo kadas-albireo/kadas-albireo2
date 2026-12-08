@@ -11,6 +11,7 @@
 
 
 
+
 class KadasAnnotationControllerRegistry
 {
 %Docstring(signature="appended")
@@ -29,11 +30,18 @@ Returns the process-wide registry instance.
 
     ~KadasAnnotationControllerRegistry();
 
-    void addController( KadasAnnotationItemController *controller );
+    void addController( KadasAnnotationItemController *controller /GetWrapper/ );
 %Docstring
 Registers ``controller`` under its
 :py:func:`~KadasAnnotationControllerRegistry.itemType`; takes ownership
 and replaces any existing.
+%End
+%MethodCode
+    // SIP_TRANSFER would parent the controller to the throwaway wrapper returned by instance(), so a Python
+    // subclass would lose its overrides once that wrapper is collected. Hold a reference from C++ instead;
+    // it is dropped when the registry deletes the controller.
+    sipTransferTo( a0Wrapper, Py_None );
+    sipCpp->addController( a0 );
 %End
 
     KadasAnnotationItemController *controllerFor( const QString &typeId ) const;

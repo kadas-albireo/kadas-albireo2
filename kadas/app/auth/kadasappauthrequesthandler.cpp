@@ -15,11 +15,11 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "kadas/core/kadaslogger.h"
 #include "kadasappauthrequesthandler.h"
 
 #include <QDesktopServices>
 
-#include <qgis/qgslogger.h>
 #include <qgis/qgsnetworkaccessmanager.h>
 
 #include "kadasapplication.h"
@@ -33,29 +33,35 @@ KadasAppAuthRequestHandler::KadasAppAuthRequestHandler( QObject *parent )
 void KadasAppAuthRequestHandler::handleAuthRequestOpenBrowser( const QUrl &url )
 {
   QDesktopServices::openUrl( url );
-  QgsDebugMsgLevel( QString( "Opening OAuth2 URL in system browser: %1" ).arg( url.toString() ), 1 );
+  KadasDebugMsgLevel( QString( "Opening OAuth2 URL in system browser: %1" ).arg( url.toString() ), 1 );
 
   emit browserOpened();
 }
 
 void KadasAppAuthRequestHandler::handleAuthRequestCloseBrowser()
 {
-  QgsDebugMsgLevel( QString( "OAuth2 handle close browser" ), 1 );
+  KadasDebugMsgLevel( QString( "OAuth2 handle close browser" ), 1 );
 
   emit browserClosed();
 
-  // Bring focus back to KADAS app
-  if ( KadasApplication::instance() )
-  {
-    KadasMainWindow *mainWindow = KadasApplication::instance()->mainWindow();
-    mainWindow->raise();
-    mainWindow->activateWindow();
-    mainWindow->show();
-  }
+  // QGIS calls this method directly from the OAuth2 thread: widgets must only be accessed from the GUI thread
+  QMetaObject::invokeMethod(
+    this,
+    [] {
+      KadasApplication *app = KadasApplication::instance();
+      KadasMainWindow *mainWindow = app ? app->mainWindow() : nullptr;
+      if ( mainWindow && mainWindow->isVisible() )
+      {
+        mainWindow->raise();
+        mainWindow->activateWindow();
+      }
+    },
+    Qt::QueuedConnection
+  );
 }
 
 void KadasAppAuthRequestHandler::abortAuth()
 {
-  QgsDebugMsgLevel( QString( "OAuth2 authentication canceled by user" ), 1 );
+  KadasDebugMsgLevel( QString( "OAuth2 authentication canceled by user" ), 1 );
   QgsNetworkAccessManager::instance()->abortAuthBrowser();
 }

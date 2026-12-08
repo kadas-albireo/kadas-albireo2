@@ -318,6 +318,11 @@ QgsPointXY KadasPolygonAnnotationController::positionFromDrawAttribs( const QgsA
   return QgsPointXY( values[AttrX], values[AttrY] );
 }
 
+bool KadasPolygonAnnotationController::snapsWhileEditing( const KadasEditContext &editContext ) const
+{
+  return editContext.vidx.isValid() && ( editContext.vidx.part == 0 || KadasAnnotationVertexEdit::isInsertHandle( editContext.vidx ) );
+}
+
 KadasEditContext KadasPolygonAnnotationController::getEditContext( const QgsAnnotationItem *item, const QgsPointXY &pos, const KadasAnnotationItemContext &ctx ) const
 {
   const QgsCurvePolygon *poly = asPolygon( item )->geometry();

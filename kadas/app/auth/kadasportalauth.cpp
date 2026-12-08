@@ -15,21 +15,24 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <QEventLoop>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkRequest>
 #include <QNetworkReply>
+#include <QPushButton>
+#include <QTimer>
 #include <QUrlQuery>
 
 #include <qgis/qgsapplication.h>
 #include <qgis/qgsauthmanager.h>
 #include <qgis/qgsauthmethod.h>
 #include <qgis/qgsfeedback.h>
-#include <qgis/qgslogger.h>
 #include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgssettingsentryimpl.h>
 #include <qgis/qgssettingstreenode.h>
 
+#include "kadas/core/kadaslogger.h"
 #include "kadasportalauth.h"
 
 #include "kadas/app/kadasapplication.h"
@@ -63,6 +66,10 @@ const QgsSettingsEntryString *KadasPortalAuth::settingsOAuth2ClientSecret
 
 const QString KadasPortalAuth::ESRI_AUTH_CFG_ID = QStringLiteral( "kadas_esri_token" );
 
+const QString ESRI_TOKEN_METHOD = QStringLiteral( "EsriToken" );
+//! Name of the auth config without token
+const QString NO_TOKEN_CONFIG_NAME = QStringLiteral( "kadas_esri_token_none" );
+
 KadasPortalAuth::KadasPortalAuth( QObject *parent )
   : QObject { parent }
   , mRequestRunningMessageBox(
@@ -90,23 +97,40 @@ KadasPortalAuth::KadasPortalAuth( QObject *parent )
 
 void KadasPortalAuth::setupAuthentication()
 {
+  mAuthConfigAvailable = false;
+  mPortalUrl.clear();
+
+  const QString storedMethod = QgsApplication::authManager()->availableAuthMethodConfigs().value( ESRI_AUTH_CFG_ID ).method();
+
   if ( settingsOAuth2Enabled->value() )
   {
+    // Every failure below leaves this config without token, so nothing starts the interactive login
+    resetAuthConfig();
     setupAuthenticationOAuth2();
-    return;
   }
   else if ( !settingsPortalTokenUrl->value().isEmpty() )
   {
+    // EsriToken config: keep the token of the previous session
+    if ( !storedMethod.isEmpty() && storedMethod != ESRI_TOKEN_METHOD )
+    {
+      resetAuthConfig();
+    }
     setupAuthenticationEsriToken();
   }
   else
   {
-    QgsDebugMsgLevel( QString( "No TOKEN url or OAuth2 configured for portal" ), 1 );
+    KadasDebugMsgLevel( QString( "No TOKEN url or OAuth2 configured for portal" ), 1 );
+    // Saved layers may still reference it: keep it, without token
+    if ( !storedMethod.isEmpty() )
+    {
+      resetAuthConfig();
+    }
   }
 }
 
 void KadasPortalAuth::authRequestHandlerBrowserOpened()
 {
+  mBrowserOpenedDuringLogin = true;
   mRequestRunningMessageBox.show();
 }
 
@@ -129,7 +153,148 @@ void KadasPortalAuth::setupAuthenticationOAuth2()
   }
 
   // Authentication via OAuth2
-  createOAuth2Auth( settingsOAuth2RequestUrl->value(), settingsOAuth2TokenUrl->value(), clientId, settingsOAuth2ClientSecret->value() );
+  if ( createOAuth2Auth( settingsOAuth2RequestUrl->value(), settingsOAuth2TokenUrl->value(), clientId, settingsOAuth2ClientSecret->value() ) )
+  {
+    mAuthConfigAvailable = true;
+    mPortalUrl = QUrl( settingsOAuth2TokenUrl->value() );
+  }
+}
+
+bool KadasPortalAuth::authenticateRequest( QNetworkRequest &request ) const
+{
+  if ( !mAuthConfigAvailable )
+  {
+    return false;
+  }
+
+  // Only send the portal token to the portal itself, and never unencrypted
+  const QUrl url = request.url();
+  if ( mPortalUrl.host().isEmpty() || url.scheme() != QLatin1String( "https" ) || url.host().compare( mPortalUrl.host(), Qt::CaseInsensitive ) != 0 || url.port( 443 ) != mPortalUrl.port( 443 ) )
+  {
+    return false;
+  }
+
+  if ( !QgsApplication::authManager()->updateNetworkRequest( request, ESRI_AUTH_CFG_ID ) )
+  {
+    KadasDebugError( QString( "Failed to authenticate request with auth config %1: %2" ).arg( ESRI_AUTH_CFG_ID, request.url().toString( QUrl::RemoveQuery ) ) );
+    return false;
+  }
+
+  // Qt copies all headers into the redirected request: don't let a redirect carry the token to another host
+  request.setAttribute( QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy );
+  return true;
+}
+
+void KadasPortalAuth::login()
+{
+  if ( !settingsOAuth2Enabled->value() || !mAuthConfigAvailable )
+  {
+    return;
+  }
+
+  // Login now, so that the catalog and the layers find a valid token instead of
+  // each triggering the interactive login while loading
+  mBrowserOpenedDuringLogin = false;
+  // Only verify freshly issued tokens: a cached token was already accepted in a previous session
+  if ( loginOAuth2() && mBrowserOpenedDuringLogin )
+  {
+    verifyOAuth2Token();
+  }
+}
+
+bool KadasPortalAuth::loginOAuth2()
+{
+  while ( true )
+  {
+    // Nothing is sent: updateNetworkRequest only needs a request to add the token to.
+    // Without a valid cached token it runs the interactive login and blocks until it is finished.
+    QNetworkRequest request( ( QUrl( settingsOAuth2TokenUrl->value() ) ) );
+    if ( QgsApplication::authManager()->updateNetworkRequest( request, ESRI_AUTH_CFG_ID ) )
+    {
+      KadasDebugMsgLevel( QString( "OAuth2 login succeeded for auth config %1" ).arg( ESRI_AUTH_CFG_ID ), 1 );
+      return true;
+    }
+
+    KadasDebugError( QString( "OAuth2 login failed or was canceled for auth config %1" ).arg( ESRI_AUTH_CFG_ID ) );
+
+    // On timeout the browser close request is never sent
+    mRequestRunningMessageBox.hide();
+
+    QMessageBox
+      messageBox( QMessageBox::Icon::Warning, tr( "OAuth2 Authentication" ), tr( "The authentication failed or was canceled." ), QMessageBox::StandardButton::Retry | QMessageBox::StandardButton::Ignore );
+    messageBox.button( QMessageBox::StandardButton::Ignore )->setText( tr( "Continue without authentication" ) );
+    messageBox.setDefaultButton( QMessageBox::StandardButton::Retry );
+    if ( messageBox.exec() != QMessageBox::StandardButton::Retry )
+    {
+      break;
+    }
+  }
+
+  // Otherwise every request using the OAuth2 config would start the interactive login again.
+  // Overwriting also clears the cached OAuth2 object.
+  resetAuthConfig();
+  mAuthConfigAvailable = false;
+  KadasDebugError( QString( "Continuing without authentication, auth config %1 reset" ).arg( ESRI_AUTH_CFG_ID ) );
+  return false;
+}
+
+void KadasPortalAuth::verifyOAuth2Token()
+{
+  // A freshly issued token might not be accepted immediately by the portal. Check it once
+  // before the catalog is loaded and wait a bit if it is rejected.
+  // The portal REST endpoint is derived from the OAuth2 URLs (<portal>/sharing/rest/oauth2/...).
+  QString restUrl;
+  for ( const QString &url : { settingsOAuth2RequestUrl->value(), settingsOAuth2TokenUrl->value() } )
+  {
+    const int pos = url.indexOf( QStringLiteral( "/sharing/rest/" ), 0, Qt::CaseInsensitive );
+    if ( pos >= 0 )
+    {
+      restUrl = url.left( pos ) + QStringLiteral( "/sharing/rest" );
+      break;
+    }
+  }
+  if ( restUrl.isEmpty() )
+  {
+    KadasDebugMsgLevel( QString( "OAuth2 token verification skipped: no portal REST URL found in the OAuth2 URLs" ), 1 );
+    return;
+  }
+
+  const QList<int> retryDelaysMs = { 1000, 2000, 4000 };
+  for ( int attempt = 0;; ++attempt )
+  {
+    QNetworkRequest request( QUrl( restUrl + QStringLiteral( "/community/self?f=json" ) ) );
+    // Blocking on the main thread at startup: don't wait for the default network timeout
+    request.setTransferTimeout( 10000 );
+    // Don't let a redirect carry the token to another host
+    request.setAttribute( QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy );
+    const QgsNetworkReplyContent content = QgsNetworkAccessManager::blockingGet( request, ESRI_AUTH_CFG_ID );
+    const int httpStatus = content.attribute( QNetworkRequest::HttpStatusCodeAttribute ).toInt();
+    const QJsonObject response = QJsonDocument::fromJson( content.content() ).object();
+
+    if ( content.error() == QNetworkReply::NoError && response.contains( QStringLiteral( "username" ) ) )
+    {
+      KadasDebugMsgLevel( QString( "OAuth2 token accepted by the portal, user %1" ).arg( response.value( QStringLiteral( "username" ) ).toString() ), 1 );
+      return;
+    }
+
+    // ArcGIS usually returns errors with HTTP status 200 and an error object
+    const QJsonObject error = response.value( QStringLiteral( "error" ) ).toObject();
+    const int errorCode = error.isEmpty() ? httpStatus : error.value( QStringLiteral( "code" ) ).toInt();
+    const QString errorMessage = error.isEmpty() ? content.errorString() : error.value( QStringLiteral( "message" ) ).toString();
+
+    // Only retry for errors meaning that the token was not accepted (yet).
+    const bool tokenRejected = errorCode == 401 || errorCode == 498 || errorCode == 499;
+    if ( !tokenRejected || attempt >= retryDelaysMs.size() )
+    {
+      KadasDebugError( QString( "OAuth2 token verification failed (HTTP status %1, error %2: %3)" ).arg( httpStatus ).arg( errorCode ).arg( errorMessage ) );
+      return;
+    }
+
+    KadasDebugError( QString( "OAuth2 token not accepted by the portal yet (error %1: %2), retrying in %3 ms" ).arg( errorCode ).arg( errorMessage ).arg( retryDelaysMs[attempt] ) );
+    QEventLoop loop;
+    QTimer::singleShot( retryDelaysMs[attempt], &loop, &QEventLoop::quit );
+    loop.exec();
+  }
 }
 
 void KadasPortalAuth::setupAuthenticationEsriToken()
@@ -141,14 +306,14 @@ void KadasPortalAuth::setupAuthenticationEsriToken()
   // globally disabled via KadasApplication::settingsDisableHttp2 to work
   // around QTBUG-146829), so the logged-in Windows user's credentials are
   // used silently without prompting.
-  QgsDebugMsgLevel( QStringLiteral( "Extracting portal TOKEN from %1" ).arg( tokenUrl ), 1 );
+  KadasDebugMsgLevel( QStringLiteral( "Extracting portal TOKEN from %1" ).arg( tokenUrl ), 1 );
 
   QNetworkRequest req = QNetworkRequest( QUrl( tokenUrl ) );
   QgsNetworkReplyContent content = QgsNetworkAccessManager::instance()->blockingGet( req );
 
   if ( content.error() != QNetworkReply::NoError )
   {
-    QgsDebugMsgLevel( QString( "error fetching token: %1" ).arg( content.errorString() ), 1 );
+    KadasDebugMsgLevel( QString( "error fetching token: %1" ).arg( content.errorString() ), 1 );
     return;
   }
 
@@ -156,19 +321,19 @@ void KadasPortalAuth::setupAuthenticationEsriToken()
   QJsonDocument doc = QJsonDocument::fromJson( content.content(), &err );
   if ( doc.isNull() )
   {
-    QgsDebugMsgLevel( QString( "Could not parse JSON from response: %1" ).arg( err.errorString() ), 1 );
+    KadasDebugMsgLevel( QString( "Could not parse JSON from response: %1" ).arg( err.errorString() ), 1 );
     return;
   }
 
   QJsonObject obj = doc.object();
   if ( !obj.contains( QStringLiteral( "token" ) ) )
   {
-    QgsDebugMsgLevel( QString( "Could not read TOKEN from response: %1" ).arg( err.errorString() ), 1 );
+    KadasDebugMsgLevel( QString( "Could not read TOKEN from response: %1" ).arg( err.errorString() ), 1 );
     return;
   }
 
   QString token = obj[QStringLiteral( "token" )].toString();
-  QgsDebugMsgLevel( QString( "ESRI Token found" ), 1 );
+  KadasDebugMsgLevel( QString( "ESRI Token found" ), 1 );
   if ( settingsTokenCreateCookies->value() )
   {
     // Populate the cookie jar synchronously: the catalog browser starts
@@ -177,8 +342,11 @@ void KadasPortalAuth::setupAuthenticationEsriToken()
     // the agstoken cookie.
     createCookies( token );
   }
-  if ( settingsTokenUseEsriAuth->value() )
-    createEsriAuth( token );
+  if ( settingsTokenUseEsriAuth->value() && storeEsriTokenAuth( token ) )
+  {
+    mAuthConfigAvailable = true;
+    mPortalUrl = QUrl( settingsPortalTokenUrl->value() );
+  }
 }
 
 void KadasPortalAuth::createCookies( const QString &token )
@@ -187,45 +355,62 @@ void KadasPortalAuth::createCookies( const QString &token )
   const QStringList cookieUrls = settingsPortalCookieUrls->value();
   for ( const QString &url : cookieUrls )
   {
-    QgsDebugMsgLevel( QString( "Setting cookie for url %1" ).arg( url ), 1 );
+    KadasDebugMsgLevel( QString( "Setting cookie for url %1" ).arg( url ), 1 );
     QNetworkCookie cookie = QNetworkCookie( QByteArray( "agstoken" ), token.toLocal8Bit() );
     jar->setCookiesFromUrl( QList<QNetworkCookie>() << cookie, url.trimmed() );
   }
 }
 
-void KadasPortalAuth::createEsriAuth( const QString &token )
+bool KadasPortalAuth::storeAuthConfig( QgsAuthMethodConfig &config )
 {
-  if ( !QgsApplication::authManager()->masterPasswordHashInDatabase() && QgsApplication::authManager()->passwordHelperEnabled() )
+  QgsAuthManager *authManager = QgsApplication::authManager();
+  if ( !authManager->masterPasswordHashInDatabase() && authManager->passwordHelperEnabled() )
   {
     // if no master password set by user yet, just generate a new one and store it in the system keychain
-    QgsApplication::authManager()->createAndStoreRandomMasterPasswordInKeyChain();
+    authManager->createAndStoreRandomMasterPasswordInKeyChain();
   }
 
-  // Create or update an EsriToken authentication configuration in QgsAuthManager
-  QgsAuthMethodConfig config;
+  // Create or update the authentication configuration in QgsAuthManager
   config.setId( ESRI_AUTH_CFG_ID );
-  config.setName( QStringLiteral( "kadas_esri_token" ) );
-  config.setMethod( QStringLiteral( "EsriToken" ) );
-  config.setConfig( QStringLiteral( "token" ), token );
-
-  if ( QgsApplication::authManager()->storeAuthenticationConfig( config, true /* overwrite */ ) )
+  if ( authManager->storeAuthenticationConfig( config, true /* overwrite */ ) )
   {
-    QgsDebugMsgLevel( QString( "Created EsriToken auth config with id %1" ).arg( ESRI_AUTH_CFG_ID ), 1 );
+    KadasDebugMsgLevel( QString( "Created %1 auth config with id %2" ).arg( config.method(), ESRI_AUTH_CFG_ID ), 1 );
+    return true;
   }
-  else
+
+  KadasDebugError( QString( "Failed to create %1 auth config with id %2" ).arg( config.method(), ESRI_AUTH_CFG_ID ) );
+  return false;
+}
+
+void KadasPortalAuth::resetAuthConfig()
+{
+  // The name and the method are stored unencrypted: checking them doesn't require the master password
+  QgsAuthManager *authManager = QgsApplication::authManager();
+  const QgsAuthMethodConfig storedConfig = authManager->availableAuthMethodConfigs().value( ESRI_AUTH_CFG_ID );
+  if ( storedConfig.method() == ESRI_TOKEN_METHOD && storedConfig.name() == NO_TOKEN_CONFIG_NAME )
   {
-    QgsDebugMsgLevel( QString( "Failed to create EsriToken auth config with id %1" ).arg( ESRI_AUTH_CFG_ID ), 1 );
+    return;
+  }
+
+  // Removing is only the fallback: requests of layers referencing a missing config fail
+  if ( !storeEsriTokenAuth( QString() ) && authManager->configIds().contains( ESRI_AUTH_CFG_ID ) )
+  {
+    authManager->removeAuthenticationConfig( ESRI_AUTH_CFG_ID );
   }
 }
 
-void KadasPortalAuth::createOAuth2Auth( const QString &requestUrl, const QString &tokenUrl, const QString &clientId, const QString &clientSecret )
+bool KadasPortalAuth::storeEsriTokenAuth( const QString &token )
 {
-  if ( !QgsApplication::authManager()->masterPasswordHashInDatabase() && QgsApplication::authManager()->passwordHelperEnabled() )
-  {
-    // if no master password set by user yet, just generate a new one and store it in the system keychain
-    QgsApplication::authManager()->createAndStoreRandomMasterPasswordInKeyChain();
-  }
+  QgsAuthMethodConfig config;
+  // The name tells a config without token apart without decrypting it, see resetAuthConfig()
+  config.setName( token.isEmpty() ? NO_TOKEN_CONFIG_NAME : QStringLiteral( "kadas_esri_token" ) );
+  config.setMethod( ESRI_TOKEN_METHOD );
+  config.setConfig( QStringLiteral( "token" ), token );
+  return storeAuthConfig( config );
+}
 
+bool KadasPortalAuth::createOAuth2Auth( const QString &requestUrl, const QString &tokenUrl, const QString &clientId, const QString &clientSecret )
+{
   // Create OAuth2 configuration JSON
   // Note: Using manual JSON approach because qgsauthoauth2config.h is not exported in QGIS public API
   QVariantMap oauth2Config;
@@ -238,33 +423,23 @@ void KadasPortalAuth::createOAuth2Auth( const QString &requestUrl, const QString
   QJsonDocument doc = QJsonDocument::fromVariant( oauth2Config );
   QString oauth2ConfigJson = QString::fromUtf8( doc.toJson( QJsonDocument::Compact ) );
 
-  // Create or update an OAuth2 authentication configuration in QgsAuthManager
   QgsAuthMethodConfig config;
-  config.setId( ESRI_AUTH_CFG_ID );
   config.setName( QStringLiteral( "kadas_oauth2" ) );
   config.setMethod( QStringLiteral( "OAuth2" ) );
   config.setConfig( QStringLiteral( "oauth2config" ), oauth2ConfigJson );
-
-  if ( QgsApplication::authManager()->storeAuthenticationConfig( config, true /* overwrite */ ) )
-  {
-    QgsDebugMsgLevel( QString( "Created OAuth2 auth config with id %1" ).arg( ESRI_AUTH_CFG_ID ), 1 );
-  }
-  else
-  {
-    QgsDebugMsgLevel( QString( "Failed to create OAuth2 auth config with id %1" ).arg( ESRI_AUTH_CFG_ID ), 1 );
-  }
+  return storeAuthConfig( config );
 }
 
 QString KadasPortalAuth::retrieveOAuthClientId( const QString &clientIdUrl, const QString &clientIdJsonPath )
 {
-  QgsDebugMsgLevel( QStringLiteral( "Extracting OAuth2 ClientId from %1" ).arg( clientIdUrl ), 1 );
+  KadasDebugMsgLevel( QStringLiteral( "Extracting OAuth2 ClientId from %1" ).arg( clientIdUrl ), 1 );
 
   QNetworkRequest req = QNetworkRequest( QUrl( clientIdUrl ) );
   QgsNetworkReplyContent content = QgsNetworkAccessManager::instance()->blockingGet( req );
 
   if ( content.error() != QNetworkReply::NoError )
   {
-    QgsDebugMsgLevel( QString( "Error fetching token: %1" ).arg( content.errorString() ), 1 );
+    KadasDebugMsgLevel( QString( "Error fetching token: %1" ).arg( content.errorString() ), 1 );
     return QString();
   }
 
@@ -272,7 +447,7 @@ QString KadasPortalAuth::retrieveOAuthClientId( const QString &clientIdUrl, cons
   QJsonDocument doc = QJsonDocument::fromJson( content.content(), &err );
   if ( doc.isNull() )
   {
-    QgsDebugMsgLevel( QString( "Could not parse JSON from response: %1" ).arg( err.errorString() ), 1 );
+    KadasDebugMsgLevel( QString( "Could not parse JSON from response: %1" ).arg( err.errorString() ), 1 );
     return QString();
   }
 
@@ -280,7 +455,7 @@ QString KadasPortalAuth::retrieveOAuthClientId( const QString &clientIdUrl, cons
   const QString clientId = KadasJsonUtils::jsonPathToString( doc, clientIdJsonPath );
   if ( clientId.isEmpty() )
   {
-    QgsDebugMsgLevel( QStringLiteral( "Could not extract ClientId using JSON path %1" ).arg( clientIdJsonPath ), 1 );
+    KadasDebugMsgLevel( QStringLiteral( "Could not extract ClientId using JSON path %1" ).arg( clientIdJsonPath ), 1 );
     return QString();
   }
 

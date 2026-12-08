@@ -38,6 +38,7 @@
 #include <qgis/qgsmbtiles.h>
 #include <qgis/qgsmessagelog.h>
 #include <qgis/qgsvectortilelayer.h>
+#include <qgis/qgstiledscenelayer.h>
 #include <qgis/qgsprojectstorageregistry.h>
 #include <qgis/qgsprojectstorage.h>
 #include <qgis/qgsmaplayerfactory.h>
@@ -72,6 +73,7 @@
 #include <qgis/qgsprovidersublayersdialog.h>
 #include <qgis/qgsvectortileutils.h>
 
+#include "kadas/core/kadaslogger.h"
 #include "kadasapplayerhandling.h"
 #include "kadasapplication.h"
 #include "kadasmainwindow.h"
@@ -338,7 +340,7 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addOgrVectorLayers( const QStringLis
       baseName = QgsMapLayer::formatLayerName( baseName );
     }
 
-    QgsDebugMsgLevel( "completeBaseName: " + baseName, 2 );
+    KadasDebugMsgLevel( "completeBaseName: " + baseName, 2 );
     const bool isVsiCurl { uri.startsWith( QLatin1String( "/vsicurl" ), Qt::CaseInsensitive ) };
     const auto scheme { QUrl( uri ).scheme() };
     const bool isRemoteUrl { scheme.startsWith( QLatin1String( "http" ) ) || scheme == QLatin1String( "ftp" ) };
@@ -478,7 +480,7 @@ QgsPointCloudLayer *KadasAppLayerHandling::addPointCloudLayer( const QString &ur
     base = QgsMapLayer::formatLayerName( base );
   }
 
-  QgsDebugMsgLevel( "completeBaseName: " + base, 2 );
+  KadasDebugMsgLevel( "completeBaseName: " + base, 2 );
 
   // create the layer
   std::unique_ptr<QgsPointCloudLayer> layer( new QgsPointCloudLayer( uri, base, provider ) );
@@ -529,7 +531,7 @@ QgsVectorTileLayer *KadasAppLayerHandling::addVectorTileLayer( const QString &ur
     base = QgsMapLayer::formatLayerName( base );
   }
 
-  QgsDebugMsgLevel( "completeBaseName: " + base, 2 );
+  KadasDebugMsgLevel( "completeBaseName: " + base, 2 );
 
   QString updatedUri = uri;
   QgsVectorTileUtils::updateUriSources( updatedUri, forceUpdateUriSources );
@@ -1095,6 +1097,11 @@ QgsRasterLayer *KadasAppLayerHandling::addRasterLayer( const QString &uri, const
 QgsMeshLayer *KadasAppLayerHandling::addMeshLayer( const QString &uri, const QString &baseName, const QString &provider )
 {
   return addLayerPrivate<QgsMeshLayer>( Qgis::LayerType::Mesh, uri, baseName, provider, true );
+}
+
+QgsTiledSceneLayer *KadasAppLayerHandling::addTiledSceneLayer( const QString &uri, const QString &baseName, const QString &provider, bool showWarningOnInvalid )
+{
+  return addLayerPrivate<QgsTiledSceneLayer>( Qgis::LayerType::TiledScene, uri, baseName, provider, showWarningOnInvalid );
 }
 
 QList<QgsMapLayer *> KadasAppLayerHandling::addGdalRasterLayers( const QStringList &uris, bool &ok, bool showWarningOnInvalid )
