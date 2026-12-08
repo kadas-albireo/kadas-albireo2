@@ -259,8 +259,6 @@ void KadasMainWindow::init()
   mSpinBoxDecimalPlaces->setValue( QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt() );
   connect( mSpinBoxDecimalPlaces, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onDecimalPlacesChanged );
 
-  // Before the settings tree, the toggle was stored as kadas/snapping_enabled
-  KadasSnapping::settingsEnabled->copyValueFromKey( QStringLiteral( "kadas/snapping_enabled" ), true );
   mSnappingCheckbox->setChecked( KadasSnapping::settingsEnabled->value() );
   connect( mSnappingCheckbox, &QCheckBox::toggled, this, &KadasMainWindow::onSnappingChanged );
 
