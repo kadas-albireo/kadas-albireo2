@@ -1794,28 +1794,27 @@ void KadasApplication::preprocessNetworkRequest( QNetworkRequest *request )
 
 int KadasApplication::computeLayerGroupInsertionOffset( QgsLayerTreeGroup *group ) const
 {
-  // Set insertion point above the topmost raster or vector layer or group
-  int pos = 0;
+  // Insert above the topmost data layer or group, i.e. below the item,
+  // annotation and grid layers drawn over the data. Without any, append at
+  // the bottom so that these overlays stay on top.
   const QList<QgsLayerTreeNode *> children = group->children();
   for ( int i = 0, n = children.size(); i < n; ++i )
   {
     QgsLayerTreeNode *node = children[i];
-    if ( node->nodeType() == QgsLayerTreeNode::NodeLayer )
+    if ( QgsLayerTree::isGroup( node ) )
     {
-      QgsLayerTreeLayer *layerNode = static_cast<QgsLayerTreeLayer *>( node );
-      if ( layerNode->layer()->type() == Qgis::LayerType::Raster || layerNode->layer()->type() == Qgis::LayerType::Vector )
+      return i;
+    }
+    if ( QgsLayerTree::isLayer( node ) )
+    {
+      const QgsMapLayer *layer = QgsLayerTree::toLayer( node )->layer();
+      if ( layer && layer->type() != Qgis::LayerType::Plugin && layer->type() != Qgis::LayerType::Annotation )
       {
-        pos = i;
-        break;
+        return i;
       }
     }
-    else if ( node->nodeType() == QgsLayerTreeNode::NodeGroup )
-    {
-      pos = i;
-      break;
-    }
   }
-  return pos;
+  return children.size();
 }
 
 QgsLayerTreeRegistryBridge::InsertionPoint KadasApplication::layerTreeInsertionPoint() const

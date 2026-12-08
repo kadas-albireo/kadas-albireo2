@@ -1684,69 +1684,111 @@ void KadasMainWindow::addCatalogLayer( const QgsMimeDataUtils::Uri &uri, const Q
   {
     struct Entry
     {
-        int id;
+        //! Sublayer id as listed: a number for ArcGIS services, a layer name for WMS
+        QVariant id;
         QString name;
-        int parentId;
-        bool leaf;
-        QgsLayerTreeGroup *group;
-        int order;
+        QString parentKey;
+        //! Index of the parent entry, -1 for a top level entry
+        int parent = -1;
+        //! Indices of the child entries, in listed order
+        QList<int> children;
+        QgsLayerTreeGroup *group = nullptr;
     };
-    QMap<int, Entry *> entries;
+    QList<Entry> entries;
+    QHash<QString, int> indexByKey;
 
-    // First pass: build structure
-    int nToplevel = 0;
-    int order = 0;
-    for ( int i = 0, n = sublayers.size(); i < n; ++i )
+    // First pass: collect the entries, keyed by their id as a string so that
+    // both numeric and named ids match their children's parent ids. A repeated
+    // id keeps its first entry.
+    for ( const QVariant &variant : sublayers )
     {
-      QVariantMap sublayer = sublayers[i].toMap();
-      int id = sublayer["id"].toInt();
-      int parentId = sublayer["parentLayerId"].toInt();
-      if ( parentId == -1 )
+      const QVariantMap sublayer = variant.toMap();
+      const QString key = sublayer["id"].toString();
+      if ( indexByKey.contains( key ) )
       {
-        nToplevel += 1;
+        continue;
       }
-      QString name = sublayer["name"].toString();
-      if ( entries.contains( parentId ) )
-      {
-        entries[parentId]->leaf = false;
-      }
-      entries[id] = new Entry { id, name, parentId, true, nullptr, order++ };
+      indexByKey.insert( key, entries.size() );
+      Entry entry;
+      entry.id = sublayer["id"];
+      entry.name = sublayer["name"].toString();
+      entry.parentKey = sublayer["parentLayerId"].toString();
+      entries.append( entry );
     }
-    QList<Entry *> sortedEntries = entries.values();
-    std::sort( sortedEntries.begin(), sortedEntries.end(), []( const Entry *a, const Entry *b ) { return a->order < b->order; } );
 
-    QgsLayerTreeGroup *rootGroup = mLayerTreeView->layerTreeModel()->rootGroup();
-    // Top level items go above the topmost raster/vector layer or group of the
-    // project, like single layers do.
-    int baseOffset = kApp->computeLayerGroupInsertionOffset( rootGroup );
-    // If there are more than one toplevel items, add an extra enclosing group
-    if ( nToplevel > 1 )
+    // Link the entries to their parents, once they are all known: providers do
+    // not necessarily list a parent before its children. An entry whose parent
+    // is not listed is top level.
+    QList<int> topLevel;
+    for ( int i = 0, n = entries.size(); i < n; ++i )
     {
-      rootGroup = rootGroup->insertGroup( baseOffset, uri.name );
-      baseOffset = 0;
+      const int parent = indexByKey.value( entries[i].parentKey, -1 );
+      if ( parent >= 0 && parent != i )
+      {
+        entries[i].parent = parent;
+        entries[parent].children.append( i );
+      }
+      else
+      {
+        topLevel.append( i );
+      }
     }
-    int rootInsCount = 0;
+
+    // Visit the entries parent first, so that each group exists before its
+    // children are added, keeping the listed order among siblings.
+    QList<int> ordered;
+    QList<int> pending( topLevel.crbegin(), topLevel.crend() );
+    while ( !pending.isEmpty() )
+    {
+      const int i = pending.takeLast();
+      ordered.append( i );
+      for ( auto it = entries[i].children.crbegin(); it != entries[i].children.crend(); ++it )
+      {
+        pending.append( *it );
+      }
+    }
+
+    // The top level items go at the drop row, or else above the topmost data
+    // layer or group of the project, like single layers do.
+    QgsLayerTreeRegistryBridge *bridge = QgsProject::instance()->layerTreeRegistryBridge();
+    QgsLayerTreeGroup *topGroup = mLayerTreeView->layerTreeModel()->rootGroup();
+    int topPosition = 0;
+    if ( atInsertionPoint )
+    {
+      const QgsLayerTreeRegistryBridge::InsertionPoint dropPoint = bridge->layerInsertionPoint();
+      topGroup = dropPoint.group;
+      topPosition = dropPoint.position;
+    }
+    else
+    {
+      topPosition = kApp->computeLayerGroupInsertionOffset( topGroup );
+    }
+    // If there are more than one top level items, add an extra enclosing group
+    QgsLayerTreeGroup *enclosingGroup = nullptr;
+    if ( topLevel.size() > 1 )
+    {
+      enclosingGroup = topGroup->insertGroup( topPosition, uri.name );
+      topGroup = enclosingGroup;
+      topPosition = 0;
+    }
+
     // Second pass: add groups/layers
-    for ( Entry *entry : sortedEntries )
+    for ( const int i : std::as_const( ordered ) )
     {
-      QgsLayerTreeGroup *parent = entries.contains( entry->parentId ) ? entries[entry->parentId]->group : rootGroup;
-      if ( !parent )
-      {
-        parent = rootGroup;
-      }
-      if ( entry->leaf )
+      Entry &entry = entries[i];
+      const bool isTopLevel = entry.parent < 0;
+      QgsLayerTreeGroup *parentGroup = isTopLevel ? topGroup : entries[entry.parent].group;
+      const int position = isTopLevel ? topPosition : parentGroup->children().count();
+      const int childCountBefore = parentGroup->children().count();
+      if ( entry.children.isEmpty() )
       {
         // This block builds the group hierarchy itself and sets an explicit
         // insertion point for every leaf, so the add*Layer() calls below pass
         // adjustInsertionPoint = false to honor it instead of recomputing the
-        // default offset. The drop position (atInsertionPoint) is likewise not
-        // threaded here: a multi-sublayer service is placed as its own group,
-        // not at a single drop row.
-        QgsProject::instance()->layerTreeRegistryBridge()->setLayerInsertionPoint(
-          QgsLayerTreeRegistryBridge::InsertionPoint( parent, parent == rootGroup ? baseOffset + rootInsCount++ : parent->children().count() )
-        );
+        // default offset.
+        bridge->setLayerInsertionPoint( QgsLayerTreeRegistryBridge::InsertionPoint( parentGroup, position ) );
 
-        QgsMapLayer *layer = addCatalogLayerSource( KadasCatalogLayerSource::resolve( uri.providerKey, adjustedUri, entry->id, entry->name ), false );
+        QgsMapLayer *layer = addCatalogLayerSource( KadasCatalogLayerSource::resolve( uri.providerKey, adjustedUri, entry.id, entry.name ), false );
         if ( layer )
         {
           layer->serverProperties()->setMetadataUrls( { QgsServerMetadataUrlProperties::MetadataUrl( metadataUrl ) } );
@@ -1754,11 +1796,29 @@ void KadasMainWindow::addCatalogLayer( const QgsMimeDataUtils::Uri &uri, const Q
       }
       else
       {
-        entry->group = parent == rootGroup ? parent->insertGroup( baseOffset + rootInsCount++, entry->name ) : parent->addGroup( entry->name );
+        entry.group = parentGroup->insertGroup( position, entry.name );
+      }
+      if ( isTopLevel )
+      {
+        // Count what actually landed, so that a layer which failed to load
+        // leaves no gap before the next top level item.
+        topPosition += parentGroup->children().count() - childCountBefore;
       }
     }
 
-    qDeleteAll( entries );
+    // Remove the groups none of whose layers could be added, children first
+    for ( auto it = ordered.crbegin(); it != ordered.crend(); ++it )
+    {
+      QgsLayerTreeGroup *group = entries[*it].group;
+      if ( group && group->children().isEmpty() )
+      {
+        QgsLayerTree::toGroup( group->parent() )->removeChildNode( group );
+      }
+    }
+    if ( enclosingGroup && enclosingGroup->children().isEmpty() )
+    {
+      QgsLayerTree::toGroup( enclosingGroup->parent() )->removeChildNode( enclosingGroup );
+    }
   }
   else
   {
