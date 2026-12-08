@@ -21,7 +21,7 @@ Konfiguriert die Anzahl angezeigten Dezimalstellen bei Messwerten.
 
 ## Bei Zeichnen auf Knoten snappen
 
-Das **Snapping** greift auf alle Knoten von Vektorlayern und gezeichneten Objekten in der Karte. Es ist standardmässig aktiviert. Die Snapping-Toleranz in Bildschirmpixeln wird im Feld neben dem Kontrollkästchen eingestellt.
+Das **Snapping** greift auf alle Knoten von Vektorlayern und gezeichneten Objekten in der Karte. Es ist standardmässig aktiviert.
 
 ## System-Schriftskalierung ignorieren
 

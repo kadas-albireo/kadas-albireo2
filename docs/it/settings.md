@@ -21,7 +21,7 @@ Configura il numero di posizioni decimali mostrati nei valori di misura.
 
 ## Agganciare a vertici durante il disegno
 
-Lo **snapping** viene effettuato a tutti i vertici dei layer vettoriali e degli oggetti disegnati nella mappa. È attivato per impostazione predefinita. La tolleranza di snapping, in pixel dello schermo, si imposta nel campo accanto alla casella di controllo.
+Lo **snapping** viene effettuato a tutti i vertici dei layer vettoriali e degli oggetti disegnati nella mappa. È attivato per impostazione predefinita.
 
 ## Ignora la scala dei caratteri del sistema
 

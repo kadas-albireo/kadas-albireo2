@@ -21,7 +21,7 @@ Configures the number of decimal positions shown in the measurement values.
 
 ## Snap to vertices when drawing
 
-**Snapping** honours all vertices of vector layers and drawn items in the map. It is enabled by default. The snapping tolerance, in screen pixels, is set in the box next to the checkbox.
+**Snapping** honours all vertices of vector layers and drawn items in the map. It is enabled by default.
 
 ## Ignore system font scaling
 

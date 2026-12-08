@@ -2,8 +2,9 @@
 try:
     KadasSnapping.enabled = staticmethod(KadasSnapping.enabled)
     KadasSnapping.setEnabled = staticmethod(KadasSnapping.setEnabled)
+    KadasSnapping.snappingTypes = staticmethod(KadasSnapping.snappingTypes)
     KadasSnapping.tolerancePixels = staticmethod(KadasSnapping.tolerancePixels)
-    KadasSnapping.setTolerancePixels = staticmethod(KadasSnapping.setTolerancePixels)
+    KadasSnapping.intersectionSnapping = staticmethod(KadasSnapping.intersectionSnapping)
     KadasSnapping.applyCanvasConfig = staticmethod(KadasSnapping.applyCanvasConfig)
 except (NameError, AttributeError):
     pass

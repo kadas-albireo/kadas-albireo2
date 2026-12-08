@@ -19,6 +19,7 @@
 
 #include <QString>
 
+#include <qgis/qgis.h>
 #include <qgis/qgspointlocator.h>
 
 #include "kadas/gui/kadas_gui.h"
@@ -30,24 +31,33 @@ class QgsMapCanvas;
  * \ingroup gui
  * \brief Simple on/off snapping used while drawing/editing annotations.
  *
- * Snaps to the vertices of all vector and annotation layers through the canvas
- * \c QgsSnappingUtils.
+ * Snaps to all vector and annotation layers through the canvas \c QgsSnappingUtils.
  *
- * State (on/off + pixel tolerance) is a global application setting persisted in
- * \c QgsSettings and shared with the settings tab through the static accessors.
+ * The on/off state is a user setting, toggled in the settings tab. The snapping
+ * types, tolerance and intersection snapping are application settings, set in
+ * the [kadas] section of settings_full.ini.
  */
 class KADAS_GUI_EXPORT KadasSnapping
 {
   public:
-    //! Whether snapping-while-drawing is enabled (QgsSettings /kadas/snapping_enabled).
+    //! Whether snapping-while-drawing is enabled (QgsSettings /kadas/snapping_enabled, default on).
     static bool enabled();
     static void setEnabled( bool enabled );
 
-    //! Snapping tolerance in screen pixels (QgsSettings /kadas/snapping_tolerance).
-    static int tolerancePixels();
-    static void setTolerancePixels( int pixels );
+    /**
+     * What to snap to (QgsSettings /kadas/snapping_type, default Vertex).
+     *
+     * The value holds Qgis::SnappingType names joined by "|", e.g. "Vertex|Segment".
+     */
+    static Qgis::SnappingTypes snappingTypes();
 
-    //! Applies the shared snapping configuration (all layers, vertices, tolerance) to \a canvas.
+    //! Snapping tolerance in screen pixels (QgsSettings /kadas/snapping_tolerance, default 10).
+    static int tolerancePixels();
+
+    //! Whether to also snap to the intersections of segments (QgsSettings /kadas/snapping_intersection, default off).
+    static bool intersectionSnapping();
+
+    //! Applies the snapping application settings (types, tolerance, intersection) to \a canvas.
     static void applyCanvasConfig( QgsMapCanvas *canvas );
 
     explicit KadasSnapping( QgsMapCanvas *canvas );
@@ -63,9 +73,13 @@ class KADAS_GUI_EXPORT KadasSnapping
 
   private:
     static const QString sEnabledKey;
+    static const QString sTypeKey;
     static const QString sToleranceKey;
+    static const QString sIntersectionKey;
     static constexpr bool sDefaultEnabled = true;
+    static constexpr Qgis::SnappingType sDefaultType = Qgis::SnappingType::Vertex;
     static constexpr int sDefaultTolerancePixels = 10;
+    static constexpr bool sDefaultIntersection = false;
 
 #ifndef SIP_RUN
     //! Rejects the item being drawn and parametric overlays (guide grid, bullseye, ...)

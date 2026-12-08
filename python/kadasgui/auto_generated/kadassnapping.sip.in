@@ -17,12 +17,12 @@ class KadasSnapping
 %Docstring(signature="appended")
 Simple on/off snapping used while drawing/editing annotations.
 
-Snaps to the vertices of all vector and annotation layers through the
-canvas \c :py:class:`QgsSnappingUtils`.
+Snaps to all vector and annotation layers through the canvas \c
+:py:class:`QgsSnappingUtils`.
 
-State (on/off + pixel tolerance) is a global application setting
-persisted in \c :py:class:`QgsSettings` and shared with the settings tab
-through the static accessors.
+The on/off state is a user setting, toggled in the settings tab. The
+snapping types, tolerance and intersection snapping are application
+settings, set in the [kadas] section of settings_full.ini.
 %End
 
 %TypeHeaderCode
@@ -32,21 +32,35 @@ through the static accessors.
     static bool enabled();
 %Docstring
 Whether snapping-while-drawing is enabled (:py:class:`QgsSettings`
-/kadas/snapping_enabled).
+/kadas/snapping_enabled, default on).
 %End
     static void setEnabled( bool enabled );
+
+    static Qgis::SnappingTypes snappingTypes();
+%Docstring
+What to snap to (:py:class:`QgsSettings` /kadas/snapping_type, default
+Vertex).
+
+The value holds :py:class:`Qgis`.SnappingType names joined by "|", e.g.
+"Vertex|Segment".
+%End
 
     static int tolerancePixels();
 %Docstring
 Snapping tolerance in screen pixels (:py:class:`QgsSettings`
-/kadas/snapping_tolerance).
+/kadas/snapping_tolerance, default 10).
 %End
-    static void setTolerancePixels( int pixels );
+
+    static bool intersectionSnapping();
+%Docstring
+Whether to also snap to the intersections of segments
+(:py:class:`QgsSettings` /kadas/snapping_intersection, default off).
+%End
 
     static void applyCanvasConfig( QgsMapCanvas *canvas );
 %Docstring
-Applies the shared snapping configuration (all layers, vertices,
-tolerance) to ``canvas``.
+Applies the snapping application settings (types, tolerance,
+intersection) to ``canvas``.
 %End
 
     explicit KadasSnapping( QgsMapCanvas *canvas );

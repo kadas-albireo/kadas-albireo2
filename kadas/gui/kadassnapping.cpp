@@ -25,7 +25,9 @@
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
 
 const QString KadasSnapping::sEnabledKey = QStringLiteral( "/kadas/snapping_enabled" );
+const QString KadasSnapping::sTypeKey = QStringLiteral( "/kadas/snapping_type" );
 const QString KadasSnapping::sToleranceKey = QStringLiteral( "/kadas/snapping_tolerance" );
+const QString KadasSnapping::sIntersectionKey = QStringLiteral( "/kadas/snapping_intersection" );
 
 KadasSnapping::AnnotationFilter::AnnotationFilter( const QgsAnnotationLayer *excludeLayer, const QString &excludeItemId )
   : mExcludeLayer( excludeLayer )
@@ -52,14 +54,19 @@ void KadasSnapping::setEnabled( bool enabled )
   QgsSettings().setValue( sEnabledKey, enabled );
 }
 
+Qgis::SnappingTypes KadasSnapping::snappingTypes()
+{
+  return QgsSettings().flagValue( sTypeKey, Qgis::SnappingTypes( sDefaultType ) );
+}
+
 int KadasSnapping::tolerancePixels()
 {
   return QgsSettings().value( sToleranceKey, sDefaultTolerancePixels ).toInt();
 }
 
-void KadasSnapping::setTolerancePixels( int pixels )
+bool KadasSnapping::intersectionSnapping()
 {
-  QgsSettings().setValue( sToleranceKey, pixels );
+  return QgsSettings().value( sIntersectionKey, sDefaultIntersection ).toBool();
 }
 
 void KadasSnapping::applyCanvasConfig( QgsMapCanvas *canvas )
@@ -72,10 +79,10 @@ void KadasSnapping::applyCanvasConfig( QgsMapCanvas *canvas )
   // has to rebuild the point-locator indexes.
   QgsSnappingConfig config = canvas->snappingUtils()->config();
   config.setMode( Qgis::SnappingMode::AllLayers );
-  config.setTypeFlag( Qgis::SnappingType::Vertex );
+  config.setTypeFlag( snappingTypes() );
   config.setUnits( Qgis::MapToolUnit::Pixels );
   config.setTolerance( tolerancePixels() );
-  config.setIntersectionSnapping( false );
+  config.setIntersectionSnapping( intersectionSnapping() );
   config.setEnabled( true );
   canvas->snappingUtils()->setConfig( config );
 }
