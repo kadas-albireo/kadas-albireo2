@@ -66,9 +66,9 @@ class KADAS_GUI_EXPORT KadasMilx3DBillboards : public QObject
 
     /**
      * Returns the billboard image of a symbol \a graphic, which libmss places at \a graphicOffset
-     * from the symbol's position. That position is the center of the image, where a billboard is
-     * anchored. A graphic reaching below the position is raised until its lowest point is level
-     * with it, so the ground in front of the position does not hide its lower part.
+     * from the symbol's position. That position is the middle of the image's bottom edge, where
+     * QGIS anchors a picture billboard. A graphic reaching below the position is raised until its
+     * lowest point is level with it, so it stands on the callout line.
      *
      * As in 2D, a \a userOffset moves the graphic away from the position, joined to it by a line
      * drawn with \a leaderLinePen, and \a rotation turns the graphic clockwise about its moved
