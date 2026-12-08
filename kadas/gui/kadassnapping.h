@@ -21,11 +21,14 @@
 
 #include <qgis/qgis.h>
 #include <qgis/qgspointlocator.h>
+#include <qgis/qgssettingsentryenumflag.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/gui/kadas_gui.h"
 
 class QgsAnnotationLayer;
 class QgsMapCanvas;
+class QgsSettingsTreeNode;
 
 /**
  * \ingroup gui
@@ -40,22 +43,21 @@ class QgsMapCanvas;
 class KADAS_GUI_EXPORT KadasSnapping
 {
   public:
-    //! Whether snapping-while-drawing is enabled (QgsSettings /kadas/snapping_enabled, default on).
-    static bool enabled();
-    static void setEnabled( bool enabled );
+#ifndef SIP_RUN
+    static QgsSettingsTreeNode *sTreeSnapping;
 
-    /**
-     * What to snap to (QgsSettings /kadas/snapping_type, default Vertex).
-     *
-     * The value holds Qgis::SnappingType names joined by "|", e.g. "Vertex|Segment".
-     */
-    static Qgis::SnappingTypes snappingTypes();
+    //! Whether snapping-while-drawing is enabled, toggled in the settings tab.
+    static const QgsSettingsEntryBool *settingsEnabled;
 
-    //! Snapping tolerance in screen pixels (QgsSettings /kadas/snapping_tolerance, default 10).
-    static int tolerancePixels();
+    //! What to snap to. Stored as Qgis::SnappingType names joined by "|", e.g. "Vertex|Segment".
+    static const QgsSettingsEntryEnumFlag<Qgis::SnappingTypes> *settingsType;
 
-    //! Whether to also snap to the intersections of segments (QgsSettings /kadas/snapping_intersection, default off).
-    static bool intersectionSnapping();
+    //! Snapping tolerance in screen pixels.
+    static const QgsSettingsEntryInteger *settingsTolerance;
+
+    //! Whether to also snap to the intersections of segments.
+    static const QgsSettingsEntryBool *settingsIntersection;
+#endif
 
     //! Applies the snapping application settings (types, tolerance, intersection) to \a canvas.
     static void applyCanvasConfig( QgsMapCanvas *canvas );
@@ -72,15 +74,6 @@ class KADAS_GUI_EXPORT KadasSnapping
     QgsPointLocator::Match snapToMap( const QgsPointXY &mapPoint, const QgsAnnotationLayer *excludeLayer = nullptr, const QString &excludeItemId = QString() ) const;
 
   private:
-    static const QString sEnabledKey;
-    static const QString sTypeKey;
-    static const QString sToleranceKey;
-    static const QString sIntersectionKey;
-    static constexpr bool sDefaultEnabled = true;
-    static constexpr Qgis::SnappingType sDefaultType = Qgis::SnappingType::Vertex;
-    static constexpr int sDefaultTolerancePixels = 10;
-    static constexpr bool sDefaultIntersection = false;
-
 #ifndef SIP_RUN
     //! Rejects the item being drawn and parametric overlays (guide grid, bullseye, ...)
     class AnnotationFilter : public QgsPointLocator::MatchFilter

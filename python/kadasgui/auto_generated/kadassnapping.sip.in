@@ -29,33 +29,6 @@ settings, set in the [kadas] section of settings_full.ini.
 #include "kadas/gui/kadassnapping.h"
 %End
   public:
-    static bool enabled();
-%Docstring
-Whether snapping-while-drawing is enabled (:py:class:`QgsSettings`
-/kadas/snapping_enabled, default on).
-%End
-    static void setEnabled( bool enabled );
-
-    static Qgis::SnappingTypes snappingTypes();
-%Docstring
-What to snap to (:py:class:`QgsSettings` /kadas/snapping_type, default
-Vertex).
-
-The value holds :py:class:`Qgis`.SnappingType names joined by "|", e.g.
-"Vertex|Segment".
-%End
-
-    static int tolerancePixels();
-%Docstring
-Snapping tolerance in screen pixels (:py:class:`QgsSettings`
-/kadas/snapping_tolerance, default 10).
-%End
-
-    static bool intersectionSnapping();
-%Docstring
-Whether to also snap to the intersections of segments
-(:py:class:`QgsSettings` /kadas/snapping_intersection, default off).
-%End
 
     static void applyCanvasConfig( QgsMapCanvas *canvas );
 %Docstring
