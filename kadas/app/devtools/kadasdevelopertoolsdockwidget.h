@@ -5,7 +5,6 @@
 
 class QgsNetworkLogger;
 class QgsNetworkLoggerPanelWidget;
-class QgsSettingsTreeWidget;
 class QTabWidget;
 
 
@@ -22,7 +21,6 @@ class KadasDeveloperToolsDockWidget : public QDockWidget
 
     QgsNetworkLogger *mNetworkLogger = nullptr;
     QgsNetworkLoggerPanelWidget *mNetworkLoggerPanelWidget = nullptr;
-    QgsSettingsTreeWidget *mSettingsTreeWidget = nullptr;
     QTabWidget *mTabWidget = nullptr;
 };
 

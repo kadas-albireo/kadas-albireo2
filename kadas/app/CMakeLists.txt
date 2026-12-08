@@ -47,6 +47,7 @@ set(kadas_SRC
     bullseye/kadasbullseyelayer.cpp
     bullseye/kadasmaptoolbullseye.cpp
     devtools/kadasdevelopertoolsdockwidget.cpp
+    devtools/kadassettingseditorwidget.cpp
     external/qgis/app/qgslayertreeviewindicatorprovider.cpp
     external/qgis/app/qgslayertreeviewnonremovableindicator.cpp
     external/qgis/app/3d/qgsmaterialpreviewwidget.cpp
@@ -116,6 +117,7 @@ set(kadas_HDR
     bullseye/kadasbullseyelayer.h
     bullseye/kadasmaptoolbullseye.h
     devtools/kadasdevelopertoolsdockwidget.h
+    devtools/kadassettingseditorwidget.h
     external/qgis/app/qgslayertreeviewindicatorprovider.h
     external/qgis/app/qgslayertreeviewnonremovableindicator.h
     external/qgis/app/3d/qgsmaterial3dhandler.h
