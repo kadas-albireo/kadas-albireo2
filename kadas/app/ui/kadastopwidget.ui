@@ -643,7 +643,6 @@
          <zorder>mSaveAsButton</zorder>
          <zorder>mSaveMapExtentButton</zorder>
          <zorder>mCopyButton</zorder>
-         <zorder>horizontalSpacer</zorder>
         </widget>
         <widget class="QWidget" name="mViewTab">
          <attribute name="title">
