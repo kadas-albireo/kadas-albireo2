@@ -74,16 +74,16 @@ KadasMapToolMinMax::~KadasMapToolMinMax()
 {
   delete mPinMinBand;
   delete mPinMaxBand;
-  delete mBottomBar;
+  delete mSidePanel;
 }
 
 void KadasMapToolMinMax::activate()
 {
   KadasShapeCaptureMapTool::activate();
 
-  mBottomBar = new KadasSidePanel( canvas() );
-  mBottomBar->setTitle( tr( "Compute min/max" ) );
-  connect( mBottomBar, &KadasSidePanel::closeRequested, this, [this] { canvas()->unsetMapTool( this ); } );
+  mSidePanel = new KadasSidePanel( canvas() );
+  mSidePanel->setTitle( tr( "Compute min/max" ) );
+  connect( mSidePanel, &KadasSidePanel::closeRequested, this, [this] { canvas()->unsetMapTool( this ); } );
 
   mFilterTypeCombo = new QComboBox();
   mFilterTypeCombo->addItem( tr( "Rectangle" ), QVariant::fromValue( FilterType::FilterRect ) );
@@ -91,22 +91,22 @@ void KadasMapToolMinMax::activate()
   mFilterTypeCombo->addItem( tr( "Circle" ), QVariant::fromValue( FilterType::FilterCircle ) );
   mFilterTypeCombo->setCurrentIndex( mFilterTypeCombo->findData( QVariant::fromValue( mFilterType ) ) );
   connect( mFilterTypeCombo, qOverload<int>( &QComboBox::currentIndexChanged ), this, [this]( int ) { setFilterType( mFilterTypeCombo->currentData().value<FilterType>() ); } );
-  mBottomBar->addRow( tr( "Select area by:" ), mFilterTypeCombo );
+  mSidePanel->addRow( tr( "Select area by:" ), mFilterTypeCombo );
 
   QToolButton *pickButton = new QToolButton();
   pickButton->setIcon( QIcon( ":/kadas/icons/select" ) );
   pickButton->setToolTip( tr( "Pick existing geometry" ) );
   connect( pickButton, &QToolButton::clicked, this, &KadasMapToolMinMax::requestPick );
-  mBottomBar->addRow( pickButton );
+  mSidePanel->addRow( pickButton );
 
-  mBottomBar->adjustSize();
-  mBottomBar->show();
+  mSidePanel->adjustSize();
+  mSidePanel->show();
 }
 
 void KadasMapToolMinMax::deactivate()
 {
-  delete mBottomBar;
-  mBottomBar = nullptr;
+  delete mSidePanel;
+  mSidePanel = nullptr;
   mFilterTypeCombo = nullptr;
   KadasShapeCaptureMapTool::deactivate();
 }

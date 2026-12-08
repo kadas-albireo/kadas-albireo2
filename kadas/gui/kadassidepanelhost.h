@@ -18,13 +18,17 @@
 #define KADASSIDEPANELHOST_H
 
 #include <QPixmap>
+#include <QPointer>
+#include <QTimer>
 #include <QWidget>
 
 #include "kadas/gui/kadas_gui.h"
 
+#include <qgis/qgsdockwidget.h>
+
 class QEvent;
 class QLabel;
-class QTimer;
+class QMainWindow;
 class QVBoxLayout;
 class QgsMapCanvas;
 
@@ -39,7 +43,7 @@ class QgsMapCanvas;
  * The host is edge-aware so the same infrastructure can be reused for a left
  * panel (e.g. layer tree / catalog) and a right panel (e.g. map tool bars).
  */
-class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
+class KADAS_GUI_EXPORT KadasSidePanelHost : public QgsDockWidget
 {
     Q_OBJECT
   public:
@@ -69,20 +73,24 @@ class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
     void removePanel( QWidget *panel );
 
     /**
-     * Starts an interactive panel resize (e.g. a drag handle). The canvas is
-     * frozen and covered with a snapshot pinned to its anchored edge, so the
-     * map appears fixed and no re-rendering happens while dragging. Call
-     * endPanelResize() when the drag finishes.
+     * Starts an interactive panel resize. The canvas is frozen and covered
+     * with a snapshot pinned to its anchored edge, so the map appears fixed
+     * and no re-rendering happens while dragging. Call endPanelResize() when
+     * the drag finishes. Dragging the dock separator does this automatically.
      */
     void beginPanelResize();
 
-    //! Ends an interactive panel resize: re-anchors the extent at the final
-    //! width, removes the snapshot and triggers a single re-render.
+    /**
+     * Ends an interactive panel resize: re-anchors the extent at the final
+     * width, removes the snapshot and triggers a single re-render.
+     */
     void endPanelResize();
 
   protected:
-    //! Watches the canvas for the reflow-driven resizes that follow a toggle.
+    //! Watches the canvas for reflow-driven resizes and the main window for separator drags.
     bool eventFilter( QObject *watched, QEvent *event ) override;
+    bool event( QEvent *event ) override;
+    void resizeEvent( QResizeEvent *event ) override;
 
   private:
     //! Captured canvas state used to keep the map anchored across a reflow.
@@ -114,6 +122,10 @@ class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
     void finishCanvasAnchor();
     //! Resizes the snapshot overlay and re-crops it against the anchored edge.
     void updateResizeOverlay();
+    //! Keeps the scale/edge across a width change not driven by the host itself.
+    void anchorCanvasForResize();
+    //! Moves the separator-drag event filter to the main window the host is docked in.
+    void watchMainWindow();
 
     Edge mEdge;
     QVBoxLayout *mLayout = nullptr;
@@ -134,6 +146,12 @@ class KADAS_GUI_EXPORT KadasSidePanelHost : public QWidget
     QPixmap mResizeSnapshot;
     //! Anchor captured when the interactive resize started.
     CanvasAnchor mResizeAnchor;
+    //! Main window the host is docked in, watched for separator drags.
+    QPointer<QMainWindow> mMainWindow;
+    //! True while the user drags a dock separator of the main window.
+    bool mSeparatorDrag = false;
+    //! True while applyPendingLayout() runs; its caller re-anchors afterwards.
+    bool mApplyingLayout = false;
 };
 
 #endif // KADASSIDEPANELHOST_H

@@ -16,8 +16,13 @@
 
 #include <QCoreApplication>
 #include <QEvent>
+#include <QGuiApplication>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLayout>
+#include <QMainWindow>
+#include <QMouseEvent>
+#include <QResizeEvent>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -31,19 +36,59 @@ QString KadasSidePanelHost::objectNameForEdge( Edge edge )
 }
 
 KadasSidePanelHost::KadasSidePanelHost( Edge edge, QWidget *parent )
-  : QWidget( parent )
+  : QgsDockWidget( parent )
   , mEdge( edge )
 {
   setObjectName( objectNameForEdge( edge ) );
   // Auto width from the panel size hint, full canvas height.
   setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Expanding );
 
-  mLayout = new QVBoxLayout( this );
+  setFeatures( QDockWidget::NoDockWidgetFeatures );
+
+  // Even without features, a dock keeps an (empty) title bar that pushes the
+  // panel below the top of the map canvas. Replace it with a zero-height
+  // widget; the empty layout gives it a valid 0x0 size hint.
+  QWidget *titleBar = new QWidget( this );
+  QHBoxLayout *titleBarLayout = new QHBoxLayout( titleBar );
+  titleBarLayout->setContentsMargins( 0, 0, 0, 0 );
+  setTitleBarWidget( titleBar );
+
+  setObjectName( edge == Edge::Left ? QStringLiteral( "KadasSidePanelHostLeft" ) : QStringLiteral( "KadasSidePanelHostRight" ) );
+
+  QWidget *content = new QWidget( this );
+
+  mLayout = new QVBoxLayout( content );
   mLayout->setContentsMargins( 4, 4, 4, 4 );
   mLayout->setSpacing( 4 );
 
+  setWidget( content );
+
   // Hidden until a panel is added; collapses to zero width when empty.
   hide();
+
+  watchMainWindow();
+}
+
+bool KadasSidePanelHost::event( QEvent *event )
+{
+  // addDockWidget() reparents the host into the main window.
+  if ( event->type() == QEvent::ParentChange )
+    watchMainWindow();
+  return QgsDockWidget::event( event );
+}
+
+void KadasSidePanelHost::watchMainWindow()
+{
+  QMainWindow *mainWindow = qobject_cast<QMainWindow *>( parentWidget() );
+  if ( mainWindow == mMainWindow )
+    return;
+  if ( mMainWindow )
+    mMainWindow->removeEventFilter( this );
+  mMainWindow = mainWindow;
+  mSeparatorDrag = false;
+  // The dock separators are painted and dragged by the main window itself.
+  if ( mMainWindow )
+    mMainWindow->installEventFilter( this );
 }
 
 void KadasSidePanelHost::setMapCanvas( QgsMapCanvas *canvas )
@@ -87,6 +132,7 @@ void KadasSidePanelHost::addPanel( QWidget *panel )
   panel->setParent( this );
   // Panels expand vertically to fill the host, so simply append them.
   mLayout->addWidget( panel );
+  updateVisibility();
 }
 
 void KadasSidePanelHost::removePanel( QWidget *panel )
@@ -95,6 +141,7 @@ void KadasSidePanelHost::removePanel( QWidget *panel )
     return;
   scheduleReflow();
   mLayout->removeWidget( panel );
+  updateVisibility();
 }
 
 void KadasSidePanelHost::beginPanelResize()
@@ -107,8 +154,11 @@ void KadasSidePanelHost::beginPanelResize()
   // snapshot pinned to the anchored edge, so the map appears fixed while the
   // panel edge slides over (or away from) it.
   mCanvas->freeze( true );
-  mResizeSnapshot = mCanvas->grab();
-  mResizeOverlay = new QLabel( mCanvas );
+  // Snapshot and cover only the viewport: the widgets laid over the canvas
+  // (zoom buttons, elevation slider, ...) are its siblings, so they stay on
+  // top and keep following the canvas edge while dragging.
+  mResizeSnapshot = mCanvas->viewport()->grab();
+  mResizeOverlay = new QLabel( mCanvas->viewport() );
   mResizeOverlay->setAlignment( ( mEdge == Edge::Left ? Qt::AlignRight : Qt::AlignLeft ) | Qt::AlignTop );
   // Fill the strip uncovered when the panel shrinks with the canvas
   // background instead of leaving stale pixels.
@@ -118,7 +168,6 @@ void KadasSidePanelHost::beginPanelResize()
   mResizeOverlay->setPalette( pal );
   updateResizeOverlay();
   mResizeOverlay->show();
-  mResizeOverlay->raise();
 }
 
 void KadasSidePanelHost::updateResizeOverlay()
@@ -126,14 +175,17 @@ void KadasSidePanelHost::updateResizeOverlay()
   if ( !mResizeOverlay || !mCanvas )
     return;
 
-  mResizeOverlay->setGeometry( mCanvas->rect() );
+  // The canvas' resize event reaches the event filter before the viewport is
+  // resized, so take the new viewport size from the canvas' contents rect.
+  const QSize viewportSize = mCanvas->contentsRect().size();
+  mResizeOverlay->setGeometry( QRect( QPoint( 0, 0 ), viewportSize ) );
 
   // QLabel anchors an overflowing pixmap to its left edge regardless of the
   // alignment, so crop the side hidden behind the growing panel ourselves to
   // keep the visible part pinned to the anchored edge.
   QPixmap pixmap = mResizeSnapshot;
   const qreal dpr = pixmap.devicePixelRatio();
-  const int availableWidth = qRound( mCanvas->width() * dpr );
+  const int availableWidth = qRound( viewportSize.width() * dpr );
   if ( availableWidth < pixmap.width() )
   {
     const int x = mEdge == Edge::Left ? pixmap.width() - availableWidth : 0;
@@ -203,6 +255,10 @@ void KadasSidePanelHost::applyPendingLayout()
   // handling as the last word -- and that keeps the extent, not the scale, so
   // the map zooms out by the width ratio every time the canvas narrows.
 
+  // The caller re-anchors once the layout is applied, so resizeEvent() must not
+  // treat the resulting width change as an external one.
+  mApplyingLayout = true;
+
   // Qt posts the layout request for a geometry change deeper in the panel (a
   // new panel width) to whichever ancestor owns the top-level layout, which is
   // not necessarily our direct parent: deliver the posted requests first.
@@ -219,6 +275,8 @@ void KadasSidePanelHost::applyPendingLayout()
       parentLayout->activate();
     }
   }
+
+  mApplyingLayout = false;
 }
 
 void KadasSidePanelHost::updateVisibility()
@@ -283,7 +341,27 @@ bool KadasSidePanelHost::eventFilter( QObject *watched, QEvent *event )
     else if ( mArmedAnchor.valid && !mApplying )
     {
       // Re-anchor after QGIS has handled the resize and updated the output size.
+      // Hold the thaw until then: the dock can keep growing over several layout
+      // passes, and a settle timer firing first would disarm the anchor and
+      // leave the map at the extent QGIS kept, i.e. zoomed out.
+      mSettleTimer->stop();
       QMetaObject::invokeMethod( this, &KadasSidePanelHost::applyArmedAnchor, Qt::QueuedConnection );
+    }
+  }
+  else if ( mMainWindow && watched == mMainWindow )
+  {
+    // Same test QMainWindow uses to start a separator move. The snapshot only
+    // starts once the drag actually resizes this host (see resizeEvent).
+    if ( event->type() == QEvent::MouseButtonPress )
+    {
+      QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( event );
+      if ( mouseEvent->button() == Qt::LeftButton && mMainWindow->isSeparator( mouseEvent->position().toPoint() ) )
+        mSeparatorDrag = true;
+    }
+    else if ( event->type() == QEvent::MouseButtonRelease && mSeparatorDrag && static_cast<QMouseEvent *>( event )->button() == Qt::LeftButton )
+    {
+      mSeparatorDrag = false;
+      endPanelResize();
     }
   }
   return QWidget::eventFilter( watched, event );
@@ -296,7 +374,11 @@ void KadasSidePanelHost::applyArmedAnchor()
 
   const QSize outputSize = mCanvas->mapSettings().outputSize();
   if ( outputSize.isEmpty() )
+  {
+    // Nothing to anchor against, but the settle timer may be stopped: thaw.
+    mSettleTimer->start();
     return;
+  }
 
   // Keep the scale and the anchored edge fixed; the vertical extent is
   // unchanged because the panel only affects the canvas width.
@@ -331,4 +413,51 @@ void KadasSidePanelHost::finishCanvasAnchor()
     mCanvas->freeze( false );
     mCanvas->refresh();
   }
+}
+
+void KadasSidePanelHost::resizeEvent( QResizeEvent *event )
+{
+  QgsDockWidget::resizeEvent( event );
+
+  // Only a width change moves the canvas edge. One caused by our own reflow
+  // (panel added or removed, begin/endPanelResize) is re-anchored by its caller.
+  if ( mApplyingLayout || event->size().width() == event->oldSize().width() )
+    return;
+
+  if ( mSeparatorDrag )
+  {
+    if ( QGuiApplication::mouseButtons() & Qt::LeftButton )
+    {
+      // The user drags the separator: show the snapshot until the button is
+      // released (see eventFilter).
+      beginPanelResize();
+      return;
+    }
+    // The release never reached the main window.
+    mSeparatorDrag = false;
+    endPanelResize();
+  }
+
+  // Any other width change, e.g. a panel whose minimum width grows past the
+  // dock width, reflows the canvas too. Keep its scale and anchored edge, but
+  // without the snapshot, which would hide the live map and swallow input.
+  anchorCanvasForResize();
+}
+
+void KadasSidePanelHost::anchorCanvasForResize()
+{
+  // Skip when a toggle, a drag or a previous resize already manages the canvas.
+  if ( !mCanvas || mResizeOverlay || mReflowPending || mArmedAnchor.valid )
+    return;
+
+  // QMainWindow lays out the dock areas before the central widget, so the
+  // canvas still has its previous size and extent here.
+  const CanvasAnchor anchor = captureCanvasAnchor();
+  if ( !anchor.valid )
+    return;
+  mArmedAnchor = anchor;
+  mCanvas->freeze( true );
+  // The canvas resize that follows queues a re-anchor (see eventFilter). Queue
+  // one here as well, so the canvas is thawed even if its width did not change.
+  QMetaObject::invokeMethod( this, &KadasSidePanelHost::applyArmedAnchor, Qt::QueuedConnection );
 }

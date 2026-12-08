@@ -188,16 +188,8 @@ class KadasMainWindow : public QMainWindow, private Ui::KadasWindowBase, private
     void setActionToButton( QAction *action, QToolButton *button, const QKeySequence &shortcut = QKeySequence(), const std::function<QgsMapTool *()> &toolFactory = nullptr );
     void showSourceSelectDialog( const QString &provider );
     void updateWidgetPositions();
-    //! Handles the press/move/release of an interactive layers panel resize, from either the handle or the grab band around it.
-    bool handleLayersWidgetResize( QObject *obj, QEvent *ev );
-    //! Returns TRUE if globalPos is close enough to the layers panel border to start a resize.
-    bool layersWidgetResizeBandContains( const QPoint &globalPos ) const;
     //! Returns the panel width setting matching the current catalog visibility.
     const QgsSettingsEntryInteger *layersWidgetWidthSetting() const;
-    //! Returns the widest the layers panel may get without starving the map canvas.
-    int maxLayersWidgetWidth() const;
-    //! Sets the (clamped) layers panel width, keeping the map anchored.
-    void setLayersWidgetWidth( int width );
     //! Restores the remembered catalog/layer tree split of the panel.
     void applyCatalogColumnWidth();
     /**
@@ -233,7 +225,6 @@ class KadasMainWindow : public QMainWindow, private Ui::KadasWindowBase, private
 
     QTimer mLoadingTimer;
     //! True while the layers panel is being resized by a drag.
-    bool mResizingLayersWidget = false;
     //! Global x, panel width and width limit when the resize drag started.
     int mResizePressGlobalX = 0;
     int mResizePressWidth = 0;

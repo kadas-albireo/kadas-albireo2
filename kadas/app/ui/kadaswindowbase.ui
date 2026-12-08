@@ -81,7 +81,7 @@
         <string/>
        </property>
        <property name="icon">
-        <iconset resource="../../resources/resources.qrc">
+        <iconset>
          <normaloff>:/kadas/icons/layertree_folded</normaloff>:/kadas/icons/layertree_folded</iconset>
        </property>
        <property name="iconSize">
@@ -143,7 +143,7 @@
            <string/>
           </property>
           <property name="icon">
-           <iconset resource="../../resources/resources.qrc">
+           <iconset>
             <normaloff>:/kadas/icons/zoom_in</normaloff>:/kadas/icons/zoom_in</iconset>
           </property>
           <property name="iconSize">
@@ -238,7 +238,7 @@
            <string/>
           </property>
           <property name="icon">
-           <iconset resource="../../resources/resources.qrc">
+           <iconset>
             <normaloff>:/kadas/icons/zoom_out</normaloff>:/kadas/icons/zoom_out</iconset>
           </property>
           <property name="iconSize">
@@ -285,214 +285,211 @@
         <property name="bottomMargin">
          <number>0</number>
         </property>
-        <property name="horizontalSpacing">
-         <number>0</number>
-        </property>
-        <property name="verticalSpacing">
+        <property name="spacing">
          <number>0</number>
         </property>
         <item row="0" column="0" colspan="2">
-           <widget class="QWidget" name="mLayersTabBar" native="true">
-            <property name="styleSheet">
-             <string notr="true">#mLayersTabBar { background-color: #263B4E; }</string>
-            </property>
-            <layout class="QHBoxLayout" name="mLayersTabBarLayout">
-             <property name="spacing">
-              <number>4</number>
+         <widget class="QWidget" name="mLayersTabBar" native="true">
+          <property name="styleSheet">
+           <string notr="true">#mLayersTabBar { background-color: #263B4E; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="mLayersTabBarLayout">
+           <property name="spacing">
+            <number>4</number>
+           </property>
+           <property name="leftMargin">
+            <number>4</number>
+           </property>
+           <property name="topMargin">
+            <number>4</number>
+           </property>
+           <property name="rightMargin">
+            <number>4</number>
+           </property>
+           <property name="bottomMargin">
+            <number>4</number>
+           </property>
+           <item>
+            <widget class="KadasRibbonButton" name="mOpenLayerButton">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
              </property>
-             <property name="leftMargin">
-              <number>4</number>
-             </property>
-             <property name="topMargin">
-              <number>4</number>
-             </property>
-             <property name="rightMargin">
-              <number>4</number>
-             </property>
-             <property name="bottomMargin">
-              <number>4</number>
-             </property>
-             <item>
-              <widget class="KadasRibbonButton" name="mOpenLayerButton">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>56</width>
-                 <height>56</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>56</width>
-                 <height>56</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>Add Local Layer</string>
-               </property>
-               <property name="text">
-                <string>File</string>
-               </property>
-               <property name="icon">
-                <iconset resource="../../resources/resources.qrc">
-                 <normaloff>:/kadas/icons/add_local</normaloff>:/kadas/icons/add_local</iconset>
-               </property>
-               <property name="iconSize">
-                <size>
-                 <width>24</width>
-                 <height>24</height>
-                </size>
-               </property>
-               <property name="popupMode">
-                <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="KadasRibbonButton" name="mAddServiceButton">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>56</width>
-                 <height>56</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>56</width>
-                 <height>56</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>Add Service Layer</string>
-               </property>
-               <property name="text">
-                <string>Service</string>
-               </property>
-               <property name="icon">
-                <iconset resource="../../resources/resources.qrc">
-                 <normaloff>:/kadas/icons/add_service</normaloff>:/kadas/icons/add_service</iconset>
-               </property>
-               <property name="iconSize">
-                <size>
-                 <width>24</width>
-                 <height>24</height>
-                </size>
-               </property>
-               <property name="popupMode">
-                <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="KadasRibbonButton" name="mGeodataTabButton">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>56</width>
-                 <height>56</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>56</width>
-                 <height>56</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>Show the catalog next to the layer tree</string>
-               </property>
-               <property name="text">
-                <string>Catalog</string>
-               </property>
-               <property name="icon">
-                <iconset resource="../../resources/resources.qrc">
-                 <normaloff>:/kadas/icons/catalog</normaloff>:/kadas/icons/catalog</iconset>
-               </property>
-               <property name="iconSize">
-                <size>
-                 <width>24</width>
-                 <height>24</height>
-                </size>
-               </property>
-               <property name="checkable">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="mLayersTabBarSpacer">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>0</width>
-                 <height>0</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-        </item>
-        <item row="1" column="0">
-         <widget class="QSplitter" name="mLayersSplitter">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="handleWidth">
-             <number>7</number>
-            </property>
-            <property name="childrenCollapsible">
-             <bool>false</bool>
-            </property>
-            <widget class="QWidget" name="mLayersTreePage">
              <property name="minimumSize">
               <size>
-               <width>120</width>
+               <width>56</width>
+               <height>56</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>56</width>
+               <height>56</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Add Local Layer</string>
+             </property>
+             <property name="text">
+              <string>File</string>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>:/kadas/icons/add_local</normaloff>:/kadas/icons/add_local</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>24</width>
+               <height>24</height>
+              </size>
+             </property>
+             <property name="popupMode">
+              <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="KadasRibbonButton" name="mAddServiceButton">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>56</width>
+               <height>56</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>56</width>
+               <height>56</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Add Service Layer</string>
+             </property>
+             <property name="text">
+              <string>Service</string>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>:/kadas/icons/add_service</normaloff>:/kadas/icons/add_service</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>24</width>
+               <height>24</height>
+              </size>
+             </property>
+             <property name="popupMode">
+              <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="KadasRibbonButton" name="mGeodataTabButton">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="minimumSize">
+              <size>
+               <width>56</width>
+               <height>56</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>56</width>
+               <height>56</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Show the catalog next to the layer tree</string>
+             </property>
+             <property name="text">
+              <string>Catalog</string>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>:/kadas/icons/catalog</normaloff>:/kadas/icons/catalog</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>24</width>
+               <height>24</height>
+              </size>
+             </property>
+             <property name="checkable">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="mLayersTabBarSpacer">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>0</width>
                <height>0</height>
               </size>
              </property>
-             <layout class="QVBoxLayout" name="mLayersTreePageLayout">
-              <property name="spacing">
-               <number>0</number>
-              </property>
-              <property name="leftMargin">
-               <number>0</number>
-              </property>
-              <property name="topMargin">
-               <number>4</number>
-              </property>
-              <property name="rightMargin">
-               <number>0</number>
-              </property>
-              <property name="bottomMargin">
-               <number>0</number>
-              </property>
-              <item>
-               <widget class="KadasLayerTreeView" name="mLayerTreeView">
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QSplitter" name="mLayersSplitter">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
+          </property>
+          <property name="handleWidth">
+           <number>7</number>
+          </property>
+          <property name="childrenCollapsible">
+           <bool>false</bool>
+          </property>
+          <widget class="QWidget" name="mLayersTreePage">
+           <property name="minimumSize">
+            <size>
+             <width>120</width>
+             <height>0</height>
+            </size>
+           </property>
+           <layout class="QVBoxLayout" name="mLayersTreePageLayout">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>4</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="KadasLayerTreeView" name="mLayerTreeView">
               <property name="sizePolicy">
                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
                 <horstretch>0</horstretch>
@@ -527,30 +524,30 @@
             </item>
            </layout>
           </widget>
-            <widget class="QWidget" name="mGeodataPage">
-             <property name="minimumSize">
-              <size>
-               <width>120</width>
-               <height>0</height>
-              </size>
-             </property>
-             <layout class="QVBoxLayout" name="mGeodataPageLayout">
-              <property name="spacing">
-               <number>0</number>
-              </property>
-              <property name="leftMargin">
-               <number>0</number>
-              </property>
-              <property name="topMargin">
-               <number>0</number>
-              </property>
-              <property name="rightMargin">
-               <number>0</number>
-              </property>
-              <property name="bottomMargin">
-               <number>0</number>
-              </property>
-              <item>
+          <widget class="QWidget" name="mGeodataPage">
+           <property name="minimumSize">
+            <size>
+             <width>120</width>
+             <height>0</height>
+            </size>
+           </property>
+           <layout class="QVBoxLayout" name="mGeodataPageLayout">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+            <item>
              <widget class="QWidget" name="mGeodataToolbar" native="true">
               <layout class="QHBoxLayout" name="horizontalLayout_2">
                <property name="spacing">
@@ -580,7 +577,7 @@
                   <string>Login</string>
                  </property>
                  <property name="icon">
-                  <iconset resource="../../resources/resources.qrc">
+                  <iconset>
                    <normaloff>:/kadas/icons/login</normaloff>:/kadas/icons/login</iconset>
                  </property>
                 </widget>
@@ -597,7 +594,7 @@
                   <string>Logout</string>
                  </property>
                  <property name="icon">
-                  <iconset resource="../../resources/resources.qrc">
+                  <iconset>
                    <normaloff>:/kadas/icons/logout</normaloff>:/kadas/icons/logout</iconset>
                  </property>
                 </widget>
@@ -642,31 +639,6 @@
             </item>
            </layout>
           </widget>
-         </widget>
-        </item>
-        <item row="1" column="1">
-         <widget class="QWidget" name="mLayersWidgetResizeHandle" native="true">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="minimumSize">
-           <size>
-            <width>8</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>8</width>
-            <height>16777215</height>
-           </size>
-          </property>
-          <property name="cursor">
-           <cursorShape>SizeHorCursor</cursorShape>
-          </property>
          </widget>
         </item>
        </layout>
@@ -715,7 +687,7 @@
         </size>
        </property>
        <property name="icon">
-        <iconset resource="../../resources/resources.qrc">
+        <iconset>
          <normaloff>:/kadas/icons/home</normaloff>:/kadas/icons/home</iconset>
        </property>
        <property name="iconSize">
@@ -759,7 +731,7 @@
         <string/>
        </property>
        <property name="icon">
-        <iconset resource="../../resources/resources.qrc">
+        <iconset>
          <normaloff>:/kadas/icons/uparrow</normaloff>:/kadas/icons/uparrow</iconset>
        </property>
        <property name="iconSize">
@@ -813,12 +785,6 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>QgsCollapsibleGroupBox</class>
-   <extends>QGroupBox</extends>
-   <header location="global">qgis/qgscollapsiblegroupbox.h</header>
-   <container>1</container>
-  </customwidget>
-  <customwidget>
    <class>KadasLayerTreeView</class>
    <extends>QTreeView</extends>
    <header location="global">kadas/app/layertree/kadaslayertreeview.h</header>
@@ -841,8 +807,6 @@
    <header location="global">kadas/gui/kadasribbonbutton.h</header>
   </customwidget>
  </customwidgets>
- <resources>
-  <include location="../../resources/resources.qrc"/>
- </resources>
+ <resources/>
  <connections/>
 </ui>

@@ -161,7 +161,7 @@ KadasMapToolMeasure::KadasMapToolMeasure( QgsMapCanvas *canvas, MeasureMode meas
 
 KadasMapToolMeasure::~KadasMapToolMeasure()
 {
-  delete mBottomBar;
+  delete mSidePanel;
   delete mRubberBand;
   delete mLabelsOverlay;
 }
@@ -175,7 +175,7 @@ void KadasMapToolMeasure::activate()
 
   mLabelsOverlay = new KadasMeasureLabelsOverlay( canvas() );
 
-  mBottomBar = new KadasSidePanel( canvas() );
+  mSidePanel = new KadasSidePanel( canvas() );
 
   QString toolLabel;
   switch ( mMeasureMode )
@@ -190,13 +190,20 @@ void KadasMapToolMeasure::activate()
       toolLabel = tr( "Measure circle" );
       break;
   }
-  mBottomBar->setTitle( toolLabel );
-  connect( mBottomBar, &KadasSidePanel::closeRequested, this, [this] { canvas()->unsetMapTool( this ); } );
+  mSidePanel->setTitle( toolLabel );
+  connect( mSidePanel, &KadasSidePanel::closeRequested, this, [this] { canvas()->unsetMapTool( this ); } );
 
   mReadoutLabel = new QLabel();
   mReadoutLabel->setTextInteractionFlags( Qt::TextSelectableByMouse );
   mReadoutLabel->setAlignment( Qt::AlignVCenter | Qt::AlignRight );
-  mBottomBar->addRow( tr( "Result" ), mReadoutLabel );
+  // The readout changes width on every mouse move (digits, m/km). Wrap it at
+  // the panel width instead of letting it widen the panel, which would reflow
+  // the canvas while measuring.
+  mReadoutLabel->setWordWrap( true );
+  QSizePolicy readoutPolicy = mReadoutLabel->sizePolicy();
+  readoutPolicy.setHorizontalPolicy( QSizePolicy::Ignored );
+  mReadoutLabel->setSizePolicy( readoutPolicy );
+  mSidePanel->addRow( tr( "Result" ), mReadoutLabel );
 
   mUnitComboBox = new QComboBox();
   mUnitComboBox->addItem( tr( "Metric" ), static_cast<int>( Qgis::DistanceUnit::Meters ) );
@@ -208,7 +215,7 @@ void KadasMapToolMeasure::activate()
     QgsSettings().setValue( "/kadas/last_measure_unit", mUnitComboBox->currentData().toInt() );
     recomputeReadout();
   } );
-  mBottomBar->addRow( tr( "Unit" ), mUnitComboBox );
+  mSidePanel->addRow( tr( "Unit" ), mUnitComboBox );
 
   if ( mMeasureMode == MeasureMode::MeasureLine )
   {
@@ -220,7 +227,7 @@ void KadasMapToolMeasure::activate()
       mAngleUnitComboBox->setEnabled( enabled );
       recomputeReadout();
     } );
-    mBottomBar->addRow( mAzimuthCheckbox );
+    mSidePanel->addRow( mAzimuthCheckbox );
 
     mNorthComboBox = new QComboBox();
     mNorthComboBox->addItem( tr( "Geographic north" ), QVariant::fromValue( AzimuthNorth::AzimuthGeoNorth ) );
@@ -231,7 +238,7 @@ void KadasMapToolMeasure::activate()
       settingsLastAzimuthNorth->setValue( mNorthComboBox->currentData().value<AzimuthNorth>() );
       recomputeReadout();
     } );
-    mBottomBar->addRow( tr( "North" ), mNorthComboBox );
+    mSidePanel->addRow( tr( "North" ), mNorthComboBox );
 
     mAngleUnitComboBox = new QComboBox();
     mAngleUnitComboBox->addItem( tr( "Degrees" ), static_cast<int>( Qgis::AngleUnit::Degrees ) );
@@ -245,7 +252,7 @@ void KadasMapToolMeasure::activate()
       QgsSettings().setValue( "/kadas/last_azimuth_unit", mAngleUnitComboBox->currentData().toInt() );
       recomputeReadout();
     } );
-    mBottomBar->addRow( tr( "Angle unit" ), mAngleUnitComboBox );
+    mSidePanel->addRow( tr( "Angle unit" ), mAngleUnitComboBox );
   }
 
   QHBoxLayout *buttonRow = new QHBoxLayout();
@@ -268,18 +275,18 @@ void KadasMapToolMeasure::activate()
   } );
   buttonRow->addWidget( clearButton );
   buttonRow->addStretch( 1 );
-  mBottomBar->addRow( buttonRow );
+  mSidePanel->addRow( buttonRow );
 
-  mBottomBar->adjustSize();
-  mBottomBar->show();
+  mSidePanel->adjustSize();
+  mSidePanel->show();
 
   recomputeReadout();
 }
 
 void KadasMapToolMeasure::deactivate()
 {
-  delete mBottomBar;
-  mBottomBar = nullptr;
+  delete mSidePanel;
+  mSidePanel = nullptr;
   delete mRubberBand;
   mRubberBand = nullptr;
   delete mLabelsOverlay;
@@ -484,10 +491,6 @@ void KadasMapToolMeasure::recomputeReadout()
   if ( parts.isEmpty() )
   {
     mReadoutLabel->setText( QStringLiteral( "<b>—</b>" ) );
-    // Nothing is being measured: release the width floor so the panel returns
-    // to its natural size for the next measurement.
-    if ( mBottomBar )
-      mBottomBar->setMinimumWidth( 0 );
     return;
   }
 
@@ -528,22 +531,12 @@ void KadasMapToolMeasure::recomputeReadout()
       break;
   }
 
-  QString text = QStringLiteral( "<pre style='margin:0'>" ) + partTexts.join( QStringLiteral( "\n" ) ).toHtmlEscaped();
+  // pre-wrap keeps the monospace columns but lets long lines wrap.
+  QString text = QStringLiteral( "<pre style='margin:0; white-space:pre-wrap'>" ) + partTexts.join( QStringLiteral( "\n" ) ).toHtmlEscaped();
   if ( !totalLine.isEmpty() )
     text += QStringLiteral( "\n<b>" ) + totalLine.toHtmlEscaped() + QStringLiteral( "</b>" );
   text += QStringLiteral( "</pre>" );
   mReadoutLabel->setText( text );
-  if ( mBottomBar )
-  {
-    // The live readout changes length on every mouse move (the distance value
-    // grows and shrinks). Letting the panel shrink-and-grow each frame reflows
-    // the canvas continuously and looks glitchy. Pin a width floor that only
-    // ever grows to fit the widest readout so shrinking frames become no-ops;
-    // it is released once the measurement is cleared (see the empty branch).
-    const int hintWidth = mBottomBar->sizeHint().width();
-    if ( hintWidth > mBottomBar->minimumWidth() )
-      mBottomBar->setMinimumWidth( hintWidth );
-  }
 }
 
 
