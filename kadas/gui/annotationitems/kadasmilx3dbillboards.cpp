@@ -79,9 +79,9 @@ QImage KadasMilx3DBillboards::billboardImage( const QImage &graphic, const QPoin
   const QPoint graphicPos = graphicOffset + userOffset;
   QRectF bounds = rotationTransform.mapRect( QRectF( graphicPos, graphic.size() ) );
 
-  // A billboard is drawn at the depth of its center, so the ground in front of the position hides
-  // whatever lies below it. As QGIS does for markers, the graphic is raised until nothing of it is
-  // below the position, which leaves it standing on the callout line.
+  // QGIS anchors a picture billboard at the middle of its bottom edge, and draws all of it at the
+  // depth of that point: nothing can show below the position. So the graphic is raised until
+  // nothing of it is below the position, which leaves it standing on the callout line.
   const double lift = std::max( 0.0, std::ceil( std::max( bounds.bottom(), static_cast<double>( userOffset.y() ) ) ) );
   bounds.translate( 0, -lift );
   const QPointF movedPos( userOffset.x(), userOffset.y() - lift );
@@ -93,14 +93,16 @@ QImage KadasMilx3DBillboards::billboardImage( const QImage &graphic, const QPoin
     bounds |= QRectF( QPointF( 0, 0 ), movedPos ).normalized().adjusted( -margin, -margin, margin, margin );
   }
 
-  // A billboard is anchored at its center: grow the image symmetrically around the position.
+  // The position is the middle of the bottom edge: grow the image symmetrically sideways, and
+  // upwards only. Only the leader line's half width may reach below, a pixel or so.
   const int halfWidth = std::max( 1, static_cast<int>( std::ceil( std::max( std::abs( bounds.left() ), std::abs( bounds.right() ) ) ) ) );
-  const int halfHeight = std::max( 1, static_cast<int>( std::ceil( std::max( std::abs( bounds.top() ), std::abs( bounds.bottom() ) ) ) ) );
-  QImage image( 2 * halfWidth, 2 * halfHeight, QImage::Format_ARGB32_Premultiplied );
+  const int above = std::max( 1, static_cast<int>( std::ceil( -bounds.top() ) ) );
+  const int below = static_cast<int>( std::ceil( std::max( 0.0, bounds.bottom() ) ) );
+  QImage image( 2 * halfWidth, above + below, QImage::Format_ARGB32_Premultiplied );
   image.fill( Qt::transparent );
 
   QPainter painter( &image );
-  painter.translate( halfWidth, halfHeight );
+  painter.translate( halfWidth, above );
   if ( hasLeaderLine )
   {
     // Drawn before the rotation: it marks where the symbol belongs, at the top of the callout line.
