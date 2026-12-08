@@ -65,12 +65,6 @@ class KADAS_CORE_EXPORT KadasSettingsTree
       = new QgsSettingsEntryString( QStringLiteral( "referer" ), sTreeSearch, QStringLiteral( "http://localhost" ), QStringLiteral( "Referer header sent to search and catalog services." ) );
     static inline const QgsSettingsEntryString *settingsLastImportExportDir
       = new QgsSettingsEntryString( QStringLiteral( "lastImportExportDir" ), sTreeUi, QStringLiteral( "." ), QStringLiteral( "Last directory used to import or export files." ) );
-    static inline const QgsSettingsEntryInteger *settingsDefaultMeasureColorRed
-      = new QgsSettingsEntryInteger( QStringLiteral( "default_measure_color_red" ), sTreeLegacyQgis, 255, QStringLiteral( "Red component of the measurement color." ) );
-    static inline const QgsSettingsEntryInteger *settingsDefaultMeasureColorGreen
-      = new QgsSettingsEntryInteger( QStringLiteral( "default_measure_color_green" ), sTreeLegacyQgis, 0, QStringLiteral( "Green component of the measurement color." ) );
-    static inline const QgsSettingsEntryInteger *settingsDefaultMeasureColorBlue
-      = new QgsSettingsEntryInteger( QStringLiteral( "default_measure_color_blue" ), sTreeLegacyQgis, 0, QStringLiteral( "Blue component of the measurement color." ) );
 
 #endif
 

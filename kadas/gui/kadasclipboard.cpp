@@ -19,6 +19,7 @@
 #include <QDataStream>
 #include <QMimeData>
 
+#include <qgis/qgsapplication.h>
 #include <qgis/qgsfeaturestore.h>
 #include <qgis/qgsgeometry.h>
 #include <qgis/qgsmapsettings.h>
@@ -30,8 +31,6 @@
 
 const QgsSettingsEntryBool *KadasClipboard::settingsCopyGeometryAsWkt
   = new QgsSettingsEntryBool( QStringLiteral( "copyGeometryAsWKT" ), KadasSettingsTree::sTreeLegacyQgis, true, QStringLiteral( "Whether copied features carry their geometry as WKT in the plain text clipboard." ) );
-const QgsSettingsEntryString *KadasClipboard::settingsNullValue
-  = new QgsSettingsEntryString( QStringLiteral( "nullValue" ), KadasSettingsTree::sTreeLegacyQgis, QStringLiteral( "NULL" ), QStringLiteral( "Text NULL values are copied as in the plain text clipboard." ) );
 
 KadasClipboard *KadasClipboard::instance()
 {
@@ -118,7 +117,7 @@ void KadasClipboard::setStoredFeatures( const QgsFeatureStore &featureStore )
       }
       else
       {
-        textFields.append( settingsNullValue->value() );
+        textFields.append( QgsApplication::nullRepresentation() );
       }
     }
     for ( const QVariant &attr : feature.attributes() )

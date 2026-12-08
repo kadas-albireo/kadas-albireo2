@@ -36,6 +36,7 @@
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrubberband.h>
 #include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrygui.h>
 
 #include "kadas/gui/kadassidepanel.h"
 #include "kadas/gui/kadasfeaturepicker.h"
@@ -77,15 +78,14 @@ class KadasMeasureLabelsOverlay : public QgsMapCanvasItem
       if ( mLabels.isEmpty() )
         return;
 
-      const int red = KadasSettingsTree::settingsDefaultMeasureColorRed->value();
-      const int green = KadasSettingsTree::settingsDefaultMeasureColorGreen->value();
-      const int blue = KadasSettingsTree::settingsDefaultMeasureColorBlue->value();
+      // Kadas measures in red, rather than in the QGIS default measure color
+      const QColor textColor = QgsSettingsRegistryGui::settingsDefaultMeasureColor->valueWithDefaultOverride( QColor( 255, 0, 0 ) );
 
       QFont font = painter->font();
       font.setPixelSize( 10 );
       font.setBold( true );
       painter->setFont( font );
-      painter->setPen( QColor( red, green, blue ) );
+      painter->setPen( textColor );
       const QFontMetrics metrics( font );
 
       static const int sLabelOffset = 16;

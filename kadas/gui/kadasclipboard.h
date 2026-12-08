@@ -26,7 +26,6 @@
 class QMimeData;
 class QgsPoint;
 class QgsSettingsEntryBool;
-class QgsSettingsEntryString;
 
 class KADAS_GUI_EXPORT KadasPasteHandler
 {
@@ -76,7 +75,6 @@ class KADAS_GUI_EXPORT KadasClipboard : public QObject
 
   private:
     static const QgsSettingsEntryBool *settingsCopyGeometryAsWkt;
-    static const QgsSettingsEntryString *settingsNullValue;
 };
 
 #endif // KADASCLIPBOARD_H

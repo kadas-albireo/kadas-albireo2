@@ -42,6 +42,7 @@
 #include <qgis/qgsrendercontext.h>
 #include <qgis/qgsrubberband.h>
 #include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrygui.h>
 #include <qgis/qgssnapindicator.h>
 
 #include "kadas/core/kadaslayerutils.h"
@@ -171,10 +172,8 @@ class KadasMapToolEditAnnotationItem::HandlesOverlay : public QgsMapCanvasItem
       if ( labels.isEmpty() )
         return;
 
-      const int red = KadasSettingsTree::settingsDefaultMeasureColorRed->value();
-      const int green = KadasSettingsTree::settingsDefaultMeasureColorGreen->value();
-      const int blue = KadasSettingsTree::settingsDefaultMeasureColorBlue->value();
-      const QColor textColor( red, green, blue );
+      // Kadas measures in red, rather than in the QGIS default measure color
+      const QColor textColor = QgsSettingsRegistryGui::settingsDefaultMeasureColor->valueWithDefaultOverride( QColor( 255, 0, 0 ) );
       const QColor backgroundColor( 255, 255, 255, 192 );
       constexpr int offsetBelow = 20; // px
       constexpr int padding = 3;
