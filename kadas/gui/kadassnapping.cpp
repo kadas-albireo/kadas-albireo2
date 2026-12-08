@@ -44,7 +44,7 @@ bool KadasSnapping::AnnotationFilter::acceptMatch( const QgsPointLocator::Match 
 
 bool KadasSnapping::enabled()
 {
-  return QgsSettings().value( sEnabledKey, false ).toBool();
+  return QgsSettings().value( sEnabledKey, sDefaultEnabled ).toBool();
 }
 
 void KadasSnapping::setEnabled( bool enabled )
@@ -72,10 +72,10 @@ void KadasSnapping::applyCanvasConfig( QgsMapCanvas *canvas )
   // has to rebuild the point-locator indexes.
   QgsSnappingConfig config = canvas->snappingUtils()->config();
   config.setMode( Qgis::SnappingMode::AllLayers );
-  config.setTypeFlag( Qgis::SnappingType::Vertex | Qgis::SnappingType::Segment );
+  config.setTypeFlag( Qgis::SnappingType::Vertex );
   config.setUnits( Qgis::MapToolUnit::Pixels );
   config.setTolerance( tolerancePixels() );
-  config.setIntersectionSnapping( true );
+  config.setIntersectionSnapping( false );
   config.setEnabled( true );
   canvas->snappingUtils()->setConfig( config );
 }

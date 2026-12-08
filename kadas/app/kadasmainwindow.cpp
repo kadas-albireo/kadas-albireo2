@@ -259,9 +259,11 @@ void KadasMainWindow::init()
   mSpinBoxDecimalPlaces->setValue( QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt() );
   connect( mSpinBoxDecimalPlaces, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onDecimalPlacesChanged );
 
-  mSnappingButton->setChecked( KadasSnapping::enabled() );
-  connect( mSnappingButton, &QAbstractButton::toggled, this, &KadasMainWindow::onSnappingChanged );
+  mSnappingCheckbox->setChecked( KadasSnapping::enabled() );
+  connect( mSnappingCheckbox, &QCheckBox::toggled, this, &KadasMainWindow::onSnappingChanged );
   mSnappingToleranceSpin->setValue( KadasSnapping::tolerancePixels() );
+  mSnappingToleranceSpin->setEnabled( mSnappingCheckbox->isChecked() );
+  connect( mSnappingCheckbox, &QCheckBox::toggled, mSnappingToleranceSpin, &QWidget::setEnabled );
   connect( mSnappingToleranceSpin, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onSnappingToleranceChanged );
 
   mInfoBar = new QgsMessageBar( mMapCanvas );

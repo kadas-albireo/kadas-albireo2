@@ -30,10 +30,11 @@ class QgsMapCanvas;
  * \ingroup gui
  * \brief Simple on/off snapping used while drawing/editing annotations.
  *
- * Snaps to vector and annotation layers through the canvas \c QgsSnappingUtils.
+ * Snaps to the vertices of all vector and annotation layers through the canvas
+ * \c QgsSnappingUtils.
  *
  * State (on/off + pixel tolerance) is a global application setting persisted in
- * \c QgsSettings and shared with the ribbon UI through the static accessors.
+ * \c QgsSettings and shared with the settings tab through the static accessors.
  */
 class KADAS_GUI_EXPORT KadasSnapping
 {
@@ -46,7 +47,7 @@ class KADAS_GUI_EXPORT KadasSnapping
     static int tolerancePixels();
     static void setTolerancePixels( int pixels );
 
-    //! Applies the shared snapping configuration (types, intersection, tolerance) to \a canvas.
+    //! Applies the shared snapping configuration (all layers, vertices, tolerance) to \a canvas.
     static void applyCanvasConfig( QgsMapCanvas *canvas );
 
     explicit KadasSnapping( QgsMapCanvas *canvas );
@@ -63,6 +64,7 @@ class KADAS_GUI_EXPORT KadasSnapping
   private:
     static const QString sEnabledKey;
     static const QString sToleranceKey;
+    static constexpr bool sDefaultEnabled = true;
     static constexpr int sDefaultTolerancePixels = 10;
 
 #ifndef SIP_RUN

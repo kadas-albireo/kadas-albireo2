@@ -17,11 +17,11 @@ class KadasSnapping
 %Docstring(signature="appended")
 Simple on/off snapping used while drawing/editing annotations.
 
-Snaps to vector and annotation layers through the canvas \c
-:py:class:`QgsSnappingUtils`.
+Snaps to the vertices of all vector and annotation layers through the
+canvas \c :py:class:`QgsSnappingUtils`.
 
 State (on/off + pixel tolerance) is a global application setting
-persisted in \c :py:class:`QgsSettings` and shared with the ribbon UI
+persisted in \c :py:class:`QgsSettings` and shared with the settings tab
 through the static accessors.
 %End
 
@@ -45,7 +45,7 @@ Snapping tolerance in screen pixels (:py:class:`QgsSettings`
 
     static void applyCanvasConfig( QgsMapCanvas *canvas );
 %Docstring
-Applies the shared snapping configuration (types, intersection,
+Applies the shared snapping configuration (all layers, vertices,
 tolerance) to ``canvas``.
 %End
 
