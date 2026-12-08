@@ -31,7 +31,8 @@
 #include <QThread>
 #include <QTimer>
 
-#include <qgis/qgssettings.h>
+#include <qgis/qgsapplication.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/gui/milx/kadasmilxclient.h"
 #include "kadas/gui/milx/kadasmilxinterface.h"
@@ -160,7 +161,7 @@ bool KadasMilxClientWorker::initialize()
 
   QByteArray request;
   QDataStream istream( &request, QIODevice::WriteOnly );
-  QString lang = QgsSettings().value( "/locale/userLocale", "en" ).toString().left( 2 ).toUpper();
+  QString lang = QgsApplication::settingsLocaleUserLocale->valueWithDefaultOverride( QStringLiteral( "en" ) ).left( 2 ).toUpper();
   istream << MILX_REQUEST_INIT;
   istream << lang;
   istream << MILX_INTERFACE_VERSION;

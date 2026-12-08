@@ -24,6 +24,7 @@
 
 class QDir;
 class QFileIconProvider;
+class QgsSettingsEntryString;
 
 class KADAS_GUI_EXPORT KadasProjectTemplateSelectionDialog : public QDialog
 {
@@ -36,6 +37,7 @@ class KADAS_GUI_EXPORT KadasProjectTemplateSelectionDialog : public QDialog
 
   private:
     Ui::KadasProjectTemplateSelectionDialogBase mUi;
+    static const QgsSettingsEntryString *settingsServiceUrl;
     QAbstractButton *mCreateButton = nullptr;
 
     void populateFileTree( const QDir &dir, QTreeWidgetItem *parent, const QFileIconProvider &iconProvider );

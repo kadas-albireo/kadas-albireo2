@@ -26,6 +26,8 @@
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmessagebar.h>
 #include <qgis/qgsproject.h>
+#include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrygui.h>
 
 #include "kadasapplication.h"
 #include "kadasbookmarksmenu.h"
@@ -212,7 +214,7 @@ void KadasBookmarksMenu::restoreBookmark( Bookmark *bookmark )
     mCanvas->freeze( false );
     if ( missing )
     {
-      int timeout = QgsSettings().value( QStringLiteral( "qgis/messageTimeout" ), 5 ).toInt();
+      int timeout = QgsSettingsRegistryGui::settingsMessageTimeout->value();
       mMessageBar->pushMessage( tr( "Some layers stored in the bookmark don't exist" ), Qgis::MessageLevel::Warning, timeout );
     }
 

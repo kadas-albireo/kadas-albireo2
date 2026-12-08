@@ -33,6 +33,7 @@ class QgsRasterIdentifyResult;
 class QgsRasterLayer;
 class QgsRubberBand;
 class QgsVectorLayer;
+class QgsSettingsEntryString;
 
 
 class KadasMapIdentifyDialog : public QDialog
@@ -48,6 +49,7 @@ class KadasMapIdentifyDialog : public QDialog
 
     static const int sGeometryRole;
     static const int sGeometryCrsRole;
+    static const QgsSettingsEntryString *settingsIdentifyUrl;
     static QPointer<KadasMapIdentifyDialog> sInstance;
 
     QgsMapCanvas *mCanvas = nullptr;

@@ -19,6 +19,8 @@
 
 #include <QDialog>
 
+class QgsSettingsEntryString;
+
 class KadasNewsPopup : public QDialog
 {
     Q_OBJECT
@@ -31,6 +33,8 @@ class KadasNewsPopup : public QDialog
     KadasNewsPopup( const QString &url );
     ~KadasNewsPopup();
     static KadasNewsPopup *sInstance;
+    static const QgsSettingsEntryString *settingsPortalNewsUrl;
+    static const QgsSettingsEntryString *settingsLastPortalNewsVer;
 };
 
 #endif // KADASNEWSPOPUP_H

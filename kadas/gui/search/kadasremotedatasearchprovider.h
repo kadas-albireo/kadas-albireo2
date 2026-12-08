@@ -26,6 +26,7 @@
 #include "kadas/gui/kadas_gui.h"
 
 class QgsMapCanvas;
+class QgsSettingsEntryString;
 
 
 class KADAS_GUI_EXPORT KadasRemoteDataSearchProvider : public QgsLocatorFilter
@@ -45,6 +46,7 @@ class KADAS_GUI_EXPORT KadasRemoteDataSearchProvider : public QgsLocatorFilter
 
   private:
     static const int sSearchTimeout;
+    static const QgsSettingsEntryString *settingsServiceUrl;
     static const int sResultCountLimit;
     static const QByteArray sGeoAdminUrl;
 

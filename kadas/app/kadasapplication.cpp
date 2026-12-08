@@ -94,6 +94,7 @@
 #include "kadas/gui/annotationitems/kadaspictureannotationcontroller.h"
 #include <qgis/qgsannotationlayer.h>
 #include <qgis/qgsannotationpictureitem.h>
+#include <qgis/qgssettingsregistrygui.h>
 #include "kadas/gui/kadaslayerselectionwidget.h"
 #include "kadas/gui/kadasprojectmigration.h"
 #include "kadas/gui/maptools/kadasmaptooleditannotationitem.h"
@@ -135,11 +136,10 @@ static QStringList splitSubLayerDef( const QString &subLayerDef )
 static void setupVectorLayer( const QString &vectorLayerPath, const QStringList &sublayers, QgsVectorLayer *&layer, const QString &providerKey, QgsVectorLayer::LayerOptions options )
 {
   //set friendly name for datasources with only one layer
-  QgsSettings settings;
   QStringList elements = splitSubLayerDef( sublayers.at( 0 ) );
   QString rawLayerName = elements.size() >= 2 ? elements.at( 1 ) : QString();
   QString subLayerNameFormatted = rawLayerName;
-  if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+  if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
   {
     subLayerNameFormatted = QgsMapLayer::formatLayerName( subLayerNameFormatted );
   }
@@ -192,6 +192,17 @@ const QgsSettingsEntryBool *KadasApplication::settingsDisableHttp2 = new QgsSett
 const QgsSettingsEntryBool *KadasApplication::settingsInjectAuthToken
   = new QgsSettingsEntryBool( QStringLiteral( "inject-auth-token" ), KadasSettingsTree::sTreeKadas, false, QStringLiteral( "Inject the ESRI portal token (extracted from the agstoken cookie) into outgoing requests." ) );
 
+const QgsSettingsEntryString *KadasApplication::settingsOnlineTestUrl
+  = new QgsSettingsEntryString( QStringLiteral( "onlineTestUrl" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "URL requested at startup to find out whether Kadas is online." ) );
+const QgsSettingsEntryString *KadasApplication::settingsOnlineDefaultProject
+  = new QgsSettingsEntryString( QStringLiteral( "onlineDefaultProject" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "Project template opened at startup when online." ) );
+const QgsSettingsEntryString *KadasApplication::settingsOnlineDefaultProjectUrl
+  = new QgsSettingsEntryString( QStringLiteral( "onlineDefaultProjectUrl" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "URL the online startup project template is downloaded from." ) );
+const QgsSettingsEntryString *KadasApplication::settingsOfflineDefaultProject
+  = new QgsSettingsEntryString( QStringLiteral( "offlineDefaultProject" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "Project template opened at startup when offline." ) );
+const QgsSettingsEntryString *KadasApplication::settingsLastProjectDir
+  = new QgsSettingsEntryString( QStringLiteral( "lastProjectDir" ), KadasSettingsTree::sTreeUi, QDir::homePath(), QStringLiteral( "Last directory a project was opened from or saved to." ) );
+
 
 KadasApplication *KadasApplication::instance()
 {
@@ -243,13 +254,13 @@ void KadasApplication::init()
 
   // Translations
   QString locale = QLocale::system().name();
-  if ( settings.value( "/locale/overrideFlag", false ).toBool() )
+  if ( QgsApplication::settingsLocaleOverrideFlag->value() )
   {
-    locale = settings.value( "/locale/userLocale", locale ).toString();
+    locale = QgsApplication::settingsLocaleUserLocale->valueWithDefaultOverride( locale );
   }
   else
   {
-    settings.setValue( "/locale/userLocale", locale );
+    QgsApplication::settingsLocaleUserLocale->setValue( locale );
   }
   KadasApplication::setTranslation( locale );
 
@@ -474,8 +485,6 @@ void KadasApplication::loadStartupProject()
 {
   mMainWindow->catalogBrowser()->reload();
 
-  QgsSettings settings;
-
   // Open startup project
   QgsProject::instance()->setDirty( false );
   const QStringList args = arguments();
@@ -487,7 +496,7 @@ void KadasApplication::loadStartupProject()
   else
   {
     // Perform online/offline check to select default template
-    QString onlineTestUrl = settings.value( "/kadas/onlineTestUrl" ).toString();
+    QString onlineTestUrl = settingsOnlineTestUrl->value();
     if ( !onlineTestUrl.isEmpty() )
     {
       QEventLoop eventLoop;
@@ -500,10 +509,10 @@ void KadasApplication::loadStartupProject()
 
       if ( reply->error() == QNetworkReply::NoError && timeout.isActive() && reply->isFinished() )
       {
-        settings.setValue( "/kadas/isOffline", false );
+        KadasSettingsTree::settingsIsOffline->setValue( false );
 
-        QString projectTemplate = settings.value( "/kadas/onlineDefaultProject" ).toString();
-        QString projectTemplateUrl = settings.value( "/kadas/onlineDefaultProjectUrl" ).toString();
+        QString projectTemplate = settingsOnlineDefaultProject->value();
+        QString projectTemplateUrl = settingsOnlineDefaultProjectUrl->value();
         if ( !projectTemplate.isEmpty() )
         {
           projectTemplate = QDir( Kadas::projectTemplatesPath() ).absoluteFilePath( projectTemplate );
@@ -536,9 +545,9 @@ void KadasApplication::loadStartupProject()
       }
       else
       {
-        settings.setValue( "/kadas/isOffline", true );
+        KadasSettingsTree::settingsIsOffline->setValue( true );
 
-        QString projectTemplate = settings.value( "/kadas/offlineDefaultProject" ).toString();
+        QString projectTemplate = settingsOfflineDefaultProject->value();
         if ( !projectTemplate.isEmpty() )
         {
           projectTemplate = QDir( Kadas::projectTemplatesPath() ).absoluteFilePath( projectTemplate );
@@ -649,7 +658,7 @@ QPair<QString, QgsAnnotationLayer *> KadasApplication::addImageItem( const QStri
   const QString attachedPath = QgsProject::instance()->createAttachedFile( QFileInfo( filename ).fileName() );
   QFile( attachedPath ).remove();
   QFile( filename ).copy( attachedPath );
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
 
   const QgsCoordinateTransform canvasToLayer( mMainWindow->mapCanvas()->mapSettings().destinationCrs(), layer->crs(), QgsProject::instance()->transformContext() );
   const QgsPointXY center = canvasToLayer.transform( mMainWindow->mapCanvas()->extent().center() );
@@ -755,14 +764,13 @@ bool KadasApplication::projectOpen( const QString &projectFile )
   QString fileName = projectFile;
   if ( fileName.isEmpty() )
   {
-    QgsSettings settings;
-    QString lastUsedDir = settings.value( "UI/lastProjectDir", QDir::homePath() ).toString();
+    QString lastUsedDir = settingsLastProjectDir->value();
     fileName = QFileDialog::getOpenFileName( mMainWindow, tr( "Choose a KADAS Project" ), lastUsedDir, tr( "KADAS project files" ) + " (*.qgs *.qgz)" );
     if ( fileName.isEmpty() )
     {
       return false;
     }
-    settings.setValue( "UI/lastProjectDir", QFileInfo( fileName ).absolutePath() );
+    settingsLastProjectDir->setValue( QFileInfo( fileName ).absolutePath() );
   }
 
   projectClose();
@@ -939,15 +947,14 @@ bool KadasApplication::projectSave( const QString &fileName, bool promptFileName
 {
   if ( ( QgsProject::instance()->fileName().isNull() && fileName.isEmpty() ) || promptFileName )
   {
-    QgsSettings settings;
-    QString lastUsedDir = settings.value( QStringLiteral( "UI/lastProjectDir" ), QDir::homePath() ).toString();
+    QString lastUsedDir = settingsLastProjectDir->value();
 
     QString path = QFileDialog::getSaveFileName( mMainWindow, tr( "Choose a KADAS Project" ), lastUsedDir, tr( "Kadas project files" ) + " (*.qgz)" );
     if ( path.isEmpty() )
     {
       return false;
     }
-    settings.setValue( QStringLiteral( "UI/lastProjectDir" ), QFileInfo( path ).absolutePath() );
+    settingsLastProjectDir->setValue( QFileInfo( path ).absolutePath() );
     if ( !path.endsWith( ".qgz", Qt::CaseInsensitive ) )
     {
       path += ".qgz";
@@ -1199,7 +1206,7 @@ void KadasApplication::showLayerInfo( const QgsMapLayer *layer )
   {
     return;
   }
-  QString gdiBaseUrl = QgsSettings().value( "kadas/gdiBaseUrl" ).toString();
+  QString gdiBaseUrl = KadasSettingsTree::settingsGdiBaseUrl->value();
   if ( !gdiBaseUrl.endsWith( "/" ) )
   {
     gdiBaseUrl += "/";
@@ -1546,7 +1553,7 @@ void KadasApplication::updateWindowTitle()
   {
     modified = " *";
   }
-  QString online = QgsSettings().value( "/kadas/isOffline" ).toBool() ? tr( "Offline" ) : tr( "Online" );
+  QString online = KadasSettingsTree::settingsIsOffline->value() ? tr( "Offline" ) : tr( "Online" );
   QString title = QString( "%1%2 - %3 [%4]" ).arg( fileName, modified, Kadas::KADAS_FULL_RELEASE_NAME, online );
   mMainWindow->setWindowTitle( title );
 }

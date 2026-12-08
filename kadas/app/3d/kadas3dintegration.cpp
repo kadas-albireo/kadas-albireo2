@@ -172,7 +172,6 @@ Kadas3DMapCanvasWidget *Kadas3DIntegration::createNewMapCanvas3D( const QString 
   canvasWidget->setMainCanvas( mMapCanvas );
 
   QgsProject *prj = QgsProject::instance();
-  QgsSettings settings;
 
   Qgs3DMapSettings *map = new Qgs3DMapSettings;
   if ( !prj->crs().isGeographic() )
@@ -192,13 +191,13 @@ Kadas3DMapCanvasWidget *Kadas3DIntegration::createNewMapCanvas3D( const QString 
   map->setLayers( mMapCanvas->layers( true ) );
   map->setTemporalRange( mMapCanvas->temporalRange() );
 
-  const Qgis::NavigationMode defaultNavMode = settings.enumValue( QStringLiteral( "map3d/defaultNavigation" ), Qgis::NavigationMode::TerrainBased, QgsSettings::App );
+  const Qgis::NavigationMode defaultNavMode = Kadas3DMapCanvasWidget::sSettingDefaultNavigation->value();
   map->setCameraNavigationMode( defaultNavMode );
 
-  map->setCameraMovementSpeed( settings.value( QStringLiteral( "map3d/defaultMovementSpeed" ), 5, QgsSettings::App ).toDouble() );
-  const Qgis::Map3DProjectionType defaultProjection = settings.enumValue( QStringLiteral( "map3d/defaultProjection" ), Qgis::Map3DProjectionType::Perspective, QgsSettings::App );
+  map->setCameraMovementSpeed( Kadas3DMapCanvasWidget::sSettingDefaultMovementSpeed->value() );
+  const Qgis::Map3DProjectionType defaultProjection = Kadas3DMapCanvasWidget::sSettingDefaultProjection->value();
   map->setProjectionType( defaultProjection );
-  map->setFieldOfView( settings.value( QStringLiteral( "map3d/defaultFieldOfView" ), 45, QgsSettings::App ).toInt() );
+  map->setFieldOfView( Kadas3DMapCanvasWidget::sSettingDefaultFieldOfView->value() );
 
   map->setTransformContext( QgsProject::instance()->transformContext() );
   map->setPathResolver( QgsProject::instance()->pathResolver() );
@@ -239,7 +238,7 @@ Kadas3DMapCanvasWidget *Kadas3DIntegration::createNewMapCanvas3D( const QString 
   float dist = static_cast<float>( std::max( canvasExtent.width(), canvasExtent.height() ) );
   canvasWidget->mapCanvas3D()->setViewFromTop( canvasExtent.center(), dist, static_cast<float>( mMapCanvas->rotation() ) );
 
-  const Qgis::VerticalAxisInversion axisInversion = settings.enumValue( QStringLiteral( "map3d/axisInversion" ), Qgis::VerticalAxisInversion::WhenDragging, QgsSettings::App );
+  const Qgis::VerticalAxisInversion axisInversion = Kadas3DMapCanvasWidget::sSettingAxisInversion->value();
   if ( canvasWidget->mapCanvas3D()->cameraController() )
     canvasWidget->mapCanvas3D()->cameraController()->setVerticalAxisInversion( axisInversion );
 

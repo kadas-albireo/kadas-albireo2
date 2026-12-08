@@ -59,6 +59,7 @@ class KadasPortalAuth;
 class KadasPythonIntegration;
 class KadasAnnotationIntegration;
 class KadasAnnotationProjectIntegration;
+class QgsSettingsEntryString;
 
 #define kApp KadasApplication::instance()
 
@@ -191,6 +192,12 @@ class KadasApplication : public QgsApplication
     //! When true, inject the ESRI portal token (extracted from the agstoken cookie) into outgoing requests.
     static const QgsSettingsEntryBool *settingsInjectAuthToken;
 
+  private:
+    static const QgsSettingsEntryString *settingsOnlineTestUrl;
+    static const QgsSettingsEntryString *settingsOnlineDefaultProject;
+    static const QgsSettingsEntryString *settingsOnlineDefaultProjectUrl;
+    static const QgsSettingsEntryString *settingsOfflineDefaultProject;
+    static const QgsSettingsEntryString *settingsLastProjectDir;
 
   private slots:
     void loadStartupProject();

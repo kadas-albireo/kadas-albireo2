@@ -21,6 +21,7 @@
 
 class QToolButton;
 class StackedDialog;
+class QgsSettingsEntryString;
 struct IDispatch;
 
 
@@ -37,6 +38,10 @@ class KadasIamAuth : public QObject
     QToolButton *mRefreshButton = nullptr;
     StackedDialog *mLoginDialog = nullptr;
     QString mPreprocessorId;
+
+    static const QgsSettingsEntryString *settingsLoginUrl;
+    static const QgsSettingsEntryString *settingsLogoutUrl;
+    static const QgsSettingsEntryString *settingsCookieUrls;
 
   private slots:
     void performLogin();

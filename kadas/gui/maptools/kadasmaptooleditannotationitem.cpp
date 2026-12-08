@@ -30,30 +30,33 @@
 #include <qgis/qgsannotationlayer.h>
 #include <qgis/qgscoordinatetransform.h>
 #include <qgis/qgsexpressioncontextutils.h>
+#include <qgis/qgsfeedback.h>
 #include <qgis/qgsgeometry.h>
 #include <qgis/qgslayertree.h>
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmapcanvasitem.h>
 #include <qgis/qgsmapmouseevent.h>
+#include <qgis/qgsmaptool.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrectangle.h>
 #include <qgis/qgsrendercontext.h>
 #include <qgis/qgsrubberband.h>
+#include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrygui.h>
 #include <qgis/qgssnapindicator.h>
-#include <qgis/qgsfeedback.h>
-#include <qgis/qgssettings.h>
 
 #include "kadas/core/kadaslayerutils.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/annotationitems/kadasannotationcontrollerregistry.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontext.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontroller.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
 #include "kadas/gui/annotationitems/kadasannotationstyleeditor.h"
-#include "kadas/gui/kadassidepanel.h"
 #include "kadas/gui/kadasfeaturepicker.h"
 #include "kadas/gui/kadasfloatinginputwidget.h"
 #include "kadas/gui/kadaslayerselectionwidget.h"
 #include "kadas/gui/kadasmapitemtooltip.h"
+#include "kadas/gui/kadassidepanel.h"
 #include "kadas/gui/maptools/kadasmaptooleditannotationitem.h"
 
 class KadasMapToolEditAnnotationItem::HandlesOverlay : public QgsMapCanvasItem
@@ -169,11 +172,8 @@ class KadasMapToolEditAnnotationItem::HandlesOverlay : public QgsMapCanvasItem
       if ( labels.isEmpty() )
         return;
 
-      const QgsSettings settings;
-      const int red = settings.value( QStringLiteral( "/Qgis/default_measure_color_red" ), 255 ).toInt();
-      const int green = settings.value( QStringLiteral( "/Qgis/default_measure_color_green" ), 0 ).toInt();
-      const int blue = settings.value( QStringLiteral( "/Qgis/default_measure_color_blue" ), 0 ).toInt();
-      const QColor textColor( red, green, blue );
+      // Kadas measures in red, rather than in the QGIS default measure color
+      const QColor textColor = QgsSettingsRegistryGui::settingsDefaultMeasureColor->valueWithDefaultOverride( QColor( 255, 0, 0 ) );
       const QColor backgroundColor( 255, 255, 255, 192 );
       constexpr int offsetBelow = 20; // px
       constexpr int padding = 3;
@@ -1374,7 +1374,7 @@ KadasMapToolEditAnnotationItem::PickedItem KadasMapToolEditAnnotationItem::pickI
   if ( !canvas() )
     return result;
   QgsRenderContext rc = QgsRenderContext::fromMapSettings( canvas()->mapSettings() );
-  double radiusmm = QgsSettings().value( QStringLiteral( "/Map/searchRadiusMM" ), Qgis::DEFAULT_SEARCH_RADIUS_MM ).toDouble();
+  double radiusmm = QgsMapTool::settingSearchRadiusMM->value();
   if ( radiusmm <= 0 )
     radiusmm = Qgis::DEFAULT_SEARCH_RADIUS_MM;
   const double radiusmu = radiusmm * rc.scaleFactor() * rc.mapToPixel().mapUnitsPerPixel();

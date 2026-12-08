@@ -56,6 +56,14 @@ class KADAS_GUI_EXPORT KadasMapToolMeasure : public KadasShapeCaptureMapTool
 
     static const inline QgsSettingsEntryEnumFlag<AzimuthNorth> *settingsLastAzimuthNorth
       = new QgsSettingsEntryEnumFlag<AzimuthNorth>( QStringLiteral( "last-azimuth-north" ), KadasSettingsTree::sTreeKadas, AzimuthNorth::AzimuthGeoNorth ) SIP_SKIP;
+    static const inline QgsSettingsEntryInteger *settingsLastMeasureUnit
+      = new QgsSettingsEntryInteger( QStringLiteral( "last_measure_unit" ), KadasSettingsTree::sTreeKadas, static_cast<int>( Qgis::DistanceUnit::Meters ), QStringLiteral( "Last distance unit used to measure." ) )
+        SIP_SKIP;
+    static const inline QgsSettingsEntryBool *settingsLastAzimuthEnabled
+      = new QgsSettingsEntryBool( QStringLiteral( "last_azimuth_enabled" ), KadasSettingsTree::sTreeKadas, true, QStringLiteral( "Whether the last measurement showed azimuths." ) ) SIP_SKIP;
+    static const inline QgsSettingsEntryInteger *settingsLastAzimuthUnit
+      = new QgsSettingsEntryInteger( QStringLiteral( "last_azimuth_unit" ), KadasSettingsTree::sTreeKadas, static_cast<int>( Qgis::AngleUnit::MilNATO ), QStringLiteral( "Last angle unit used for azimuths." ) )
+        SIP_SKIP;
 
     KadasMapToolMeasure( QgsMapCanvas *canvas, MeasureMode measureMode );
     ~KadasMapToolMeasure() override;

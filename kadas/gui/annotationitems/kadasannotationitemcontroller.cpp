@@ -37,9 +37,10 @@
 #include <qgis/qgslinesymbollayer.h>
 #include <qgis/qgsrectangle.h>
 #include <qgis/qgsrendercontext.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 #include <qgis/qgsunittypes.h>
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontroller.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
 #include "kadas/gui/annotationitems/kadasannotationrotation.h"
@@ -200,13 +201,13 @@ QgsPointXY KadasAnnotationItemController::centroidMap( const QgsAbstractGeometry
 
 QString KadasAnnotationItemController::formatLengthMeters( double meters )
 {
-  const int decimals = QgsSettings().value( QStringLiteral( "/kadas/measure_decimals" ), "2" ).toInt();
+  const int decimals = KadasSettingsTree::settingsMeasureDecimals->value();
   return QgsUnitTypes::formatDistance( meters, decimals, Qgis::DistanceUnit::Meters );
 }
 
 QString KadasAnnotationItemController::formatAreaSquareMeters( double sqMeters )
 {
-  const int decimals = QgsSettings().value( QStringLiteral( "/kadas/measure_decimals" ), "2" ).toInt();
+  const int decimals = KadasSettingsTree::settingsMeasureDecimals->value();
   if ( sqMeters >= 1000000.0 )
     return QStringLiteral( "%1 km²" ).arg( sqMeters / 1000000.0, 0, 'f', decimals );
   return QStringLiteral( "%1 m²" ).arg( sqMeters, 0, 'f', decimals );

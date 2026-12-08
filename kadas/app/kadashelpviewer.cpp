@@ -16,10 +16,11 @@
 
 #include <QDesktopServices>
 #include <QDir>
-#include <QSettings>
 #include <QUrl>
 
 #include <qgis/qgis.h>
+#include <qgis/qgsapplication.h>
+#include <qgis/qgssettingsentryimpl.h>
 #include <qgis/qgsuserprofilemanager.h>
 
 #include "kadas/core/kadas.h"
@@ -34,7 +35,7 @@ KadasHelpViewer::KadasHelpViewer( QObject *parent )
 
 void KadasHelpViewer::showHelp() const
 {
-  const QString locale = QSettings().value( "locale/userLocale", "en" ).toString();
+  const QString locale = QgsApplication::settingsLocaleUserLocale->valueWithDefaultOverride( QStringLiteral( "en" ) );
   QString lang = locale.left( 2 );
 
   QDir qDir( mDocDir );

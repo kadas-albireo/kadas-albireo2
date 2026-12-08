@@ -20,15 +20,23 @@
 #include <qgis/qgsapplication.h>
 #include <qgis/qgsgpsconnectionregistry.h>
 #include <qgis/qgsgpsdetector.h>
-#include <qgis/qgsnmeaconnection.h>
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmapcanvasitem.h>
 #include <qgis/qgsmessagebar.h>
+#include <qgis/qgsnmeaconnection.h>
 #include <qgis/qgsproject.h>
+#include <qgis/qgssettingsentryimpl.h>
+
+#include "kadas/core/kadassettingstree.h"
 
 #include "kadasgpsintegration.h"
 #include "kadasgpssimulator.h"
 #include "kadasmainwindow.h"
+
+const QgsSettingsEntryString *KadasGpsIntegration::settingsGpsPort
+  = new QgsSettingsEntryString( QStringLiteral( "gps_port" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "Port of the GPS device, detected automatically when empty." ) );
+const QgsSettingsEntryInteger *KadasGpsIntegration::settingsGpsAutocenterTolerance
+  = new QgsSettingsEntryInteger( QStringLiteral( "gps_autocenter_tolerance" ), KadasSettingsTree::sTreeKadas, 10, QStringLiteral( "Size, in percent of the map extent, of the central area the GPS position can move in before the map recenters on it." ) );
 
 bool KadasGpsIntegration::sSimulatorEnabled = false;
 
@@ -151,7 +159,7 @@ void KadasGpsIntegration::connectGPS()
     return;
   }
 
-  QString port = QgsSettings().value( "/kadas/gps_port", "" ).toString();
+  QString port = settingsGpsPort->value();
   QgsGpsDetector *gpsDetector = new QgsGpsDetector( port, false ); // deletes itself automatically
   connect( gpsDetector, &QgsGpsDetector::connectionDetected, this, [this, gpsDetector]() {
     QgsGpsConnection *connection = gpsDetector->takeConnection();
@@ -224,7 +232,7 @@ void KadasGpsIntegration::gpsStateChanged( const QgsGpsInformation &info )
     // testing if position is outside some proportion of the map extent
     // this is a user setting - useful range: 5% to 100% (0.05 to 1.0)
     QgsRectangle extentLimit( mMainWindow->mapCanvas()->extent() );
-    int extentTolerance = QgsSettings().value( "/kadas/gps_autocenter_tolerance", 10 ).toInt();
+    int extentTolerance = settingsGpsAutocenterTolerance->value();
     extentLimit.scale( extentTolerance / 100. );
 
     if ( !extentLimit.contains( centerPoint ) )

@@ -15,14 +15,18 @@
  ***************************************************************************/
 
 #include <QRegularExpression>
-#include <QSettings>
 
 #include <qgis/qgscoordinatereferencesystem.h>
 #include <qgis/qgsdatasourceuri.h>
 #include <qgis/qgslogger.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/kadascataloglayersource.h"
+
+const QgsSettingsEntryString *KadasCatalogLayerSource::settingsLastWmsImageEncoding
+  = new QgsSettingsEntryString( QStringLiteral( "lastWmsImageEncoding" ), KadasSettingsTree::sTreeLegacyQgis, QStringLiteral( "image/png" ), QStringLiteral( "Image format catalog layers are requested in, when they support it." ) );
 
 QString KadasCatalogLayerSource::adjustUri( const QgsMimeDataUtils::Uri &uri, const QgsCoordinateReferenceSystem &canvasCrs )
 {
@@ -42,7 +46,7 @@ QString KadasCatalogLayerSource::adjustUri( const QgsMimeDataUtils::Uri &uri, co
   }
 
   // Use the last used image format
-  const QString lastImageEncoding = QSettings().value( "/Qgis/lastWmsImageEncoding", "image/png" ).toString();
+  const QString lastImageEncoding = settingsLastWmsImageEncoding->value();
   for ( const QString &fmt : uri.supportedFormats )
   {
     if ( fmt == lastImageEncoding )

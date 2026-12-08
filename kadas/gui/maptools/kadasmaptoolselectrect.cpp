@@ -16,9 +16,13 @@
 
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmapmouseevent.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/maptools/kadasmaptoolselectrect.h"
+
+const QgsSettingsEntryInteger *KadasMapToolSelectRect::settingsSnappingRadius
+  = new QgsSettingsEntryInteger( QStringLiteral( "snapping_radius" ), KadasSettingsTree::sTreeKadas, 10, QStringLiteral( "Distance, in pixels, at which the selection rectangle edges can be grabbed." ) );
 
 
 KadasMapToolSelectRect::KadasMapToolSelectRect( QgsMapCanvas *mapCanvas )
@@ -53,7 +57,7 @@ void KadasMapToolSelectRect::canvasMoveEvent( QgsMapMouseEvent *e )
   {
     return;
   }
-  double tol = QgsSettings().value( "/kadas/snapping_radius", 10 ).toInt();
+  double tol = settingsSnappingRadius->value();
   if ( mInteraction == InteractionNone )
   {
     // Determine cursor
@@ -170,7 +174,7 @@ void KadasMapToolSelectRect::canvasPressEvent( QgsMapMouseEvent *e )
       QPoint p1 = r.topLeft();
       QPoint p2 = r.bottomRight();
       double mup = canvas()->mapSettings().mapUnitsPerPixel();
-      double tol = QgsSettings().value( "/kadas/snapping_radius", 10 ).toInt();
+      double tol = settingsSnappingRadius->value();
       mResizePoints = QList<QgsPointXY>() << QgsPointXY( mRect.xMinimum(), mRect.yMinimum() ) << QgsPointXY( mRect.xMaximum(), mRect.yMaximum() );
       mResizeMoveOffset = QgsPointXY();
 

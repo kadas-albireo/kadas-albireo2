@@ -71,13 +71,19 @@
 
 
 #include <qgis/qgsprovidersublayersdialog.h>
+#include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrygui.h>
 #include <qgis/qgsvectortileutils.h>
 
 #include "kadas/core/kadaslogger.h"
 #include "kadasapplayerhandling.h"
 #include "kadasapplication.h"
 #include "kadasmainwindow.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerhelpers.h"
+
+const QgsSettingsEntryString *KadasAppLayerHandling::settingsLastQlrDir
+  = new QgsSettingsEntryString( QStringLiteral( "lastQLRDir" ), KadasSettingsTree::sTreeUi, QDir::homePath(), QStringLiteral( "Last directory a layer definition file was loaded from." ) );
 
 int gCanvasFreezeCount = 0;
 
@@ -297,7 +303,6 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addOgrVectorLayers( const QStringLis
 
   QList<QgsMapLayer *> layersToAdd;
   QList<QgsMapLayer *> addedLayers;
-  QgsSettings settings;
   bool userAskedToAddLayers = false;
 
   for ( const QString &layerUri : layers )
@@ -335,7 +340,7 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addOgrVectorLayers( const QStringLis
       baseName = QgsProviderUtils::suggestLayerNameFromFilePath( uri );
     }
 
-    if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+    if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
     {
       baseName = QgsMapLayer::formatLayerName( baseName );
     }
@@ -471,11 +476,10 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addOgrVectorLayers( const QStringLis
 QgsPointCloudLayer *KadasAppLayerHandling::addPointCloudLayer( const QString &uri, const QString &baseName, const QString &provider, bool showWarningOnInvalid )
 {
   KadasCanvasRefreshBlocker refreshBlocker;
-  QgsSettings settings;
 
   QString base( baseName );
 
-  if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+  if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
   {
     base = QgsMapLayer::formatLayerName( base );
   }
@@ -522,11 +526,10 @@ QgsPluginLayer *KadasAppLayerHandling::addPluginLayer( const QString &uri, const
 QgsVectorTileLayer *KadasAppLayerHandling::addVectorTileLayer( const QString &uri, const QString &baseName, bool showWarningOnInvalid, bool forceUpdateUriSources )
 {
   KadasCanvasRefreshBlocker refreshBlocker;
-  QgsSettings settings;
 
   QString base( baseName );
 
-  if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+  if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
   {
     base = QgsMapLayer::formatLayerName( base );
   }
@@ -634,10 +637,9 @@ bool KadasAppLayerHandling::askUserForZipItemLayers( const QString &path, const 
   if ( !sublayers.empty() )
   {
     KadasCanvasRefreshBlocker refreshBlocker;
-    QgsSettings settings;
 
     QString base = QgsProviderUtils::suggestLayerNameFromFilePath( path );
-    if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+    if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
     {
       base = QgsMapLayer::formatLayerName( base );
     }
@@ -722,8 +724,7 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addSublayers( const QList<QgsProvide
     }
   }
 
-  QgsSettings settings;
-  const bool formatLayerNames = settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool();
+  const bool formatLayerNames = QgsSettingsRegistryGui::settingsFormatLayerName->value();
 
   // if we aren't adding to a group, we need to add the layers in reverse order so that they maintain the correct
   // order in the layer tree!
@@ -809,8 +810,7 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addSublayers( const QList<QgsProvide
   if ( group )
   {
     // Respect if user don't want the new group of layers visible.
-    QgsSettings settings;
-    const bool newLayersVisible = settings.value( QStringLiteral( "/qgis/new_layers_visible" ), true ).toBool();
+    const bool newLayersVisible = QgsSettingsRegistryGui::settingsNewLayersVisible->value();
     if ( !newLayersVisible )
       group->setItemVisibilityCheckedRecursive( newLayersVisible );
   }
@@ -1023,10 +1023,9 @@ QList<QgsMapLayer *> KadasAppLayerHandling::openLayer( const QString &fileName, 
     if ( !sublayers.empty() )
     {
       KadasCanvasRefreshBlocker refreshBlocker;
-      QgsSettings settings;
 
       QString base = QgsProviderUtils::suggestLayerNameFromFilePath( fileName );
-      if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+      if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
       {
         base = QgsMapLayer::formatLayerName( base );
       }
@@ -1274,15 +1273,14 @@ void KadasAppLayerHandling::openLayerDefinition( const QString &filename )
 
 void KadasAppLayerHandling::addLayerDefinition()
 {
-  QgsSettings settings;
-  QString lastUsedDir = settings.value( QStringLiteral( "UI/lastQLRDir" ), QDir::homePath() ).toString();
+  QString lastUsedDir = settingsLastQlrDir->value();
 
   QString path = QFileDialog::getOpenFileName( kApp->mainWindow(), QStringLiteral( "Add Layer Definition File" ), lastUsedDir, QStringLiteral( "*.qlr" ) );
   if ( path.isEmpty() )
     return;
 
   QFileInfo fi( path );
-  settings.setValue( QStringLiteral( "UI/lastQLRDir" ), fi.path() );
+  settingsLastQlrDir->setValue( fi.path() );
 
   openLayerDefinition( path );
 }
@@ -1360,11 +1358,9 @@ QList<QgsMapLayer *> KadasAppLayerHandling::addDatabaseLayers( const QStringList
 
 template<typename T> T *KadasAppLayerHandling::addLayerPrivate( Qgis::LayerType type, const QString &uri, const QString &name, const QString &providerKey, bool guiWarnings )
 {
-  QgsSettings settings;
-
   KadasCanvasRefreshBlocker refreshBlocker;
 
-  QString baseName = settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() ? QgsMapLayer::formatLayerName( name ) : name;
+  QString baseName = QgsSettingsRegistryGui::settingsFormatLayerName->value() ? QgsMapLayer::formatLayerName( name ) : name;
 
   // if the layer needs authentication, ensure the master password is set
   const thread_local QRegularExpression rx( "authcfg=([a-z]|[A-Z]|[0-9]){7}" );
@@ -1446,7 +1442,7 @@ template<typename T> T *KadasAppLayerHandling::addLayerPrivate( Qgis::LayerType 
       if ( result )
       {
         QString base( baseName );
-        if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+        if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
         {
           base = QgsMapLayer::formatLayerName( base );
         }
@@ -1462,7 +1458,7 @@ template<typename T> T *KadasAppLayerHandling::addLayerPrivate( Qgis::LayerType 
     if ( result )
     {
       QString base( baseName );
-      if ( settings.value( QStringLiteral( "qgis/formatLayerName" ), false ).toBool() )
+      if ( QgsSettingsRegistryGui::settingsFormatLayerName->value() )
       {
         base = QgsMapLayer::formatLayerName( base );
       }

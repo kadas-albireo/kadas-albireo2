@@ -27,6 +27,7 @@
 #include <qgis/qgsannotationlineitem.h>
 #include <qgis/qgsannotationmarkeritem.h>
 #include <qgis/qgsannotationpolygonitem.h>
+#include <qgis/qgsblockingnetworkrequest.h>
 #include <qgis/qgscoordinatetransform.h>
 #include <qgis/qgscurve.h>
 #include <qgis/qgscurvepolygon.h>
@@ -37,17 +38,22 @@
 #include <qgis/qgslinesymbol.h>
 #include <qgis/qgslinesymbollayer.h>
 #include <qgis/qgslogger.h>
-#include <qgis/qgsblockingnetworkrequest.h>
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsmarkersymbol.h>
 #include <qgis/qgsmarkersymbollayer.h>
 #include <qgis/qgsmultisurface.h>
 #include <qgis/qgsnetworkaccessmanager.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaslogger.h"
-#include "kadas/gui/search/kadasworldlocationsearchprovider.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/search/kadaslocationsearchprovider.h"
+#include "kadas/gui/search/kadasworldlocationsearchprovider.h"
+
+const QgsSettingsEntryString *KadasWorldLocationSearchProvider::settingsServiceUrl
+  = new QgsSettingsEntryString( QStringLiteral( "worldlocationsearchurl" ), KadasSettingsTree::sTreeSearch, QString(), QStringLiteral( "URL of the world location search service used when online." ) );
+const QgsSettingsEntryString *KadasWorldLocationSearchProvider::settingsOfflineServiceUrl
+  = new QgsSettingsEntryString( QStringLiteral( "worldlocationofflinesearchurl" ), KadasSettingsTree::sTreeSearch, QStringLiteral( "http://localhost:5000/SearchServerWld" ), QStringLiteral( "URL of the world location search service used when offline." ) );
 
 const int KadasWorldLocationSearchProvider::sResultCountLimit = 50;
 
@@ -71,13 +77,13 @@ void KadasWorldLocationSearchProvider::fetchResults( const QString &string, cons
     return;
 
   QString serviceUrl;
-  if ( QgsSettings().value( "/kadas/isOffline" ).toBool() )
+  if ( KadasSettingsTree::settingsIsOffline->value() )
   {
-    serviceUrl = QgsSettings().value( "search/worldlocationofflinesearchurl", "http://localhost:5000/SearchServerWld" ).toString();
+    serviceUrl = settingsOfflineServiceUrl->value();
   }
   else
   {
-    serviceUrl = QgsSettings().value( "search/worldlocationsearchurl", "" ).toString();
+    serviceUrl = settingsServiceUrl->value();
   }
 
   if ( serviceUrl.isEmpty() )
@@ -98,7 +104,7 @@ void KadasWorldLocationSearchProvider::fetchResults( const QString &string, cons
   url.setQuery( query );
 
   QNetworkRequest req( url );
-  req.setRawHeader( "Referer", QgsSettings().value( "search/referer", "http://localhost" ).toByteArray() );
+  req.setRawHeader( "Referer", KadasSettingsTree::settingsSearchReferer->value().toUtf8() );
 
   // same pattern as kadaslocationsearchprovider.cpp
   QgsBlockingNetworkRequest blockingRequest;

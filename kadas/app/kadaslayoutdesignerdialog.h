@@ -47,6 +47,10 @@ class QgsPrintLayout;
 
 class KadasLayoutAppMenuProvider;
 class KadasAppLayoutDesignerInterface;
+class QgsSettingsEntryBool;
+class QgsSettingsEntryString;
+class QgsSettingsEntryVariant;
+class QgsSettingsTreeNode;
 
 class KadasLayoutDesignerDialog : public QMainWindow, public Ui::KadasLayoutDesignerBase
 {
@@ -227,6 +231,13 @@ class KadasLayoutDesignerDialog : public QMainWindow, public Ui::KadasLayoutDesi
 
   private:
     static bool sInitializedRegistry;
+
+    static QgsSettingsTreeNode *sTreeLayoutDesigner;
+    static const QgsSettingsEntryBool *settingsShowRulers;
+    static const QgsSettingsEntryVariant *settingsGeometry;
+    static const QgsSettingsEntryVariant *settingsState;
+    static const QgsSettingsEntryString *settingsLastTemplateDir;
+    static const QgsSettingsEntryString *settingsLastExportDir;
 
     KadasAppLayoutDesignerInterface *mInterface = nullptr;
 

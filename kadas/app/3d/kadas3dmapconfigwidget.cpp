@@ -32,7 +32,6 @@
 #include "qgsmeshlayer.h"
 #include "qgsproject.h"
 #include "kadasmesh3dsymbolwidget.h"
-#include "qgssettings.h"
 #include "kadasskyboxrenderingsettingswidget.h"
 #include "kadasshadowrenderingsettingswidget.h"
 #include "kadasambientocclusionsettingswidget.h"
@@ -40,6 +39,12 @@
 #include "qgsterraingenerator.h"
 #include <qgis/qgsphongmaterialsettings.h>
 #include "qgstiledscenelayer.h"
+#include "kadas/core/kadassettingstree.h"
+
+QgsSettingsTreeNode *Kadas3DMapConfigWidget::sTreeWindow = KadasSettingsTree::sTreeWindows->createChildNode( QStringLiteral( "3DMapConfig" ) );
+const QgsSettingsEntryInteger *Kadas3DMapConfigWidget::settingsTab = new QgsSettingsEntryInteger( QStringLiteral( "Tab" ), sTreeWindow, 0, QStringLiteral( "Last tab shown in the 3D map configuration." ) );
+const QgsSettingsEntryVariant *Kadas3DMapConfigWidget::settingsOptionsSplitState
+  = new QgsSettingsEntryVariant( QStringLiteral( "OptionsSplitState" ), sTreeWindow, QByteArray(), QStringLiteral( "Splitter state of the 3D map configuration." ) );
 
 Kadas3DMapConfigWidget::Kadas3DMapConfigWidget( Qgs3DMapSettings *map, QgsMapCanvas *mainCanvas, Qgs3DMapCanvas *mapCanvas3D, QWidget *parent )
   : QWidget( parent )
@@ -52,7 +57,6 @@ Kadas3DMapConfigWidget::Kadas3DMapConfigWidget( Qgs3DMapSettings *map, QgsMapCan
   Q_ASSERT( map );
   Q_ASSERT( mainCanvas );
 
-  const QgsSettings settings;
 
   const int iconSize = QgsGuiUtils::scaleIconSize( 20 );
   m3DOptionsListWidget->setIconSize( QSize( iconSize, iconSize ) );
@@ -62,18 +66,18 @@ Kadas3DMapConfigWidget::Kadas3DMapConfigWidget( Qgs3DMapSettings *map, QgsMapCan
 
   // get rid of annoying outer focus rect on Mac
   m3DOptionsListWidget->setAttribute( Qt::WA_MacShowFocusRect, false );
-  m3DOptionsListWidget->setCurrentRow( settings.value( QStringLiteral( "Windows/3DMapConfig/Tab" ), 0 ).toInt() );
+  m3DOptionsListWidget->setCurrentRow( settingsTab->value() );
   connect( m3DOptionsListWidget, &QListWidget::currentRowChanged, this, [this]( int index ) { m3DOptionsStackedWidget->setCurrentIndex( index ); } );
   m3DOptionsStackedWidget->setCurrentIndex( m3DOptionsListWidget->currentRow() );
 
-  if ( !settings.contains( QStringLiteral( "Windows/3DMapConfig/OptionsSplitState" ) ) )
+  if ( !settingsOptionsSplitState->exists() )
   {
     // set left list widget width on initial showing
     QList<int> splitsizes;
     splitsizes << 115;
     m3DOptionsSplitter->setSizes( splitsizes );
   }
-  m3DOptionsSplitter->restoreState( settings.value( QStringLiteral( "Windows/3DMapConfig/OptionsSplitState" ) ).toByteArray() );
+  m3DOptionsSplitter->restoreState( settingsOptionsSplitState->value().toByteArray() );
 
   mMeshSymbolWidget = new KadasMesh3DSymbolWidget( nullptr, groupMeshTerrainShading );
   mMeshSymbolWidget->configureForTerrain();
@@ -279,9 +283,8 @@ Kadas3DMapConfigWidget::Kadas3DMapConfigWidget( Qgs3DMapSettings *map, QgsMapCan
 
 Kadas3DMapConfigWidget::~Kadas3DMapConfigWidget()
 {
-  QgsSettings settings;
-  settings.setValue( QStringLiteral( "Windows/3DMapConfig/OptionsSplitState" ), m3DOptionsSplitter->saveState() );
-  settings.setValue( QStringLiteral( "Windows/3DMapConfig/Tab" ), m3DOptionsListWidget->currentRow() );
+  settingsOptionsSplitState->setValue( m3DOptionsSplitter->saveState() );
+  settingsTab->setValue( m3DOptionsListWidget->currentRow() );
 }
 
 void Kadas3DMapConfigWidget::apply()

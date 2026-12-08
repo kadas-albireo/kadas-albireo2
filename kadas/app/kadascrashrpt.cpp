@@ -19,11 +19,14 @@
 
 #include <qgis/qgslogger.h>
 #include <qgis/qgsproject.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadas.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadascrashrpt.h"
 
+const QgsSettingsEntryString *KadasCrashRpt::settingsCrashRptUrl
+  = new QgsSettingsEntryString( QStringLiteral( "crashrpt_url" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "URL crash reports are submitted to. Crash reporting is disabled when empty." ) );
 
 bool KadasCrashRpt::install()
 {
@@ -31,7 +34,7 @@ bool KadasCrashRpt::install()
   config.applicationName = QString( "%1" ).arg( Kadas::KADAS_FULL_RELEASE_NAME );
   config.applicationVersion = QString( "%1 (%2/%3)" ).arg( Kadas::KADAS_VERSION ).arg( Kadas::KADAS_BUILD_DATE ).arg( Kadas::KADAS_DEV_VERSION );
   config.applicationIcon = ":/kadas/icon-60x60";
-  config.submitAddress = QgsSettings().value( "/kadas/crashrpt_url" ).toString();
+  config.submitAddress = settingsCrashRptUrl->value();
   config.submitMethod = GdbCrashHandler::Configuration::SubmitService;
   if ( !config.submitAddress.isEmpty() )
   {

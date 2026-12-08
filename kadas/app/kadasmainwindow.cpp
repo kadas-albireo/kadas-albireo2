@@ -30,32 +30,35 @@
 
 #include <gdal.h>
 
-#include <qgis/qgsgui.h>
+#include <qgis/qgsapplication.h>
 #include <qgis/qgsblockingnetworkrequest.h>
 #include <qgis/qgsdoublespinbox.h>
+#include <qgis/qgselevationcontrollerwidget.h>
+#include <qgis/qgselevationutils.h>
 #include <qgis/qgsfloatingwidget.h>
+#include <qgis/qgsgui.h>
 #include <qgis/qgslayertree.h>
-#include <qgis/qgslayertreemodel.h>
 #include <qgis/qgslayertreemapcanvasbridge.h>
+#include <qgis/qgslayertreemodel.h>
 #include <qgis/qgslayertreeregistrybridge.h>
 #include <qgis/qgslayertreeviewdefaultactions.h>
 #include <qgis/qgslocator.h>
 #include <qgis/qgslocatorwidget.h>
-#include <qgis/qgsmaptool.h>
 #include <qgis/qgsmaplayertemporalproperties.h>
+#include <qgis/qgsmaptool.h>
+#include <qgis/qgsmathutils.h>
 #include <qgis/qgsmessagebar.h>
 #include <qgis/qgsmimedatautils.h>
 #include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrasterlayer.h>
-#include <qgis/qgsscalecombobox.h>
-#include <qgis/qgssourceselectproviderregistry.h>
-#include <qgis/qgssourceselectprovider.h>
-#include <qgis/qgsvectortilelayer.h>
-#include <qgis/qgselevationcontrollerwidget.h>
-#include <qgis/qgselevationutils.h>
-#include <qgis/qgsmathutils.h>
 #include <qgis/qgsrasterlayerelevationproperties.h>
+#include <qgis/qgsscalecombobox.h>
+#include <qgis/qgssettingsentryimpl.h>
+#include <qgis/qgssettingsregistrygui.h>
+#include <qgis/qgssourceselectprovider.h>
+#include <qgis/qgssourceselectproviderregistry.h>
+#include <qgis/qgsvectortilelayer.h>
 
 #include "external/qgis/app/qgslayertreeviewnonremovableindicator.h"
 
@@ -107,6 +110,23 @@
 #include "kadaslayertreeviewmenuprovider.h"
 #include "kadaslayertreeviewtemporalindicator.h"
 #include "kadasmainwindow.h"
+
+const QgsSettingsEntryBool *KadasMainWindow::settingsMapAntialiasing
+  = new QgsSettingsEntryBool( QStringLiteral( "mapAntialiasing" ), KadasSettingsTree::sTreeKadas, true, QStringLiteral( "Whether the map canvas is rendered with antialiasing." ) );
+const QgsSettingsEntryBool *KadasMainWindow::settingsMapTileRendering
+  = new QgsSettingsEntryBool( QStringLiteral( "mapTileRendering" ), KadasSettingsTree::sTreeKadas, true, QStringLiteral( "Whether the map canvas is rendered in tiles." ) );
+const QgsSettingsEntryInteger *KadasMainWindow::settingsMapUpdateInterval
+  = new QgsSettingsEntryInteger( QStringLiteral( "mapUpdateInterval" ), KadasSettingsTree::sTreeKadas, 500, QStringLiteral( "Interval, in milliseconds, at which the map canvas shows rendering progress." ) );
+const QgsSettingsEntryBool *KadasMainWindow::settingsEnableRenderCaching
+  = new QgsSettingsEntryBool( QStringLiteral( "enableRenderCaching" ), KadasSettingsTree::sTreeKadas, true, QStringLiteral( "Whether the map canvas caches rendered layers." ) );
+const QgsSettingsEntryBool *KadasMainWindow::settingsParallelRendering
+  = new QgsSettingsEntryBool( QStringLiteral( "parallelRendering" ), KadasSettingsTree::sTreeKadas, true, QStringLiteral( "Whether the map canvas renders layers in parallel." ) );
+const QgsSettingsEntryBool *KadasMainWindow::settingsIgnoreDpiScale
+  = new QgsSettingsEntryBool( QStringLiteral( "ignore_dpi_scale" ), KadasSettingsTree::sTreeKadas, false, QStringLiteral( "Whether the system display scaling is ignored." ) );
+const QgsSettingsEntryString *KadasMainWindow::settingsGeodataCatalogs
+  = new QgsSettingsEntryString( QStringLiteral( "geodatacatalogs" ), KadasSettingsTree::sTreeKadas, QString(), QStringLiteral( "Catalog URIs separated by ;;" ) );
+const QgsSettingsEntryVariant *KadasMainWindow::settingsWindowGeometry
+  = new QgsSettingsEntryVariant( QStringLiteral( "windowgeometry" ), KadasSettingsTree::sTreeKadas, QByteArray(), QStringLiteral( "Geometry of the main window." ) );
 #include "kadasmapwidgetmanager.h"
 #include "kadasnewspopup.h"
 #include "kadasfeedback.h"
@@ -198,11 +218,11 @@ void KadasMainWindow::init()
 
   mMapCanvas->setFlags( Qgis::MapCanvasFlag::ShowMainAnnotationLayer );
   mMapCanvas->setCanvasColor( Qt::transparent );
-  mMapCanvas->enableAntiAliasing( QgsSettings().value( "/kadas/mapAntialiasing", true ).toBool() );
-  mMapCanvas->enableMapTileRendering( QgsSettings().value( "/kadas/mapTileRendering", true ).toBool() );
-  mMapCanvas->setMapUpdateInterval( QgsSettings().value( "/kadas/mapUpdateInterval", 500 ).toInt() );
-  mMapCanvas->setCachingEnabled( QgsSettings().value( "kadas/enableRenderCaching", true ).toBool() );
-  mMapCanvas->setParallelRenderingEnabled( QgsSettings().value( "kadas/parallelRendering", true ).toBool() );
+  mMapCanvas->enableAntiAliasing( settingsMapAntialiasing->value() );
+  mMapCanvas->enableMapTileRendering( settingsMapTileRendering->value() );
+  mMapCanvas->setMapUpdateInterval( settingsMapUpdateInterval->value() );
+  mMapCanvas->setCachingEnabled( settingsEnableRenderCaching->value() );
+  mMapCanvas->setParallelRenderingEnabled( settingsParallelRendering->value() );
   mMapCanvas->setPreviewJobsEnabled( true );
 
   mLayerTreeCanvasBridge = new QgsLayerTreeMapCanvasBridge( QgsProject::instance()->layerTreeRoot(), mMapCanvas, this );
@@ -240,23 +260,23 @@ void KadasMainWindow::init()
   mLanguageCombo->addItem( "Deutsch", "de" );
   mLanguageCombo->addItem( QString( "Fran%1ais" ).arg( QChar( 0x00E7 ) ), "fr" );
   mLanguageCombo->addItem( "Italiano", "it" );
-  bool customLocale = QgsSettings().value( "/locale/overrideFlag", false ).toBool();
+  bool customLocale = QgsApplication::settingsLocaleOverrideFlag->value();
   if ( !customLocale )
   {
     mLanguageCombo->setCurrentIndex( 0 );
   }
   else
   {
-    QString userLocale = QgsSettings().value( "/locale/userLocale", "" ).toString();
+    QString userLocale = QgsApplication::settingsLocaleUserLocale->value();
     int idx = mLanguageCombo->findData( userLocale.left( 2 ).toLower() );
     mLanguageCombo->setCurrentIndex( std::max( 0, idx ) );
   }
   connect( mLanguageCombo, qOverload<int>( &QComboBox::currentIndexChanged ), this, &KadasMainWindow::onLanguageChanged );
 
-  mCheckboxIgnoreSystemScaling->setChecked( QgsSettings().value( "/kadas/ignore_dpi_scale", false ).toBool() );
+  mCheckboxIgnoreSystemScaling->setChecked( settingsIgnoreDpiScale->value() );
   connect( mCheckboxIgnoreSystemScaling, &QCheckBox::toggled, this, &KadasMainWindow::toggleIgnoreDpiScale );
 
-  mSpinBoxDecimalPlaces->setValue( QgsSettings().value( "/kadas/measure_decimals", "2" ).toInt() );
+  mSpinBoxDecimalPlaces->setValue( KadasSettingsTree::settingsMeasureDecimals->value() );
   connect( mSpinBoxDecimalPlaces, qOverload<int>( &QSpinBox::valueChanged ), this, &KadasMainWindow::onDecimalPlacesChanged );
 
   mSnappingCheckbox->setChecked( KadasSnapping::settingsEnabled->value() );
@@ -306,7 +326,7 @@ void KadasMainWindow::init()
   magnifierSpinBox->setSingleStep( 10 );
   magnifierSpinBox->setToolTip( tr( "Magnifier level" ) );
   magnifierSpinBox->setClearValueMode( QgsDoubleSpinBox::CustomValue );
-  magnifierSpinBox->setClearValue( 100 * QgsSettings().value( QStringLiteral( "qgis/magnifier_factor_default" ), 1.0 ).toDouble() );
+  magnifierSpinBox->setClearValue( 100 * QgsSettingsRegistryGui::settingsMagnifierFactorDefault->value() );
 
   connect( mStatusBar->scaleCombo(), &QgsScaleComboBox::scaleChanged, this, &KadasMainWindow::setMapScale );
   connect( mStatusBar->scaleLockButton(), &QToolButton::toggled, this, &KadasMainWindow::toggleScaleLock );
@@ -434,7 +454,7 @@ void KadasMainWindow::init()
   connect( mRibbonWidget, &QTabWidget::tabBarClicked, this, &KadasMainWindow::endFullscreen );
 
 
-  QStringList catalogUris = QgsSettings().value( "/kadas/geodatacatalogs" ).toString().split( ";;" );
+  QStringList catalogUris = settingsGeodataCatalogs->value().split( ";;" );
 
   for ( const QString &catalogUri : catalogUris )
   {
@@ -533,7 +553,7 @@ void KadasMainWindow::init()
   connect( alternativeNetworkLoggerShortcut, &QShortcut::activated, kApp, &KadasApplication::showNetworkLogger );
 
   // Restore geometry
-  restoreGeometry( QgsSettings().value( "/kadas/windowgeometry" ).toByteArray() );
+  restoreGeometry( settingsWindowGeometry->value().toByteArray() );
 }
 
 bool KadasMainWindow::eventFilter( QObject *obj, QEvent *ev )
@@ -831,7 +851,7 @@ void KadasMainWindow::closeEvent( QCloseEvent *ev )
     return;
   }
   kApp->projectClose();
-  QgsSettings().setValue( "/kadas/windowgeometry", saveGeometry() );
+  settingsWindowGeometry->setValue( saveGeometry() );
   emit closed();
 }
 
@@ -1429,20 +1449,20 @@ void KadasMainWindow::onLanguageChanged( int idx )
   QString locale = mLanguageCombo->itemData( idx ).toString();
   if ( locale.isEmpty() )
   {
-    QgsSettings().setValue( "/locale/overrideFlag", false );
-    QgsSettings().setValue( "/locale/userLocale", QLocale::system().name() );
+    QgsApplication::settingsLocaleOverrideFlag->setValue( false );
+    QgsApplication::settingsLocaleUserLocale->setValue( QLocale::system().name() );
   }
   else
   {
-    QgsSettings().setValue( "/locale/overrideFlag", true );
-    QgsSettings().setValue( "/locale/userLocale", locale );
+    QgsApplication::settingsLocaleOverrideFlag->setValue( true );
+    QgsApplication::settingsLocaleUserLocale->setValue( locale );
   }
   QMessageBox::information( this, tr( "Language Changed" ), tr( "The language will be changed at the next program launch." ) );
 }
 
 void KadasMainWindow::onDecimalPlacesChanged( int places )
 {
-  QgsSettings().setValue( "/kadas/measure_decimals", places );
+  KadasSettingsTree::settingsMeasureDecimals->setValue( places );
 }
 
 void KadasMainWindow::onSnappingChanged( bool enabled )
@@ -1757,7 +1777,7 @@ void KadasMainWindow::layerTreeViewDoubleClicked( const QModelIndex & /*index*/ 
 
 int KadasMainWindow::messageTimeout() const
 {
-  return QgsSettings().value( QStringLiteral( "qgis/messageTimeout" ), 5 ).toInt();
+  return QgsSettingsRegistryGui::settingsMessageTimeout->value();
 }
 
 QgsMapTool *KadasMainWindow::addPinTool()
@@ -1785,7 +1805,7 @@ void KadasMainWindow::addLocalPicture()
   if ( QgsMapTool *tool = mMapCanvas->mapTool() )
     mMapCanvas->unsetMapTool( tool );
 
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QSet<QString> formats;
   for ( const QByteArray &format : QImageReader::supportedImageFormats() )
   {
@@ -1799,7 +1819,7 @@ void KadasMainWindow::addLocalPicture()
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
 
   QPair<QString, QgsAnnotationLayer *> pair = kApp->addImageItem( filename );
   if ( pair.second )
@@ -2036,7 +2056,7 @@ void KadasMainWindow::showFeedback()
 void KadasMainWindow::toggleIgnoreDpiScale()
 {
   QMessageBox::information( this, tr( "Font scaling setting changed" ), tr( "The font scaling change will be applied at the next program launch." ) );
-  QgsSettings().setValue( "/kadas/ignore_dpi_scale", mCheckboxIgnoreSystemScaling->isChecked() );
+  settingsIgnoreDpiScale->setValue( mCheckboxIgnoreSystemScaling->isChecked() );
 }
 
 void KadasMainWindow::setCanvasZRange( const QgsDoubleRange &range )

@@ -18,12 +18,13 @@
 #include <qgis/qgsannotationitem.h>
 #include <qgis/qgsannotationlayer.h>
 #include <qgis/qgsfeedback.h>
-#include <qgis/qgsrenderer.h>
 #include <qgis/qgsmapcanvas.h>
+#include <qgis/qgsmaptool.h>
 #include <qgis/qgspallabeling.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrendercontext.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgsrenderer.h>
+#include <qgis/qgssettingsentryimpl.h>
 #include <qgis/qgsvectorlayer.h>
 
 #include "kadas/gui/kadasfeaturepicker.h"
@@ -61,7 +62,7 @@ KadasFeaturePicker::PickResult KadasFeaturePicker::pickAnnotationLayer( QgsAnnot
   PickResult pickResult;
 
   QgsRenderContext renderContext = QgsRenderContext::fromMapSettings( canvas->mapSettings() );
-  double radiusmm = QgsSettings().value( "/Map/searchRadiusMM", Qgis::DEFAULT_SEARCH_RADIUS_MM ).toDouble();
+  double radiusmm = QgsMapTool::settingSearchRadiusMM->value();
   radiusmm = radiusmm > 0 ? radiusmm : Qgis::DEFAULT_SEARCH_RADIUS_MM;
   const double radiusmu = radiusmm * renderContext.scaleFactor() * renderContext.mapToPixel().mapUnitsPerPixel();
 
@@ -180,7 +181,7 @@ int KadasFeaturePicker::rankAnnotationCandidates( const QList<AnnotationPickCand
 KadasFeaturePicker::PickResult KadasFeaturePicker::pickVectorLayer( QgsVectorLayer *vlayer, const QgsMapCanvas *canvas, const QgsPointXY &mapPos, Qgis::GeometryType geomType )
 {
   QgsRenderContext renderContext = QgsRenderContext::fromMapSettings( canvas->mapSettings() );
-  double radiusmm = QgsSettings().value( "/Map/searchRadiusMM", Qgis::DEFAULT_SEARCH_RADIUS_MM ).toDouble();
+  double radiusmm = QgsMapTool::settingSearchRadiusMM->value();
   radiusmm = radiusmm > 0 ? radiusmm : Qgis::DEFAULT_SEARCH_RADIUS_MM;
   double radiusmu = radiusmm * renderContext.scaleFactor() * renderContext.mapToPixel().mapUnitsPerPixel();
   QgsRectangle filterRect;

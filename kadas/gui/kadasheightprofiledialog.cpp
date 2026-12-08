@@ -51,7 +51,6 @@
 #include <qgis/qgsmapcanvas.h>
 #include <qgis/qgsproject.h>
 #include <qgis/qgsrasterlayer.h>
-#include <qgis/qgssettings.h>
 #include <qgis/qgsvector.h>
 
 #include "kadas/core/kadaslogger.h"
@@ -59,14 +58,26 @@
 #include "kadas/core/kadascoordinateformat.h"
 #include "kadas/core/kadaslayerutils.h"
 #include "kadas/gui/kadasheightprofiledialog.h"
+
+QgsSettingsTreeNode *KadasHeightProfileDialog::sTreeWindow = KadasSettingsTree::sTreeWindows->createChildNode( QStringLiteral( "MeasureHeightProfile" ) );
+const QgsSettingsEntryVariant *KadasHeightProfileDialog::settingsGeometry
+  = new QgsSettingsEntryVariant( QStringLiteral( "geometry" ), sTreeWindow, QByteArray(), QStringLiteral( "Geometry of the height profile window." ) );
+const QgsSettingsEntryDouble *KadasHeightProfileDialog::settingsObserverHeight
+  = new QgsSettingsEntryDouble( QStringLiteral( "heightprofile_observerheight" ), KadasSettingsTree::sTreeKadas, 2.0, QStringLiteral( "Observer height of the line of sight, in meters." ) );
+const QgsSettingsEntryDouble *KadasHeightProfileDialog::settingsTargetHeight
+  = new QgsSettingsEntryDouble( QStringLiteral( "heightprofile_targetheight" ), KadasSettingsTree::sTreeKadas, 2.0, QStringLiteral( "Target height of the line of sight, in meters." ) );
+const QgsSettingsEntryInteger *KadasHeightProfileDialog::settingsSamples
+  = new QgsSettingsEntryInteger( QStringLiteral( "heightprofile_samples" ), KadasSettingsTree::sTreeKadas, 1000, QStringLiteral( "Minimum number of samples along the height profile." ) );
 #ifdef Q_OS_MAC
 #include "kadas/gui/kadasclipboardutils.h"
 #endif
 #include "kadas/gui/annotationitems/kadasannotationlayerregistry.h"
 #include "kadas/gui/annotationitems/kadasannotationzindex.h"
-#include <qgis/qgsrubberband.h>
 #include <qgis/qgsannotationlayer.h>
 #include <qgis/qgsannotationpictureitem.h>
+#include <qgis/qgsrubberband.h>
+#include <qgis/qgssettingsentryimpl.h>
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/maptools/kadasmaptoolheightprofile.h"
 
 
@@ -248,7 +259,7 @@ KadasHeightProfileDialog::KadasHeightProfileDialog( KadasMapToolHeightProfile *t
   mObserverHeightSpinBox->setRange( 0, 8000 );
   mObserverHeightSpinBox->setDecimals( 1 );
   mObserverHeightSpinBox->setSuffix( heightDisplayUnit == Qgis::DistanceUnit::Feet ? " ft" : " m" );
-  mObserverHeightSpinBox->setValue( QgsSettings().value( "/kadas/heightprofile_observerheight", 2.0 ).toDouble() );
+  mObserverHeightSpinBox->setValue( settingsObserverHeight->value() );
   mObserverHeightSpinBox->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
   connect( mObserverHeightSpinBox, qOverload<double>( &QDoubleSpinBox::valueChanged ), this, &KadasHeightProfileDialog::updateLineOfSight );
 
@@ -259,7 +270,7 @@ KadasHeightProfileDialog::KadasHeightProfileDialog( KadasMapToolHeightProfile *t
   mTargetHeightSpinBox->setRange( 0, 8000 );
   mTargetHeightSpinBox->setDecimals( 1 );
   mTargetHeightSpinBox->setSuffix( heightDisplayUnit == Qgis::DistanceUnit::Feet ? " ft" : " m" );
-  mTargetHeightSpinBox->setValue( QgsSettings().value( "/kadas/heightprofile_targetheight", 2.0 ).toDouble() );
+  mTargetHeightSpinBox->setValue( settingsTargetHeight->value() );
   mTargetHeightSpinBox->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
   connect( mTargetHeightSpinBox, qOverload<double>( &QDoubleSpinBox::valueChanged ), this, &KadasHeightProfileDialog::updateLineOfSight );
 
@@ -302,7 +313,7 @@ KadasHeightProfileDialog::KadasHeightProfileDialog( KadasMapToolHeightProfile *t
 
   connect( KadasCoordinateFormat::instance(), &KadasCoordinateFormat::heightDisplayUnitChanged, this, &KadasHeightProfileDialog::replot );
 
-  restoreGeometry( QgsSettings().value( "/Windows/MeasureHeightProfile/geometry" ).toByteArray() );
+  restoreGeometry( settingsGeometry->value().toByteArray() );
 }
 
 void KadasHeightProfileDialog::setPoints( const QList<QgsPointXY> &points, const QgsCoordinateReferenceSystem &crs )
@@ -332,7 +343,7 @@ void KadasHeightProfileDialog::setPoints( const QList<QgsPointXY> &points, const
   mLineOfSightGroupBoxgroupBox->setEnabled( points.size() == 2 );
 
   // At least heightprofile_samples samples or 1 sample per 10m, whichever is larger
-  mNSamples = std::max( QgsSettings().value( "/kadas/heightprofile_samples", 1000 ).toInt(), int( mTotLengthMeters / 10 ) );
+  mNSamples = std::max( settingsSamples->value(), int( mTotLengthMeters / 10 ) );
   replot();
 }
 
@@ -419,7 +430,7 @@ void KadasHeightProfileDialog::reject()
 
 void KadasHeightProfileDialog::finish()
 {
-  QgsSettings().setValue( "/Windows/MeasureHeightProfile/geometry", saveGeometry() );
+  settingsGeometry->setValue( saveGeometry() );
   mTool->canvas()->unsetMapTool( mTool );
   clear();
 }
@@ -697,8 +708,8 @@ void KadasHeightProfileDialog::replot()
 
 void KadasHeightProfileDialog::updateLineOfSight()
 {
-  QgsSettings().setValue( "/kadas/heightprofile_observerheight", mObserverHeightSpinBox->value() );
-  QgsSettings().setValue( "/kadas/heightprofile_targetheight", mTargetHeightSpinBox->value() );
+  settingsObserverHeight->setValue( mObserverHeightSpinBox->value() );
+  settingsTargetHeight->setValue( mTargetHeightSpinBox->value() );
 
   qDeleteAll( mLinesOfSight );
   mLinesOfSight.clear();

@@ -25,6 +25,7 @@
 
 
 class QgsMapCanvas;
+class QgsSettingsEntryString;
 
 class KADAS_GUI_EXPORT KadasWorldLocationSearchProvider : public QgsLocatorFilter
 {
@@ -42,6 +43,8 @@ class KADAS_GUI_EXPORT KadasWorldLocationSearchProvider : public QgsLocatorFilte
 
   private:
     static const int sResultCountLimit;
+    static const QgsSettingsEntryString *settingsServiceUrl;
+    static const QgsSettingsEntryString *settingsOfflineServiceUrl;
 
     QString mPinItemId;
     QStringList mGeometryItemIds;

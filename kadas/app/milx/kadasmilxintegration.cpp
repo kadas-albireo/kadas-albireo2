@@ -33,9 +33,10 @@
 #include <qgis/qgslogger.h>
 #include <qgis/qgsmessagebar.h>
 #include <qgis/qgsproject.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaslogger.h"
+#include "kadas/core/kadassettingstree.h"
 #include "kadas/gui/annotationitems/kadasannotationcontrollerregistry.h"
 #include "kadas/gui/annotationitems/kadasannotationitemcontroller.h"
 #include "kadas/gui/annotationitems/kadasannotationlayerregistry.h"
@@ -379,7 +380,7 @@ void KadasMilxIntegration::saveMilxly()
   filters.append( tr( "Compressed MilX Layer (*.milxlyz)" ) );
   filters.append( tr( "MilX Layer (*.milxly)" ) );
 
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QString selectedFilter;
 
   QString filename = QFileDialog::getSaveFileName( 0, tr( "Select Output" ), lastDir, filters.join( ";;" ), &selectedFilter );
@@ -387,7 +388,7 @@ void KadasMilxIntegration::saveMilxly()
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
   if ( selectedFilter == filters[0] && !filename.endsWith( ".milxlyz", Qt::CaseInsensitive ) )
   {
     filename += ".milxlyz";
@@ -527,14 +528,14 @@ void KadasMilxIntegration::exportKml()
 
   const QStringList exportLayers = exportDialog.selectedLayers();
 
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
 
   QString filename = QFileDialog::getSaveFileName( 0, tr( "Select Output" ), lastDir, tr( "Compressed KML Layer (*.kmz)" ) );
   if ( filename.isEmpty() )
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
   if ( !filename.endsWith( ".kmz", Qt::CaseInsensitive ) )
   {
     filename += ".kmz";
@@ -637,14 +638,14 @@ void KadasMilxIntegration::exportKml()
 
 void KadasMilxIntegration::openMilxly()
 {
-  QString lastDir = QgsSettings().value( "/UI/lastImportExportDir", "." ).toString();
+  QString lastDir = KadasSettingsTree::settingsLastImportExportDir->value();
   QString filter = tr( "MilX Layer Files (*.milxly *.milxlyz)" );
   QString filename = QFileDialog::getOpenFileName( 0, tr( "Select Milx Layer File" ), lastDir, filter );
   if ( filename.isEmpty() )
   {
     return;
   }
-  QgsSettings().setValue( "/UI/lastImportExportDir", QFileInfo( filename ).absolutePath() );
+  KadasSettingsTree::settingsLastImportExportDir->setValue( QFileInfo( filename ).absolutePath() );
 
   QString errorMsg;
   if ( !importMilxly( filename, errorMsg ) )

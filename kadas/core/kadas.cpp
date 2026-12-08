@@ -28,14 +28,14 @@
 #include <QMap>
 #include <QMutex>
 #include <QNetworkProxyFactory>
-#include <QSettings>
 #include <QStandardPaths>
 #include <QRegularExpression>
 #include <QSet>
 
+#include <qgis/qgsapplication.h>
 #include <qgis/qgsnetworkaccessmanager.h>
 #include <qgis/qgsrasterlayer.h>
-#include <qgis/qgssettings.h>
+#include <qgis/qgssettingsentryimpl.h>
 
 #include "kadas/core/kadaslogger.h"
 #include "kadas/core/kadas.h"
@@ -136,12 +136,10 @@ QString Kadas::projectTemplatesPath()
 
 QString Kadas::locale( bool languageOnly )
 {
-  QgsSettings settings;
-
   QString locale = QLocale::system().name();
-  if ( settings.value( "/locale/overrideFlag", false ).toBool() )
+  if ( QgsApplication::settingsLocaleOverrideFlag->value() )
   {
-    locale = settings.value( "/locale/userLocale", locale ).toString();
+    locale = QgsApplication::settingsLocaleUserLocale->valueWithDefaultOverride( locale );
   }
   if ( languageOnly )
   {
@@ -166,7 +164,6 @@ GDALDatasetH Kadas::gdalOpenForLayer( const QgsRasterLayer *layer, QString *errM
   {
     // Set GDAL Proxy Env-Vars for URL
     QUrl url( uri.param( "url" ) );
-    QSettings settings;
     QString gdalHttpProxy = settingsGdalProxyHttp->value();
     QString gdalProxyUserPwd = settingsGdalProxyUserPassword->value();
     QString gdalProxyAuth = settingsGdalProxyAuth->value();

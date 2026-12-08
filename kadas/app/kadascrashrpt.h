@@ -18,10 +18,15 @@
 #ifndef KADASCRASHRPT_H
 #define KADASCRASHRPT_H
 
+class QgsSettingsEntryString;
+
 class KadasCrashRpt
 {
   public:
     static bool install();
+
+  private:
+    static const QgsSettingsEntryString *settingsCrashRptUrl;
 };
 
 #endif // KADASCRASHRPT_H
